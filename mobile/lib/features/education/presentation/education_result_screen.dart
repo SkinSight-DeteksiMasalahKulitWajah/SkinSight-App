@@ -197,5 +197,3 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 }
-
-/// Kartu edukasi LLM untuk satu temuan.
