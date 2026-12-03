@@ -63,8 +63,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EducationResultScreen), findsOneWidget);
-    expect(find.text('Hasil Edukasi'), findsOneWidget);
-    expect(find.text('Jerawat'), findsOneWidget);
+    expect(find.text('Edukasi Perawatan'), findsOneWidget);
+    expect(find.text('Edukasi Jerawat'), findsOneWidget);
 
     final careNotice = find.textContaining('utamakan arahan tenaga kesehatan');
     await tester.scrollUntilVisible(
@@ -82,8 +82,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SkinResultPage), findsOneWidget);
 
-    // Pintasan 'Rekomendasi perawatan' pada kartu foto juga membuka EducationResultScreen.
-    final shortcut = find.text('Rekomendasi perawatan');
+    // Pintasan 'Edukasi perawatan' pada kartu foto juga membuka EducationResultScreen.
+    // Teks yang sama juga dipakai judul bagian edukasi, jadi cari lewat key tombolnya.
+    final shortcut = find.byKey(const Key('analysis-recommendation'));
+    expect(
+      find.descendant(of: shortcut, matching: find.text('Edukasi perawatan')),
+      findsOneWidget,
+    );
     await tester.ensureVisible(shortcut);
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
