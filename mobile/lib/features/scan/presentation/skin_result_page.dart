@@ -211,7 +211,7 @@ class _SkinResultPageState extends State<SkinResultPage> {
                               ? 'Tidak ada temuan visual pada sesi ini.'
                               : 'Hasil analisis belum tersedia.',
                           recommendationLabel: educated.isNotEmpty
-                              ? 'Rekomendasi perawatan'
+                              ? 'Edukasi perawatan'
                               : 'Lihat rincian temuan',
                           // Edukasi dibuka sebagai halaman terpisah, bukan
                           // digulir pada halaman hasil yang sama.

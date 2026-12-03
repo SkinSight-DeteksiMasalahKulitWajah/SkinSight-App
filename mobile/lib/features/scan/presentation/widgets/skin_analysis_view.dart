@@ -21,7 +21,7 @@ class SkinAnalysisView extends StatelessWidget {
     this.onBack,
     this.backKey,
     this.trailing,
-    this.recommendationLabel = 'Rekomendasi perawatan',
+    this.recommendationLabel = 'Edukasi perawatan',
     this.onRecommendation,
     this.photoHeight = 420,
     this.radius = 0,
