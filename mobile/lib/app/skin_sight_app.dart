@@ -59,6 +59,7 @@ class SkinSightApp extends StatelessWidget {
           theme: SkinTokens.theme(
             fontFamily: SkinFontSettings.instance.fontFamily,
           ),
+          builder: skinTextScaleBuilder,
           routes: {
             '/': (_) => const SkinStartPage(),
             '/home': (_) => const SkinHomePage(),
@@ -85,4 +86,15 @@ class SkinSightApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Terapkan ukuran tulisan pilihan pengguna di atas ukuran teks sistem HP.
+Widget skinTextScaleBuilder(BuildContext context, Widget? child) {
+  final media = MediaQuery.of(context);
+  final systemScale = media.textScaler.scale(14) / 14;
+  final scale = systemScale * SkinFontSettings.instance.textSize.scale;
+  return MediaQuery(
+    data: media.copyWith(textScaler: TextScaler.linear(scale)),
+    child: child ?? const SizedBox.shrink(),
+  );
 }

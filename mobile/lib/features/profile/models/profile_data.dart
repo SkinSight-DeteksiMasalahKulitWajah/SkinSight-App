@@ -31,6 +31,16 @@ class ProfileData extends ChangeNotifier {
   /// Pendaftar untuk [CloudSync.attach].
   static final CloudSyncable syncTarget = _ProfileSyncTarget();
 
+  /// Salinan profil dari server terakhir (termasuk `face_embedding`), atau null.
+  static Map<String, dynamic>? get remoteProfile => _lastRemote;
+
+  /// Tarik ulang profil dari server (dipakai pengecek wajah).
+  static Future<void> refreshRemote() => _pullRemote();
+
+  /// Simpan perubahan profil ke salinan lokal dan cache HP.
+  static void rememberFields(Map<String, dynamic> fields) =>
+      _cacheFields(fields);
+
   static const _offlineFallbackName = 'Alea Kucing';
   static const _offlineFallbackPhone = '+62 812-3456-7890';
   static const _offlineFallbackEmail = 'alea.kucing@email.com';

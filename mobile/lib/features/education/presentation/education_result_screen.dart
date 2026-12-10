@@ -23,12 +23,14 @@ class EducationResultScreen extends StatelessWidget {
     super.key,
     required this.analysis,
     this.selfieBytes,
+    this.focusFinding,
   });
 
   final SkinAnalysis analysis;
   final Uint8List? selfieBytes;
 
-  String _pct(double value) => '${(value * 100).toStringAsFixed(0)}%';
+  /// Temuan yang diketuk di halaman hasil: tampil paling atas dan terbuka.
+  final String? focusFinding;
 
   String _amount(String name) => SkinJourneyStore.detectionClasses
           .contains(name)
@@ -68,12 +70,13 @@ class EducationResultScreen extends StatelessWidget {
                             _SummaryCard(
                               analysis: analysis,
                               photo: photo,
-                              pct: _pct,
                               amount: _amount,
                             ),
                             const SizedBox(height: 24),
                             HalodocEducationSection(
-                                findings: analysis.visualFindings),
+                              findings: analysis.visualFindings,
+                              focus: focusFinding,
+                            ),
                             if (needsCare) ...[
                               const SizedBox(height: 4),
                               const SkinNotice(
@@ -121,13 +124,11 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.analysis,
     required this.photo,
-    required this.pct,
     required this.amount,
   });
 
   final SkinAnalysis analysis;
   final Uint8List? photo;
-  final String Function(double) pct;
   final String Function(String) amount;
 
   @override
@@ -165,11 +166,7 @@ class _SummaryCard extends StatelessWidget {
                     Text(type, style: SkinTokens.number.copyWith(fontSize: 22)),
                     const SizedBox(height: 3),
                     Text(
-                      [
-                        SkinFormat.longDate(analysis.analyzedAt),
-                        if (analysis.skinTypeConfidence != null)
-                          'Confidence ${pct(analysis.skinTypeConfidence!)}',
-                      ].join(' · '),
+                      SkinFormat.longDate(analysis.analyzedAt),
                       style: SkinTokens.caption,
                     ),
                   ],

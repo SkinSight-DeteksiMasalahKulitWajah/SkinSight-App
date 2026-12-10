@@ -632,17 +632,6 @@ class _BaselineAverageSummary extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (analysis.skinTypeConfidence != null) ...[
-                  const SizedBox(width: 7),
-                  Text(
-                    '${(analysis.skinTypeConfidence! * 100).toStringAsFixed(0)}%',
-                    style: const TextStyle(
-                      color: SkinTokens.primaryDark,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

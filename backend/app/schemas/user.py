@@ -17,6 +17,8 @@ class ProfileOut(BaseModel):
     dominant_skin_type: Optional[str] = None
     skin_concerns: List[str] = Field(default_factory=list)
     allergies: List[str] = Field(default_factory=list)
+    face_embedding: Optional[List[float]] = None
+    face_registered_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
 
@@ -30,6 +32,8 @@ class ProfileUpdate(BaseModel):
     dominant_skin_type: Optional[str] = Field(default=None, max_length=50)
     skin_concerns: Optional[List[str]] = None
     allergies: Optional[List[str]] = None
+    # Satu akun satu wajah: hanya bisa diisi sekali (lihat PUT /users/me).
+    face_embedding: Optional[List[float]] = Field(default=None, min_length=128, max_length=128)
 
 
 class UserSyncRequest(BaseModel):
