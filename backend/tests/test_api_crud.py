@@ -278,3 +278,24 @@ async def test_education_listing(make_client):
 async def test_health_reports_database(make_client):
     r = await (await make_client()).get("/api/v1/health")
     assert r.status_code == 200 and r.json()["database"] == "ok"
+
+
+async def test_face_embedding_registered_once(make_client):
+    c = await make_client(new_user())
+    face_a = [0.01 * i for i in range(128)]
+    face_b = [0.02 * i for i in range(128)]
+
+    profile = (await c.get("/api/v1/users/me")).json()
+    assert profile["face_embedding"] is None
+
+    r = await c.put("/api/v1/users/me", json={"face_embedding": face_a})
+    assert r.status_code == 200, r.text
+    assert r.json()["face_embedding"] == face_a
+    assert r.json()["face_registered_at"] is not None
+
+    # Mengganti dengan wajah lain ditolak; mengirim wajah yang sama tidak masalah.
+    assert (await c.put("/api/v1/users/me", json={"face_embedding": face_b})).status_code == 409
+    assert (await c.put("/api/v1/users/me", json={"face_embedding": face_a})).status_code == 200
+    # Ukuran sidik wajah wajib 128 angka.
+    assert (await c.put("/api/v1/users/me", json={"face_embedding": [0.1, 0.2]})).status_code == 422
+    assert (await c.get("/api/v1/users/me")).json()["face_embedding"] == face_a

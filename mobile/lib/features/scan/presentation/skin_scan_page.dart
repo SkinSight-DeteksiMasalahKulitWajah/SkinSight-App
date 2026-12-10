@@ -11,6 +11,8 @@ import '../../../core/theme/skin_theme.dart';
 import '../../../shared/widgets/design_system/skin_ui.dart';
 import '../../../shared/widgets/skin_analyzing_overlay.dart';
 import '../data/skin_live_face_guide.dart';
+import '../../profile/models/profile_data.dart';
+import '../data/face_lock.dart';
 import '../data/skin_on_device_analyzer.dart';
 import './skin_result_page.dart';
 
@@ -41,6 +43,12 @@ class _SkinScanPageState extends State<SkinScanPage>
   bool _automaticMode = true;
   String? _errorMessage;
 
+  /// Akun sudah dimuat tetapi belum punya wajah pemilik: scan ini akan mendaftarkannya.
+  bool get _faceNotRegistered {
+    final profile = ProfileData.remoteProfile;
+    return profile != null && profile['face_embedding'] == null;
+  }
+
   // Real-time Face Guide & Stability Tracker
   final SkinLiveFaceGuide _guide = SkinLiveFaceGuide(requiredStableMs: 1200);
   FaceDetector? _liveFaceDetector;
@@ -49,6 +57,25 @@ class _SkinScanPageState extends State<SkinScanPage>
   bool _isProcessingFrame = false;
   DateTime _lastFrameTime = DateTime.now();
   bool _showShutterFlash = false;
+
+  // Kartu merah "wajah tidak sama" di atas kamera.
+  String? _faceAlert;
+  int _faceAlertId = 0;
+  Timer? _faceAlertTimer;
+
+  void _showFaceAlert(String message) {
+    _faceAlertTimer?.cancel();
+    setState(() {
+      _faceAlert = message;
+      _faceAlertId++;
+    });
+    _faceAlertTimer = Timer(const Duration(seconds: 5), _hideFaceAlert);
+  }
+
+  void _hideFaceAlert() {
+    _faceAlertTimer?.cancel();
+    if (mounted && _faceAlert != null) setState(() => _faceAlert = null);
+  }
 
   @override
   void initState() {
@@ -333,6 +360,7 @@ class _SkinScanPageState extends State<SkinScanPage>
       _isStreaming = false;
     }
 
+    _hideFaceAlert();
     setState(() {
       _isAnalyzing = true;
       _analysisPhase = 'Mendeteksi area wajah...';
@@ -373,6 +401,17 @@ class _SkinScanPageState extends State<SkinScanPage>
           ),
         ),
       );
+    } on FaceMismatchException {
+      if (!mounted) return;
+      _showFaceAlert(FaceMismatchException.message);
+      // Jeda sebelum kamera otomatis memotret lagi, agar kartu tidak muncul beruntun.
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (mounted &&
+          _controller != null &&
+          _controller!.value.isInitialized &&
+          !_isAnalyzing) {
+        _startImageStream(_controller!);
+      }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -396,6 +435,7 @@ class _SkinScanPageState extends State<SkinScanPage>
 
   @override
   void dispose() {
+    _faceAlertTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     if (_controller?.value.isStreamingImages == true) {
       try {
@@ -440,14 +480,30 @@ class _SkinScanPageState extends State<SkinScanPage>
                                 padding: EdgeInsets.symmetric(
                                   horizontal: compact ? 14 : 18,
                                 ),
-                                child: _CameraFrame(
-                                  compact: compact,
-                                  controller: _controller,
-                                  loading: _isLoading,
-                                  errorMessage: _errorMessage,
-                                  feedback: _feedback,
-                                  automatic: _automaticMode,
-                                  onRetry: _initializeCamera,
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: _CameraFrame(
+                                        compact: compact,
+                                        controller: _controller,
+                                        loading: _isLoading,
+                                        errorMessage: _errorMessage,
+                                        feedback: _feedback,
+                                        automatic: _automaticMode,
+                                        onRetry: _initializeCamera,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 12,
+                                      left: 12,
+                                      right: 12,
+                                      child: FaceMismatchAlert(
+                                        message: _faceAlert,
+                                        alertId: _faceAlertId,
+                                        onDismissed: _hideFaceAlert,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -459,13 +515,20 @@ class _SkinScanPageState extends State<SkinScanPage>
                                 compact ? 10 : 14,
                               ),
                               child: Text(
-                                'Ambil foto wajah tanpa filter, dengan pencahayaan merata dan posisi serupa tiap check-in. Foto tidak menentukan diagnosis.',
+                                _faceNotRegistered
+                                    ? 'Scan pertama menjadi wajah pemilik akun. Lepas kacamata, masker, atau aksesoris di wajah dulu.'
+                                    : 'Ambil foto wajah tanpa filter, dengan pencahayaan merata dan posisi serupa tiap check-in. Foto tidak menentukan diagnosis.',
+                                key: const Key('scan-face-hint'),
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: .62),
-                                  fontSize: 12,
+                                  color: Colors.white.withValues(
+                                      alpha: _faceNotRegistered ? .95 : .62),
+                                  fontSize: 12.5,
+                                  fontWeight: _faceNotRegistered
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
                                   height: 1.4,
                                 ),
                               ),
@@ -533,6 +596,131 @@ class _SkinScanPageState extends State<SkinScanPage>
               ),
             if (_isAnalyzing)
               SkinAnalyzingOverlay(phase: _analysisPhase),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu merah di atas kamera saat wajah bukan pemilik akun. Meluncur turun
+/// saat muncul, hilang sendiri, dan bisa di-swipe ke atas untuk ditutup.
+class FaceMismatchAlert extends StatefulWidget {
+  const FaceMismatchAlert({
+    super.key,
+    required this.message,
+    required this.alertId,
+    required this.onDismissed,
+  });
+
+  final String? message;
+  final int alertId;
+  final VoidCallback onDismissed;
+
+  @override
+  State<FaceMismatchAlert> createState() => _FaceMismatchAlertState();
+}
+
+class _FaceMismatchAlertState extends State<FaceMismatchAlert> {
+  static const _red = Color(0xFFC62E2E);
+
+  // Pesan terakhir tetap digambar selama animasi keluar.
+  String _lastMessage = '';
+  // Kartu yang sudah di-swipe tidak digambar lagi (Dismissible tidak boleh tersisa).
+  int? _swipedId;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = widget.message != null;
+    if (visible) _lastMessage = widget.message!;
+
+    final Widget content;
+    if (visible) {
+      content = Dismissible(
+        key: ValueKey('face-alert-${widget.alertId}'),
+        direction: DismissDirection.up,
+        onDismissed: (_) {
+          _swipedId = widget.alertId;
+          widget.onDismissed();
+        },
+        child: _card(_lastMessage),
+      );
+    } else if (_swipedId == widget.alertId) {
+      content = const SizedBox.shrink();
+    } else {
+      content = _card(_lastMessage);
+    }
+
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, -1.6),
+        duration: const Duration(milliseconds: 420),
+        curve: visible ? Curves.easeOutBack : Curves.easeInCubic,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: const Duration(milliseconds: 260),
+          child: content,
+        ),
+      ),
+    );
+  }
+
+  Widget _card(String message) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('face-mismatch-alert'),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: _red,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 18,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .18),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.no_accounts_rounded,
+                  color: Colors.white, size: 21),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Wajah tidak sama',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

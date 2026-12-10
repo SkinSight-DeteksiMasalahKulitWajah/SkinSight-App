@@ -38,6 +38,7 @@ flutter:
     - assets/photos/
     - assets/3d/
     - assets/ml_models/all_conditions_detect_float32.tflite
+    - assets/ml_models/face_recognizer.tflite
   fonts:
     # Plus Jakarta Sans & Cormorant Garamond: SIL Open Font License
     # (lihat OFL-*.txt). Hanya daftarkan font yang benar-benar dipakai:

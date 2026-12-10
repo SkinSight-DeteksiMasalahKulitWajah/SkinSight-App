@@ -26,6 +26,10 @@ class Profile(Base):
     skin_concerns: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     allergies: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
 
+    # Sidik wajah pemilik akun (128 angka, MobileFaceNet); diisi sekali dari scan pertama.
+    face_embedding: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
+    face_registered_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

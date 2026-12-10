@@ -59,8 +59,6 @@ class _SkinResultPageState extends State<SkinResultPage> {
     _data = widget.analysis;
   }
 
-  String _pct(double v) => '${(v * 100).toStringAsFixed(0)}%';
-
   void _scrollTo(GlobalKey key) {
     final target = key.currentContext;
     if (target == null) return;
@@ -120,11 +118,11 @@ class _SkinResultPageState extends State<SkinResultPage> {
   }
 
   List<SkinMetric> _metrics(List<String> found, SkinAnalysis a) => [
-        for (final c in found.take(4))
+        for (final c in found)
           (
             label: findingLabels[c] ?? c,
             value: _amount(c, a),
-            fraction: (a.classConfidences[c] ?? 0.3).clamp(0.0, 1.0),
+            fraction: ((a.detectionCounts[c] ?? 0) / 10).clamp(0.1, 1.0),
           ),
       ];
 
@@ -133,12 +131,13 @@ class _SkinResultPageState extends State<SkinResultPage> {
 
   /// Navigasi ke halaman DETAIL edukasi (bukan halaman/dialog yang sama)
   /// dengan membawa data hasil scan yang sedang dibuka.
-  Future<void> _openEducation(SkinAnalysis analysis) {
+  Future<void> _openEducation(SkinAnalysis analysis, {String? focus}) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => EducationResultScreen(
           analysis: analysis,
           selfieBytes: widget.selfieBytes,
+          focusFinding: focus,
         ),
       ),
     );
@@ -151,7 +150,6 @@ class _SkinResultPageState extends State<SkinResultPage> {
     final analysis = a != null && (a.modelConnected || a.isDemo) ? a : null;
     final hasData = analysis != null;
     final found = analysis?.visualFindings ?? const <String>[];
-    final skinTypeConfidence = analysis?.skinTypeConfidence;
     final other = SkinJourneyStore.visualClasses
         .where((c) => !found.contains(c))
         .toList();
@@ -166,7 +164,6 @@ class _SkinResultPageState extends State<SkinResultPage> {
         'Area T-zone dan pipi bisa memiliki kebutuhan yang berbeda.',
       _ => 'Estimasi jenis kulit belum tersedia.',
     };
-    final educated = found.where(scanEducation.containsKey).toList();
 
     return Scaffold(
       backgroundColor: SkinTokens.backgroundLight,
@@ -210,15 +207,9 @@ class _SkinResultPageState extends State<SkinResultPage> {
                           emptyMessage: hasData
                               ? 'Tidak ada temuan visual pada sesi ini.'
                               : 'Hasil analisis belum tersedia.',
-                          recommendationLabel: educated.isNotEmpty
-                              ? 'Edukasi perawatan'
-                              : 'Lihat rincian temuan',
-                          // Edukasi dibuka sebagai halaman terpisah, bukan
-                          // digulir pada halaman hasil yang sama.
-                          onRecommendation: educated.isNotEmpty &&
-                                  analysis != null
-                              ? () => _openEducation(analysis)
-                              : () => _scrollTo(_findingsKey),
+                          recommendationLabel: 'Lihat temuan',
+                          // Edukasi dibuka dengan mengetuk temuan di daftar.
+                          onRecommendation: () => _scrollTo(_findingsKey),
                         ),
                       ),
                       Padding(
@@ -251,16 +242,22 @@ class _SkinResultPageState extends State<SkinResultPage> {
                               child: _SkinTypeCard(
                                 type: _formatSkinType(type),
                                 description: typeDesc,
-                                confidence: hasData ? skinTypeConfidence : null,
-                                pct: _pct,
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            const SkinNotice(
+                              key: Key('result-medical-disclaimer'),
+                              tone: SkinTone.neutral,
+                              icon: Icons.health_and_safety_outlined,
+                              message:
+                                  'Hasil AI ini hanya gambaran awal, bukan diagnosis. Untuk tindakan medis, konsultasikan dengan dokter.',
                             ),
                             const SizedBox(height: 26),
                             SkinSectionTitle(
                               key: _findingsKey,
                               title: 'Temuan visual',
                               subtitle:
-                                  'Ringkasan temuan per kelas · jumlah deteksi dan confidence.',
+                                  'Ketuk temuan untuk melihat cara merawatnya.',
                             ),
                             const SizedBox(height: 12),
                             if (hasData)
@@ -318,74 +315,6 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                 ],
                               ),
                             ],
-                            // Hasil edukasi TIDAK lagi ditampilkan di halaman
-                            // ini. Kartu ringkas berikut hanya menjadi pintu
-                            // masuk ke halaman detail edukasi terpisah.
-                            if (educated.isNotEmpty) ...[
-                              const SizedBox(height: 28),
-                              const SkinSectionTitle(
-                                title: 'Edukasi perawatan',
-                                subtitle:
-                                    'Panduan umum untuk temuan pada sesi ini.',
-                              ),
-                              const SizedBox(height: 12),
-                              SkinCard(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(children: [
-                                      const SkinIconTile(
-                                        icon: Icons.menu_book_rounded,
-                                        size: 44,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      const Expanded(
-                                        child: Text(
-                                          'Pahami setiap temuan dengan panduan singkat perawatan dan waktu evaluasinya.',
-                                          style: SkinTokens.caption,
-                                        ),
-                                      ),
-                                    ]),
-                                    const SizedBox(height: 12),
-                                    Wrap(
-                                      spacing: 6,
-                                      runSpacing: 6,
-                                      children: [
-                                        for (final c in educated)
-                                          SkinPill(
-                                            label: findingLabels[c] ?? c,
-                                            tone: SkinTone.primary,
-                                            dense: true,
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 14),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: FilledButton.icon(
-                                        key: const Key('open-education-result'),
-                                        onPressed: analysis == null
-                                            ? null
-                                            : () => _openEducation(analysis),
-                                        icon: const Icon(
-                                            Icons.auto_stories_outlined),
-                                        label: const Text(
-                                            'Lihat Edukasi Perawatan'),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 14),
-                            const SkinNotice(
-                              dense: true,
-                              tone: SkinTone.neutral,
-                              message:
-                                  'Hasil visual bukan diagnosis atau persentase kesembuhan.',
-                            ),
                           ],
                         ),
                       ),
@@ -477,10 +406,13 @@ class _SkinResultPageState extends State<SkinResultPage> {
   // Satu panel ringkas; setiap kelas satu BARIS, bukan kartu tinggi 156 px.
   Widget _findingRow(String name, SkinAnalysis a) {
     final amount = '${a.detectionCounts[name] ?? 0}';
-    final confidence = a.classConfidences[name];
     final color = findingColor(name);
-    return Padding(
+    return Material(
       key: ValueKey('result-finding-$name'),
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => _openEducation(a, focus: name),
+        child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(children: [
         Container(
@@ -496,41 +428,37 @@ class _SkinResultPageState extends State<SkinResultPage> {
             child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name,
+            Text(findingLabels[name] ?? name,
                 style: const TextStyle(
                     color: SkinTokens.ink,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14.5)),
-            if (confidence != null) ...[
-              const SizedBox(height: 7),
-              SkinProgressBar(
-                value: confidence,
-                height: 5,
-                color: color,
-                background: color.withValues(alpha: .12),
-              ),
-              const SizedBox(height: 4),
-              Text('Keyakinan AI ${_pct(confidence)}',
-                  style:
-                      const TextStyle(color: SkinTokens.muted, fontSize: 11)),
-            ],
+                    fontSize: 15)),
+            const SizedBox(height: 2),
+            const Text('Lihat cara merawat',
+                style: TextStyle(
+                    color: SkinTokens.primary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600)),
           ],
         )),
-        const SizedBox(width: 14),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(amount,
-              style: const TextStyle(
-                  fontSize: 22,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                  color: SkinTokens.ink)),
-          const Text('temuan',
-              style: TextStyle(
-                  color: SkinTokens.muted,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600)),
-        ]),
+        const SizedBox(width: 12),
+        Text(amount,
+            style: const TextStyle(
+                fontSize: 22,
+                height: 1.1,
+                fontWeight: FontWeight.w800,
+                color: SkinTokens.ink)),
+        const SizedBox(width: 4),
+        const Text('titik',
+            style: TextStyle(
+                color: SkinTokens.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(width: 4),
+        const Icon(Icons.chevron_right_rounded, color: SkinTokens.muted),
       ]),
+        ),
+      ),
     );
   }
 }
@@ -539,14 +467,10 @@ class _SkinTypeCard extends StatelessWidget {
   const _SkinTypeCard({
     required this.type,
     required this.description,
-    required this.confidence,
-    required this.pct,
   });
 
   final String type;
   final String description;
-  final double? confidence;
-  final String Function(double) pct;
 
   @override
   Widget build(BuildContext context) {
@@ -569,32 +493,6 @@ class _SkinTypeCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (confidence != null) ...[
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                decoration: BoxDecoration(
-                  color: SkinTokens.primary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      pct(confidence!),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Text(
-                      'Confidence',
-                      style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 10),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ]),
           const SizedBox(height: 12),
           Text(description, style: SkinTokens.caption),

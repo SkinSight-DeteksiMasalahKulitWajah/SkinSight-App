@@ -3,11 +3,14 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_litert/flutter_litert.dart';
 
 import '../models/skin_analysis.dart';
+import 'face_identity.dart';
+import 'face_lock.dart';
 
 /// On-device inference pipeline for the three exported YOLOv8 LiteRT models.
 ///
@@ -25,7 +28,12 @@ class SkinOnDeviceAnalyzer {
   static const double _detectionConfidenceThreshold = 0.05;
   static const double _nmsIouThreshold = 0.70;
   static const double _facePadding = 0.12;
-  static const int _maxDetections = 300;
+  // Batas per kelas (bukan gabungan): kelas berskor rendah seperti Wrinkle
+  // tidak boleh tersingkir oleh ratusan kotak kelas lain yang skornya lebih tinggi.
+  static const int _maxDetectionsPerClass = 100;
+  // Potongan wajah lebih kecil dari ini diperbesar >2,8x ke 640 px sehingga
+  // tekstur halus (kerutan) kabur; minta pengguna mendekatkan kamera.
+  static const int _minFaceCropSide = 224;
 
   static const _modelVersion =
       'skinsight-yolo11n-litert-all-conditions-v1';
@@ -70,7 +78,8 @@ class SkinOnDeviceAnalyzer {
       _faceDetector = FaceDetector(
         options: FaceDetectorOptions(
           performanceMode: FaceDetectorMode.accurate,
-          enableLandmarks: false,
+          // Posisi mata dipakai untuk meluruskan wajah sebelum dikenali.
+          enableLandmarks: true,
           enableContours: false,
           enableClassification: false,
           minFaceSize: 0.08,
@@ -151,11 +160,15 @@ class SkinOnDeviceAnalyzer {
       final paddedCrop = _cropPaddedFace(oriented, faceRect);
       final faceCrop = paddedCrop.image;
       if (faceRect.width < 100 || faceRect.height < 100 ||
-          faceCrop.width < 100 || faceCrop.height < 100) {
+          math.min(faceCrop.width, faceCrop.height) < _minFaceCropSide) {
         throw const SkinAnalysisException(
           'Wajah terlalu kecil atau terlalu jauh. Dekatkan wajah ke kamera dan ambil foto dengan pencahayaan cukup.',
         );
       }
+
+      // Satu akun satu wajah: tolak bila wajah ini bukan pemilik akun.
+      final embedding = await FaceIdentity.instance.embed(oriented, largestFace);
+      await FaceLock.instance.verifyOrRegister(embedding);
 
       final normFaceRect = Rect.fromLTRB(
         (faceRect.left / oriented.width).clamp(0.0, 1.0),
@@ -241,6 +254,8 @@ class SkinOnDeviceAnalyzer {
       return result;
     } on SkinAnalysisException {
       rethrow;
+    } on FaceMismatchException {
+      rethrow; // ditampilkan khusus (kartu merah) di layar scan
     } catch (error) {
       throw SkinAnalysisException(
         'Analisis on-device gagal: ${_readableError(error)}',
@@ -365,17 +380,20 @@ class SkinOnDeviceAnalyzer {
     }
 
     final candidates = <_YoloCandidate>[];
-    for (var anchor = 0; anchor < _anchors; anchor++) {
-      var bestClass = 0;
-      var bestScore = -double.infinity;
+    final anchorCount = (channelData[0] as List).length;
+    for (var anchor = 0; anchor < anchorCount; anchor++) {
+      // Multi-label: satu area wajah bisa berisi beberapa kondisi sekaligus
+      // (mis. kerutan dan jerawat). Dulu hanya kelas berskor tertinggi yang
+      // diambil, sehingga Wrinkle sering kalah dan tidak pernah muncul.
+      final hits = <(int, double)>[];
       for (var classIndex = 0; classIndex < classCount; classIndex++) {
-        final score = (channelData[4 + classIndex] as List)[anchor] as num;
-        if (score > bestScore) {
-          bestScore = score.toDouble();
-          bestClass = classIndex;
+        final score =
+            ((channelData[4 + classIndex] as List)[anchor] as num).toDouble();
+        if (score.isFinite && score >= confidenceThreshold) {
+          hits.add((classIndex, score));
         }
       }
-      if (!bestScore.isFinite || bestScore < confidenceThreshold) continue;
+      if (hits.isEmpty) continue;
 
       final rawCx = ((channelData[0] as List)[anchor] as num).toDouble();
       final rawCy = ((channelData[1] as List)[anchor] as num).toDouble();
@@ -405,17 +423,19 @@ class SkinOnDeviceAnalyzer {
               .toDouble(),
         );
       }
-      candidates.add(
-        _YoloCandidate(
-          x1: centerX - boxWidth / 2,
-          y1: centerY - boxHeight / 2,
-          x2: centerX + boxWidth / 2,
-          y2: centerY + boxHeight / 2,
-          score: bestScore,
-          classId: bestClass,
-          coefficients: coefficients,
-        ),
-      );
+      for (final (classId, score) in hits) {
+        candidates.add(
+          _YoloCandidate(
+            x1: centerX - boxWidth / 2,
+            y1: centerY - boxHeight / 2,
+            x2: centerX + boxWidth / 2,
+            y2: centerY + boxHeight / 2,
+            score: score,
+            classId: classId,
+            coefficients: coefficients,
+          ),
+        );
+      }
     }
     return candidates;
   }
@@ -425,22 +445,36 @@ class SkinOnDeviceAnalyzer {
   ) {
     candidates.sort((a, b) => b.score.compareTo(a.score));
     final kept = <_YoloCandidate>[];
+    final keptByClass = <int, List<_YoloCandidate>>{};
     for (final candidate in candidates) {
-      var suppressed = false;
-      for (final previous in kept) {
-        if (candidate.classId == previous.classId &&
-            _intersectionOverUnion(candidate, previous) > _nmsIouThreshold) {
-          suppressed = true;
-          break;
-        }
-      }
-      if (!suppressed) {
-        kept.add(candidate);
-        if (kept.length >= _maxDetections) break;
-      }
+      final sameClass =
+          keptByClass.putIfAbsent(candidate.classId, () => <_YoloCandidate>[]);
+      if (sameClass.length >= _maxDetectionsPerClass) continue;
+      final suppressed = sameClass.any((previous) =>
+          _intersectionOverUnion(candidate, previous) > _nmsIouThreshold);
+      if (suppressed) continue;
+      sameClass.add(candidate);
+      kept.add(candidate);
     }
     return kept;
   }
+
+  /// Untuk tes: decode keluaran YOLO lalu NMS, kembalikan (kelas, skor) yang lolos.
+  @visibleForTesting
+  List<(int, double)> decodeAndSuppressForTesting(
+    Object prediction, {
+    int classCount = 5,
+    double confidenceThreshold = _detectionConfidenceThreshold,
+  }) =>
+      [
+        for (final c in _nonMaximumSuppression(_decodeCandidates(
+          prediction,
+          classCount: classCount,
+          coefficientCount: 0,
+          confidenceThreshold: confidenceThreshold,
+        )))
+          (c.classId, c.score),
+      ];
 
   double _intersectionOverUnion(_YoloCandidate a, _YoloCandidate b) {
     final left = math.max(a.x1, b.x1);
