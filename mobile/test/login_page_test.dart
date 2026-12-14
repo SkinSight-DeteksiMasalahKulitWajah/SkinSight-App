@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -34,11 +35,11 @@ Future<void> _ensureAppFontsLoaded() async {
   _fontsLoaded = true;
 }
 
-Widget _buildDirectLoginApp() {
+Widget _buildDirectLoginApp({AuthService? authService}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ProfileData()),
-      Provider<AuthService>(create: (_) => FakeAuthService()),
+      Provider<AuthService>(create: (_) => authService ?? FakeAuthService()),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -236,5 +237,169 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  }
+
+  testWidgets('forgot password button only appears in login mode',
+      (tester) async {
+    await _ensureAppFontsLoaded();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(_buildDirectLoginApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('login-forgot-password')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('login-register-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-forgot-password')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('login-register-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-forgot-password')), findsOneWidget);
+  });
+
+  testWidgets('forgot password sheet pre-fills email, validates, and submits',
+      (tester) async {
+    await _ensureAppFontsLoaded();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final auth = FakeAuthService();
+    await tester.pumpWidget(_buildDirectLoginApp(authService: auth));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'alea@skinsight.id',
+    );
+    await tester.tap(find.byKey(const Key('login-forgot-password')));
+    await tester.pumpAndSettle();
+
+    final sheetEmail = find.byKey(const Key('forgot-password-email'));
+    expect(sheetEmail, findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(sheetEmail).controller?.text,
+      'alea@skinsight.id',
+    );
+
+    await tester.enterText(sheetEmail, '');
+    await tester.tap(find.byKey(const Key('forgot-password-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Email perlu diisi.'), findsOneWidget);
+
+    await tester.enterText(sheetEmail, 'email-salah');
+    await tester.tap(find.byKey(const Key('forgot-password-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Masukkan alamat email yang valid.'), findsOneWidget);
+
+    await tester.enterText(sheetEmail, 'ibra@skinsight.id');
+    await tester.tap(find.byKey(const Key('forgot-password-submit')));
+    await tester.pumpAndSettle();
+
+    expect(auth.resetPasswordRequests, ['ibra@skinsight.id']);
+    expect(find.byKey(const Key('forgot-password-success')), findsOneWidget);
+    expect(find.textContaining('Mode Lokal'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('forgot-password-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('forgot-password-success')), findsNothing);
+  });
+
+  testWidgets('forgot password sheet shows loading state and cloud confirmation',
+      (tester) async {
+    await _ensureAppFontsLoaded();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final completer = Completer<PasswordResetResult>();
+    final auth = _DelayedResetAuthService(completer.future);
+    await tester.pumpWidget(_buildDirectLoginApp(authService: auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('login-forgot-password')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('forgot-password-email')),
+      'alea@skinsight.id',
+    );
+    await tester.tap(find.byKey(const Key('forgot-password-submit')));
+    await tester.pump();
+
+    expect(find.text('Mengirim...'), findsOneWidget);
+
+    completer.complete(PasswordResetResult.sent);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tautan reset terkirim'), findsOneWidget);
+  });
+
+  testWidgets('forgot password sheet shows error notice on failure',
+      (tester) async {
+    await _ensureAppFontsLoaded();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final auth = FakeAuthService(
+      simulatedResetError: Exception(
+        'Gagal terhubung ke internet. Periksa koneksi data/WiFi HP Anda.',
+      ),
+    );
+    await tester.pumpWidget(_buildDirectLoginApp(authService: auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('login-forgot-password')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('forgot-password-email')),
+      'alea@skinsight.id',
+    );
+    await tester.tap(find.byKey(const Key('forgot-password-submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('forgot-password-error')), findsOneWidget);
+    expect(find.textContaining('Gagal terhubung ke internet'), findsOneWidget);
+  });
+
+  testWidgets('forgot password sheet has no overflow on 320x568 at 1.3x text',
+      (tester) async {
+    await _ensureAppFontsLoaded();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(_buildDirectLoginApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('login-forgot-password')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('forgot-password-email')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _DelayedResetAuthService extends FakeAuthService {
+  _DelayedResetAuthService(this._future);
+
+  final Future<PasswordResetResult> _future;
+
+  @override
+  Future<PasswordResetResult> requestPasswordReset(String email) {
+    validatePasswordReset(email);
+    return _future;
   }
 }

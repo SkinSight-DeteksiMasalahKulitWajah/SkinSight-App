@@ -431,7 +431,33 @@ class _SkinLoginPageState extends State<SkinLoginPage> {
                       ],
                     ),
                   )
-                : const SizedBox.shrink(),
+                : Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        key: const Key('login-forgot-password'),
+                        onPressed: _busy ? null : _openForgotPasswordSheet,
+                        style: TextButton.styleFrom(
+                          foregroundColor: SkinTokens.primary,
+                          minimumSize: const Size(44, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          'Lupa password?',
+                          style: TextStyle(
+                            color: SkinTokens.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
           ),
           SizedBox(height: compact ? 16 : 20),
           _PrimaryAuthButton(
@@ -488,6 +514,26 @@ class _SkinLoginPageState extends State<SkinLoginPage> {
         ],
       ),
     );
+  }
+  Future<void> _openForgotPasswordSheet() async {
+    FocusScope.of(context).unfocus();
+    final auth = context.read<AuthService>();
+    final initialEmail = _emailController.text.trim();
+    final submittedEmail = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ForgotPasswordSheet(
+        authService: auth,
+        initialEmail: initialEmail,
+      ),
+    );
+    if (!mounted) return;
+    if (submittedEmail != null &&
+        submittedEmail.isNotEmpty &&
+        _emailController.text.trim().isEmpty) {
+      _emailController.text = submittedEmail;
+    }
   }
 }
 
@@ -640,6 +686,7 @@ class _AuthField extends StatelessWidget {
     this.suffix,
     this.onSubmitted,
     this.validator,
+    this.enabled = true,
   });
 
   final Key fieldKey;
@@ -656,6 +703,7 @@ class _AuthField extends StatelessWidget {
   final Widget? suffix;
   final ValueChanged<String>? onSubmitted;
   final String? Function(String?)? validator;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -663,6 +711,7 @@ class _AuthField extends StatelessWidget {
     return TextFormField(
       key: fieldKey,
       controller: controller,
+      enabled: enabled,
       obscureText: obscureText,
       autocorrect: autocorrect,
       enableSuggestions: enableSuggestions,
@@ -743,12 +792,14 @@ class _PrimaryAuthButton extends StatelessWidget {
   const _PrimaryAuthButton({
     required this.label,
     required this.onTap,
+    this.buttonKey = const Key('login-submit'),
     this.busy = false,
     this.disabled = false,
   });
 
   final String label;
   final VoidCallback onTap;
+  final Key buttonKey;
   final bool busy;
   final bool disabled;
 
@@ -773,7 +824,7 @@ class _PrimaryAuthButton extends StatelessWidget {
                 ],
         ),
         child: FilledButton(
-          key: const Key('login-submit'),
+          key: buttonKey,
           onPressed: disabled ? null : onTap,
           style: FilledButton.styleFrom(
             backgroundColor: Colors.transparent,
@@ -905,6 +956,226 @@ class _OrDivider extends StatelessWidget {
           ),
         ),
         Expanded(child: Divider(color: SkinTokens.border, height: 1)),
+      ],
+    );
+  }
+}
+
+class _ForgotPasswordSheet extends StatefulWidget {
+  const _ForgotPasswordSheet({
+    required this.authService,
+    required this.initialEmail,
+  });
+
+  final AuthService authService;
+  final String initialEmail;
+
+  @override
+  State<_ForgotPasswordSheet> createState() => _ForgotPasswordSheetState();
+}
+
+class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController;
+  bool _submittedOnce = false;
+  bool _busy = false;
+  String? _errorMessage;
+  PasswordResetResult? _result;
+  String _sentEmail = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() {
+      _submittedOnce = true;
+      _errorMessage = null;
+    });
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final email = _emailController.text.trim();
+    setState(() => _busy = true);
+    try {
+      final result = await widget.authService.requestPasswordReset(email);
+      if (!mounted) return;
+      setState(() {
+        _result = result;
+        _sentEmail = email;
+      });
+    } on ArgumentError catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = '${e.message}');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+              child: AnimatedSwitcher(
+                duration: reduceMotion ? Duration.zero : SkinTokens.fast,
+                child: _result == null
+                    ? _buildForm(context)
+                    : _buildConfirmation(context),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
+    return Column(
+      key: const ValueKey('forgot-password-form'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkinIconTile(icon: Icons.lock_reset_rounded, size: 46),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Reset password', style: SkinTokens.section),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Masukkan alamat email akunmu untuk menerima tautan pengaturan ulang password.',
+                    style: SkinTokens.caption,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Form(
+          key: _formKey,
+          autovalidateMode: _submittedOnce
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: _AuthField(
+            fieldKey: const Key('forgot-password-email'),
+            controller: _emailController,
+            label: 'Alamat email',
+            icon: Icons.mail_outline_rounded,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.done,
+            enabled: !_busy,
+            onSubmitted: (_) => _submit(),
+            validator: validateEmailInput,
+          ),
+        ),
+        if (_errorMessage != null) ...[
+          const SizedBox(height: 12),
+          SkinNotice(
+            key: const Key('forgot-password-error'),
+            dense: true,
+            tone: SkinTone.danger,
+            icon: Icons.error_outline_rounded,
+            message: _errorMessage!,
+          ),
+        ],
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            TextButton(
+              key: const Key('forgot-password-cancel'),
+              onPressed: _busy ? null : () => Navigator.of(context).pop(),
+              style: TextButton.styleFrom(
+                foregroundColor: SkinTokens.muted,
+                minimumSize: const Size(64, 48),
+              ),
+              child: const Text('Batal'),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _PrimaryAuthButton(
+                buttonKey: const Key('forgot-password-submit'),
+                label: _busy ? 'Mengirim...' : 'Kirim tautan',
+                busy: _busy,
+                disabled: _busy,
+                onTap: _submit,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildConfirmation(BuildContext context) {
+    final isCloud = _result == PasswordResetResult.sent;
+    return Column(
+      key: const Key('forgot-password-success'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: SkinIconTile(
+            icon: Icons.mark_email_read_outlined,
+            tone: isCloud ? SkinTone.success : SkinTone.info,
+            size: 52,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          isCloud ? 'Tautan reset terkirim' : 'Permintaan dicatat (Mode Lokal)',
+          textAlign: TextAlign.center,
+          style: SkinTokens.section,
+        ),
+        const SizedBox(height: 8),
+        if (isCloud)
+          Text(
+            'Tautan untuk mengatur ulang password telah dikirim ke $_sentEmail. Periksa kotak masuk atau folder spam emailmu.',
+            textAlign: TextAlign.center,
+            style: SkinTokens.caption,
+          )
+        else
+          SkinNotice(
+            tone: SkinTone.info,
+            dense: true,
+            icon: Icons.cloud_off_rounded,
+            message:
+                'Mode lokal/offline aktif karena server Supabase tidak terhubung. Permintaan untuk $_sentEmail dicatat secara lokal dan tidak mengirim email nyata.',
+          ),
+        const SizedBox(height: 20),
+        _PrimaryAuthButton(
+          buttonKey: const Key('forgot-password-done'),
+          label: 'Kembali ke Login',
+          onTap: () => Navigator.of(context).pop(_sentEmail),
+        ),
       ],
     );
   }

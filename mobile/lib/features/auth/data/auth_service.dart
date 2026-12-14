@@ -9,6 +9,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// daftar Redirect URLs di Supabase Dashboard.
 const authRedirectTo = 'io.supabase.skinsight://login-callback/';
 
+/// Hasil permintaan reset password.
+/// - [sent]: permintaan diterima Supabase Auth dan email reset dikirim.
+/// - [localFallback]: berjalan pada mode lokal/offline tanpa Supabase.
+enum PasswordResetResult { sent, localFallback }
+
 /// Kontrak auth agar UI bisa diuji tanpa jaringan.
 /// Produksi: [SupabaseAuthService]. Tes/widget: [FakeAuthService].
 abstract class AuthService {
@@ -18,6 +23,28 @@ abstract class AuthService {
   Future<void> signIn({required String email, required String password});
   Future<void> signInWithGoogle();
   Future<void> signOut();
+  Future<PasswordResetResult> requestPasswordReset(String email);
+}
+
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+/// Validasi alamat email untuk form login / lupa password.
+String? validateEmailInput(String? value) {
+  final email = value?.trim() ?? '';
+  if (email.isEmpty) {
+    return 'Email perlu diisi.';
+  }
+  if (!_emailPattern.hasMatch(email)) {
+    return 'Masukkan alamat email yang valid.';
+  }
+  return null;
+}
+
+void validatePasswordReset(String email) {
+  final error = validateEmailInput(email);
+  if (error != null) {
+    throw ArgumentError(error);
+  }
 }
 
 void validateRegister(
@@ -35,6 +62,15 @@ void validateRegister(
 
 String friendlyAuthError(Object e) {
   final msg = e.toString();
+  if (e is TimeoutException || msg.contains('TimeoutException')) {
+    return 'Koneksi ke server habis waktu. Periksa koneksi internet Anda lalu coba lagi.';
+  }
+  if (e is AuthRetryableFetchException) {
+    if (e.statusCode == null) {
+      return 'Gagal terhubung ke internet. Periksa koneksi data/WiFi HP Anda.';
+    }
+    return 'Server autentikasi sedang sibuk. Coba lagi beberapa saat.';
+  }
   if (msg.contains('SocketException') ||
       msg.contains('Failed host lookup') ||
       msg.contains('No address associated with hostname') ||
@@ -45,9 +81,25 @@ String friendlyAuthError(Object e) {
       msg.contains('HttpException')) {
     return 'Gagal terhubung ke internet. Periksa koneksi data/WiFi HP Anda.';
   }
+  if (msg.contains('For security purposes, you can only request this after') ||
+      msg.contains('over_request_rate_limit')) {
+    return 'Terlalu banyak permintaan. Tunggu beberapa saat sebelum mencoba lagi.';
+  }
   if (msg.contains('over_email_send_rate_limit') ||
       msg.contains('email rate limit exceeded')) {
     return 'Batas pengiriman email Supabase tercapai (rate limit). Tunggu sebentar atau gunakan login Google / matikan kirim email di Supabase.';
+  }
+  if (msg.contains('validation_failed') ||
+      msg.contains('Unable to validate email address') ||
+      msg.contains('email_address_invalid')) {
+    return 'Masukkan alamat email yang valid.';
+  }
+  if (msg.contains('email_provider_disabled') ||
+      msg.contains('Email provider is disabled')) {
+    return 'Layanan reset password via email belum diaktifkan di server.';
+  }
+  if (msg.contains('user_banned')) {
+    return 'Akun ini sedang dinonaktifkan.';
   }
   if (msg.contains('User already registered') ||
       msg.contains('already been registered')) {
@@ -70,6 +122,9 @@ String friendlyAuthError(Object e) {
   if (msg.contains('provider is not enabled') ||
       msg.contains('Unsupported provider')) {
     return 'Provider Google belum aktif di dashboard Supabase.';
+  }
+  if (e is AuthException) {
+    return 'Gagal autentikasi: ${e.message}';
   }
   return 'Gagal autentikasi: $msg';
 }
@@ -182,12 +237,43 @@ class SupabaseAuthService implements AuthService {
       throw Exception(friendlyAuthError(e));
     }
   }
+
+  @override
+  Future<PasswordResetResult> requestPasswordReset(String email) async {
+    validatePasswordReset(email);
+    final SupabaseClient client;
+    try {
+      client = _client;
+    } on Object {
+      throw Exception(
+          'Layanan autentikasi cloud belum terhubung (mode lokal/offline).');
+    }
+    try {
+      await client.auth.resetPasswordForEmail(email.trim());
+      return PasswordResetResult.sent;
+    } catch (e) {
+      throw Exception(friendlyAuthError(e));
+    }
+  }
 }
 
 /// Double untuk widget test / mode tanpa Supabase: cek kredensial di memori.
 /// Akun dummy `alea@skinsight.id` / `skinsight123` bawaan agar alur widget
 /// test tetap jalan; akun baru ikut terdaftar lewat [signUp].
 class FakeAuthService implements AuthService {
+  FakeAuthService({
+    this.simulatedResetError,
+    this.simulatedResetResult = PasswordResetResult.localFallback,
+  });
+
+  final Object? simulatedResetError;
+  final PasswordResetResult simulatedResetResult;
+
+  final List<String> resetPasswordRequests = <String>[];
+
+  String? get lastResetPasswordEmail =>
+      resetPasswordRequests.isEmpty ? null : resetPasswordRequests.last;
+
   final Map<String, String> _passwords = {
     'alea@skinsight.id': 'skinsight123',
     'admin@skinsight.id': 'skinsight123',
@@ -227,5 +313,18 @@ class FakeAuthService implements AuthService {
   @override
   Future<void> signOut() async {
     _fakeSignedIn = false;
+  }
+
+  @override
+  Future<PasswordResetResult> requestPasswordReset(String email) async {
+    validatePasswordReset(email);
+    if (simulatedResetError != null) {
+      if (simulatedResetError is Exception) {
+        throw simulatedResetError!;
+      }
+      throw Exception('$simulatedResetError');
+    }
+    resetPasswordRequests.add(email.trim());
+    return simulatedResetResult;
   }
 }
