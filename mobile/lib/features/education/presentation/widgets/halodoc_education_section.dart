@@ -9,15 +9,28 @@ import '../../data/skin_scan_education.dart';
 /// Daftar accordion edukasi (sumber Halodoc) untuk temuan scan pengguna.
 /// Tanpa temuan yang dikenali, semua topik ditampilkan sebagai edukasi umum.
 class HalodocEducationSection extends StatelessWidget {
-  const HalodocEducationSection({super.key, required this.findings});
+  const HalodocEducationSection({
+    super.key,
+    required this.findings,
+    this.focus,
+  });
 
   final List<String> findings;
+
+  /// Temuan yang dipilih pengguna: ditaruh paling atas dan langsung terbuka.
+  final String? focus;
 
   @override
   Widget build(BuildContext context) {
     final matched = findings.where(halodocEducation.containsKey).toSet().toList();
     final general = matched.isEmpty;
     final keys = general ? halodocEducation.keys.toList() : matched;
+    final focused = focus != null && keys.contains(focus) ? focus : null;
+    if (focused != null) {
+      keys
+        ..remove(focused)
+        ..insert(0, focused);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,7 +46,8 @@ class HalodocEducationSection extends StatelessWidget {
           _EducationAccordion(
             key: Key('halodoc-edu-${keys[i]}'),
             findingKey: keys[i],
-            initiallyExpanded: !general && i == 0,
+            initiallyExpanded:
+                focused != null ? keys[i] == focused : !general && i == 0,
           ),
           const SizedBox(height: 10),
         ],

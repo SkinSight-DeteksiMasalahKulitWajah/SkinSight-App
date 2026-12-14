@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import '../../auth/data/auth_service.dart';
 import'../../journeys/data/skin_journey_store.dart';
 import'../../auth/models/auth_session.dart';
 import'../models/profile_data.dart';
+import'../../tutorial/data/skin_tutorial_store.dart';
 import'../../../core/theme/skin_theme.dart';
 import'../../../shared/widgets/asset_images.dart';
 import'../../../shared/widgets/navigation/skin_bottom_nav.dart';
@@ -53,7 +56,7 @@ class SkinProfilePage extends StatelessWidget {
                         _IdentitySection(compact: compact),
                         const SizedBox(height: 22),
                         // Kartu 2: tautan lainnya + keluar.
-                        const _SupportLinks(),
+                        _SupportLinks(embedded: embedded),
                         const SizedBox(height: 20),
                         const Center(
                           child: Text(
@@ -523,7 +526,24 @@ class _FieldDivider extends StatelessWidget {
 }
 
 class _SupportLinks extends StatelessWidget {
-  const _SupportLinks();
+  const _SupportLinks({required this.embedded});
+
+  /// Profil tampil sebagai tab di dalam Home (bukan halaman terpisah).
+  final bool embedded;
+
+  /// Tutorial berjalan di Home: dari tab Profil cukup minta Home memulainya;
+  /// dari halaman Profil terpisah, kembali dulu ke Home.
+  void _replayTutorial(BuildContext context) {
+    unawaited(SkinTutorialStore.instance.requestFullReplay());
+    if (embedded) return;
+    final navigator = Navigator.of(context);
+    var foundHome = false;
+    navigator.popUntil((route) {
+      foundHome = route.settings.name == '/home';
+      return foundHome || route.isFirst;
+    });
+    if (!foundHome) navigator.pushReplacementNamed('/home');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -542,6 +562,15 @@ class _SupportLinks extends StatelessWidget {
                 label: 'Bantuan',
                 subtitle: 'Pusat bantuan dan pertanyaan umum',
                 onTap: () => Navigator.of(context).pushNamed('/help'),
+              ),
+              const _FieldDivider(),
+              _SupportLink(
+                key: const Key('profile-open-tutorial'),
+                icon: Icons.touch_app_outlined,
+                tone: SkinTone.success,
+                label: 'Tutorial aplikasi',
+                subtitle: 'Lihat lagi panduan fitur SkinSight',
+                onTap: () => _replayTutorial(context),
               ),
               const _FieldDivider(),
               _SupportLink(

@@ -1,6 +1,7 @@
+from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_profile, get_db, is_placeholder_name
@@ -44,7 +45,19 @@ async def update_me(
     profile: Profile = Depends(get_current_profile),
     db: AsyncSession = Depends(get_db),
 ) -> Profile:
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    if "face_embedding" in data:
+        new_face = data.pop("face_embedding")
+        if profile.face_embedding:
+            if new_face != profile.face_embedding:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Wajah pemilik akun sudah terdaftar dan tidak bisa diganti.",
+                )
+        elif new_face is not None:
+            profile.face_embedding = new_face
+            profile.face_registered_at = datetime.now(timezone.utc)
+    for field, value in data.items():
         setattr(profile, field, value)
     await db.flush()
     await db.refresh(profile)

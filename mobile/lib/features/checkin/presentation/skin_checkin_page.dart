@@ -8,16 +8,33 @@ import'../../../shared/widgets/skin_3d.dart';
 import'../../../shared/widgets/design_system/skin_ui.dart';
 import'./skin_checkin_quiz_page.dart';
 import'../../journeys/presentation/skin_journey_photos_page.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/flow_tutorials.dart';
+import '../../tutorial/presentation/skin_tutorial_host.dart';
 
 /// Halaman tengah pada sketsa: ringkasan hari ini, Kuis & Scan terpisah,
 /// lalu satu konfirmasi manual untuk memasukkan event ke timeline.
-class SkinCheckinPage extends StatelessWidget {
+class SkinCheckinPage extends StatefulWidget {
   const SkinCheckinPage({super.key});
+
+  @override
+  State<SkinCheckinPage> createState() => _SkinCheckinPageState();
+}
+
+class _SkinCheckinPageState extends State<SkinCheckinPage> {
+  final _tutorial = CheckinTutorialTargets();
 
   @override
   Widget build(BuildContext context) {
     final store = SkinJourneyStore.instance;
-    return Scaffold(
+    return SkinTutorialHost(
+      stage: SkinTutorialStage.checkin,
+      steps: () => store.hasBaseline
+          ? _tutorial.steps(
+              canConfirm: store.checkinQuizDone && store.hasCheckinDue,
+            )
+          : const [],
+      child: Scaffold(
       backgroundColor: SkinTokens.background,
       body: SkinPageBackground(
           child: SafeArea(
@@ -37,6 +54,15 @@ class SkinCheckinPage extends StatelessWidget {
                           title: 'Check-in Hari Ini',
                           subtitle: SkinFormat.longDate(today),
                           backKey: const Key('checkin-back'),
+                          trailing: store.hasBaseline
+                              ? SkinCircleButton(
+                                  key: const Key('checkin-tutorial-help'),
+                                  tooltip: 'Panduan halaman',
+                                  icon: Icons.help_outline_rounded,
+                                  onPressed: () =>
+                                      SkinTutorialHost.replay(context),
+                                )
+                              : null,
                         ),
                         Expanded(
                             child: ListView(
@@ -82,6 +108,7 @@ class SkinCheckinPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 12),
                               _StepCard(
+                                key: _tutorial.quiz,
                                 number: 1,
                                 icon: Icons.fact_check_outlined,
                                 title: 'Kuis check-in',
@@ -97,6 +124,7 @@ class SkinCheckinPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 12),
                               _StepCard(
+                                key: _tutorial.photos,
                                 number: 2,
                                 icon: Icons.add_a_photo_outlined,
                                 title: 'Sesi scan (opsional)',
@@ -150,8 +178,10 @@ class SkinCheckinPage extends StatelessWidget {
                             ])),
                         SkinBottomBar(
                           child: SizedBox(
+                              key: _tutorial.confirm,
                               width: double.infinity,
                               child: FilledButton.icon(
+                                  key: const Key('checkin-confirm'),
                                   onPressed: canConfirm
                                       ? () {
                                           final severe =
@@ -175,6 +205,7 @@ class SkinCheckinPage extends StatelessWidget {
                       ]);
                     }),
               )))),
+      ),
     );
   }
 }
@@ -230,6 +261,7 @@ class _ConditionRow extends StatelessWidget {
 
 class _StepCard extends StatelessWidget {
   const _StepCard({
+    super.key,
     required this.number,
     required this.icon,
     required this.title,

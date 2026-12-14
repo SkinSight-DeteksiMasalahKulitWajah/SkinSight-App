@@ -67,7 +67,7 @@ Install the newly generated APK; do not test an older APK already copied to the 
 
 - No Dart files or SkinSight scan logic are changed.
 - Face Detection still happens before Face ROI cropping and YOLO LiteRT inference.
-- Acne / PIH / Dark Circle confidence threshold remains 0.05 in the uploaded analyzer.
+- Acne / PIH / Dark Circle confidence threshold is 0.15 in the uploaded analyzer.
 - Dummy skin type remains unchanged.
 
 ## Evidence / limitation

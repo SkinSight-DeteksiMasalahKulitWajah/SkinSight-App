@@ -14,9 +14,22 @@ import '../../../shared/widgets/skin_page_header.dart';
 import '../../progress/presentation/skin_progress_page.dart';
 import '../../scan/presentation/skin_quiz_page.dart';
 import '../data/skin_journey_store.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/flow_tutorials.dart';
+import '../../tutorial/presentation/skin_tutorial_host.dart';
 
-class SkinJourneysPage extends StatelessWidget {
+class SkinJourneysPage extends StatefulWidget {
   const SkinJourneysPage({super.key});
+
+  @override
+  State<SkinJourneysPage> createState() => _SkinJourneysPageState();
+}
+
+class _SkinJourneysPageState extends State<SkinJourneysPage> {
+  final _tutorial = JourneysTutorialTargets();
+  final _tutorialData = Listenable.merge(
+    [SkinJourneyStore.instance, CloudSync.instance],
+  );
 
   Future<void> _startJourney(BuildContext context) async {
     SkinJourneyStore.instance.beginNewJourney();
@@ -218,134 +231,150 @@ class SkinJourneysPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = SkinJourneyStore.instance;
     final cloud = CloudSync.instance;
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: SkinTokens.background,
-      body: SkinPageBackground(
-          child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: SkinTokens.maxWidth),
-            child: AnimatedBuilder(
-              animation: Listenable.merge([store, cloud]),
-              builder: (context, _) {
-                final journeys = store.journeys;
-                final isLoading =
-                    journeys.isEmpty && (cloud.isSyncing || store.isSyncing);
-                return Column(children: [
-                  const SkinPageHeader(
-                    title: 'Skin Journey',
-                    subtitle: 'Pantau setiap perjalanan kulit secara terpisah.',
-                    backKey: Key('journeys-back'),
-                  ),
-                  Expanded(
-                      child: RefreshIndicator(
-                    onRefresh: () async {
-                      if (!SupabaseDirect.isSignedIn) return;
-                      await CloudSync.instance.refresh(retryBackend: true);
-                    },
-                    color: SkinTokens.primary,
-                    child: ListView(
-                      key: const Key('journeys-list'),
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
-                          20, 4, 20, SkinBottomNav.overlap + 16),
-                      children: [
-                        _NewJourneyCard(
-                          onTap: () => _startJourney(context),
-                        ),
-                        const SizedBox(height: 26),
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Perjalanan Saya',
-                                style: SkinTokens.section,
-                              ),
-                            ),
-                            SkinPill(
-                              label: '${journeys.length} perjalanan',
-                              tone: SkinTone.neutral,
-                            ),
-                            const SizedBox(width: 6),
-                            IconButton(
-                              key: const Key('open-journey-trash'),
-                              tooltip: 'Sampah',
-                              onPressed: () => Navigator.of(context).push<void>(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const SkinJourneyTrashPage(),
-                                ),
-                              ),
-                              icon: Badge(
-                                isLabelVisible:
-                                    store.trashedJourneys.isNotEmpty,
-                                backgroundColor: SkinTokens.coral,
-                                label: Text('${store.trashedJourneys.length}'),
-                                child: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  color: SkinTokens.muted,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (isLoading)
-                          Column(
-                            key: const Key('journeys-loading-state'),
+    return SkinTutorialHost(
+      stage: SkinTutorialStage.journeys,
+      listenable: _tutorialData,
+      // Hanya bila sudah ada perjalanan tersimpan dan daftar selesai dimuat.
+      steps: () => store.journeys.isNotEmpty ? _tutorial.steps() : const [],
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: SkinTokens.background,
+        body: SkinPageBackground(
+            child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: SkinTokens.maxWidth),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([store, cloud]),
+                builder: (context, _) {
+                  final journeys = store.journeys;
+                  final isLoading =
+                      journeys.isEmpty && (cloud.isSyncing || store.isSyncing);
+                  return Column(children: [
+                    const SkinPageHeader(
+                      title: 'Skin Journey',
+                      subtitle:
+                          'Pantau setiap perjalanan kulit secara terpisah.',
+                      backKey: Key('journeys-back'),
+                    ),
+                    Expanded(
+                        child: RefreshIndicator(
+                      onRefresh: () async {
+                        if (!SupabaseDirect.isSignedIn) return;
+                        await CloudSync.instance.refresh(retryBackend: true);
+                      },
+                      color: SkinTokens.primary,
+                      child: ListView(
+                        key: const Key('journeys-list'),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                            20, 4, 20, SkinBottomNav.overlap + 16),
+                        children: [
+                          _NewJourneyCard(
+                            buttonTarget: _tutorial.newJourney,
+                            onTap: () => _startJourney(context),
+                          ),
+                          const SizedBox(height: 26),
+                          Row(
                             children: [
-                              ShimmerLoading(
-                                child: Column(
-                                  children: [
-                                    for (var i = 0; i < 3; i++) ...[
-                                      const SkeletonBox(
-                                        height: 108,
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(22),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ],
-                                  ],
+                              const Expanded(
+                                child: Text(
+                                  'Perjalanan Saya',
+                                  style: SkinTokens.section,
+                                ),
+                              ),
+                              SkinPill(
+                                label: '${journeys.length} perjalanan',
+                                tone: SkinTone.neutral,
+                              ),
+                              const SizedBox(width: 6),
+                              IconButton(
+                                key: const Key('open-journey-trash'),
+                                tooltip: 'Sampah',
+                                onPressed: () =>
+                                    Navigator.of(context).push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const SkinJourneyTrashPage(),
+                                  ),
+                                ),
+                                icon: Badge(
+                                  isLabelVisible:
+                                      store.trashedJourneys.isNotEmpty,
+                                  backgroundColor: SkinTokens.coral,
+                                  label:
+                                      Text('${store.trashedJourneys.length}'),
+                                  child: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: SkinTokens.muted,
+                                  ),
                                 ),
                               ),
                             ],
-                          )
-                        else if (journeys.isEmpty)
-                          const _EmptyJourneys()
-                        else
-                          for (var index = 0;
-                              index < journeys.length;
-                              index++) ...[
-                            _JourneyListItem(
-                              journey: journeys[index],
-                              onTap: () =>
-                                  _openJourney(context, journeys[index]),
-                              onMore: () =>
-                                  _showActions(context, journeys[index]),
-                            ),
-                            if (index < journeys.length - 1)
-                              const SizedBox(height: 12),
-                          ],
-                      ],
-                    ),
-                  )),
-                ]);
-              },
+                          ),
+                          const SizedBox(height: 12),
+                          if (isLoading)
+                            Column(
+                              key: const Key('journeys-loading-state'),
+                              children: [
+                                ShimmerLoading(
+                                  child: Column(
+                                    children: [
+                                      for (var i = 0; i < 3; i++) ...[
+                                        const SkeletonBox(
+                                          height: 108,
+                                          borderRadius: BorderRadius.all(
+                                            Radius.circular(22),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          else if (journeys.isEmpty)
+                            const _EmptyJourneys()
+                          else
+                            for (var index = 0;
+                                index < journeys.length;
+                                index++) ...[
+                              _JourneyListItem(
+                                cardTarget:
+                                    index == 0 ? _tutorial.firstCard : null,
+                                menuTarget:
+                                    index == 0 ? _tutorial.firstMenu : null,
+                                journey: journeys[index],
+                                onTap: () =>
+                                    _openJourney(context, journeys[index]),
+                                onMore: () =>
+                                    _showActions(context, journeys[index]),
+                              ),
+                              if (index < journeys.length - 1)
+                                const SizedBox(height: 12),
+                            ],
+                        ],
+                      ),
+                    )),
+                  ]);
+                },
+              ),
             ),
           ),
-        ),
-      )),
-      bottomNavigationBar: const SkinBottomNav(currentIndex: 3),
+        )),
+        bottomNavigationBar: const SkinBottomNav(currentIndex: 3),
+      ),
     );
   }
 }
 
 class _NewJourneyCard extends StatelessWidget {
-  const _NewJourneyCard({required this.onTap});
+  const _NewJourneyCard({required this.onTap, this.buttonTarget});
 
   final VoidCallback onTap;
+  final GlobalKey? buttonTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -411,6 +440,7 @@ class _NewJourneyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
+                  key: buttonTarget,
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const Key('start-new-journey'),
@@ -438,7 +468,12 @@ class _JourneyListItem extends StatelessWidget {
     required this.journey,
     required this.onTap,
     required this.onMore,
+    this.cardTarget,
+    this.menuTarget,
   });
+
+  final GlobalKey? cardTarget;
+  final GlobalKey? menuTarget;
 
   final SkinJourneyRecord journey;
   final VoidCallback onTap;
@@ -449,6 +484,7 @@ class _JourneyListItem extends StatelessWidget {
     final findings = journey.findings;
     final start = journey.baselineDate ?? journey.createdAt;
     return SkinCard(
+      key: cardTarget,
       inkKey: Key('journey-card-${journey.id}'),
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
@@ -534,12 +570,16 @@ class _JourneyListItem extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            key: Key('journey-menu-${journey.id}'),
-            tooltip: 'Kelola perjalanan',
-            visualDensity: VisualDensity.compact,
-            onPressed: onMore,
-            icon: const Icon(Icons.more_vert_rounded, color: SkinTokens.muted),
+          KeyedSubtree(
+            key: menuTarget,
+            child: IconButton(
+              key: Key('journey-menu-${journey.id}'),
+              tooltip: 'Kelola perjalanan',
+              visualDensity: VisualDensity.compact,
+              onPressed: onMore,
+              icon:
+                  const Icon(Icons.more_vert_rounded, color: SkinTokens.muted),
+            ),
           ),
         ],
       ),

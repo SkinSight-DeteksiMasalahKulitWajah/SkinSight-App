@@ -1,0 +1,16 @@
+face_recognizer.tflite
+======================
+
+Model pengenal wajah MobileFaceNet (embedding 128 dimensi, input 112x112 RGB 0..1).
+
+Sumber  : Qualcomm AI Hub - MobileFaceNet v0.68.0 (TFLite float)
+          https://huggingface.co/qualcomm/MobileFaceNet
+          https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/mobile_facenet/releases/v0.68.0/mobile_facenet-tflite-float.zip
+Asal    : implementasi MobileFaceNet oleh foamliu
+          https://github.com/foamliu/MobileFaceNet
+Lisensi : Apache License 2.0
+          https://www.apache.org/licenses/LICENSE-2.0
+          https://github.com/foamliu/MobileFaceNet/blob/master/LICENSE
+
+Dipakai di SkinSight untuk aturan "satu akun satu wajah"
+(lib/features/scan/data/face_identity.dart). File tidak dimodifikasi.

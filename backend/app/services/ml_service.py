@@ -5,7 +5,7 @@ Pipeline inferensi asli menyelaraskan model `all_conditions_detect_float32.tflit
 - Letterbox 640x640 dengan padding abu-abu (114/255.0)
 - Tensor float32 [1, 3, 640, 640] (NCHW) atau [1, 640, 640, 3] (NHWC) sesuai model
 - Decode output YOLO [1, 9, 8400] (4 bbox + 5 kelas: Acne, PIH, Dark Circle, Redness, Wrinkle)
-- Per-class NMS (IoU 0.70, conf >= 0.05) -> metrik + visual findings + rekomendasi bahan aktif
+- Per-class NMS (IoU 0.70, conf >= 0.15) -> metrik + visual findings + rekomendasi bahan aktif
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ CLASS_NAMES = ["Acne", "PIH", "Dark Circle", "Redness", "Wrinkle"]
 MODEL_VERSION_REAL = "skinsight-yolo11n-litert-all-conditions-v1"
 MODEL_VERSION_MOCK = "v1.0.0-baseline-mock"
 INPUT_SIZE = 640
-CONF_THRESHOLD = 0.05
+CONF_THRESHOLD = 0.15
 NMS_IOU_THRESHOLD = 0.70
 MAX_DETECTIONS = 300
 

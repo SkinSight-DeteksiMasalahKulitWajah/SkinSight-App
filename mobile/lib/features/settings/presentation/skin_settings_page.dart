@@ -60,16 +60,111 @@ class SkinSettingsPage extends StatelessWidget {
                             onTap: () =>
                                 settings.select(SkinFontChoice.handwritten),
                           ),
-                          const SizedBox(height: 18),
-                          const SkinNotice(
-                            dense: true,
-                            tone: SkinTone.neutral,
-                            icon: Icons.auto_awesome_outlined,
-                            message:
-                                'Seluruh tampilan memakai huruf sans-serif modern agar mudah dibaca di segala ukuran layar.',
+                          const SizedBox(height: 28),
+                          const SkinSectionTitle(
+                            title: 'Ukuran tulisan',
+                            subtitle:
+                                'Perbesar atau perkecil tulisan di seluruh aplikasi.',
+                          ),
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final size in SkinTextSize.values)
+                                _SizeOption(
+                                  key: Key('text-size-${size.name}'),
+                                  size: size,
+                                  selected: settings.textSize == size,
+                                  onTap: () => settings.selectTextSize(size),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          SkinCard(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              'Contoh: Rawat kulitmu, nikmati prosesnya.',
+                              style: TextStyle(
+                                fontFamily: settings.fontFamily,
+                                fontSize: 15,
+                                color: SkinTokens.ink,
+                              ),
+                            ),
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SizeOption extends StatelessWidget {
+  const _SizeOption({
+    super.key,
+    required this.size,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final SkinTextSize size;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(SkinTokens.radiusSm);
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: 'Ukuran tulisan ${size.label}',
+      child: AnimatedContainer(
+        duration: SkinTokens.medium,
+        constraints: const BoxConstraints(minWidth: 88, minHeight: 64),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : SkinTokens.glass,
+          borderRadius: radius,
+          border: Border.all(
+            color: selected ? SkinTokens.primary : Colors.white,
+            width: selected ? 1.4 : 1,
+          ),
+          boxShadow: selected ? SkinTokens.shadows : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Ukuran "Aa" sudah ikut skala aplikasi, jadi tidak diskalakan dua kali.
+                  Text(
+                    'Aa',
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontSize: 20 * size.scale,
+                      fontWeight: FontWeight.w700,
+                      color: SkinTokens.primaryDark,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    size.label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? SkinTokens.primary : SkinTokens.muted,
                     ),
                   ),
                 ],

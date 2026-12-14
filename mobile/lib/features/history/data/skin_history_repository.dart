@@ -6,6 +6,7 @@ import '../../../core/api/cloud_storage.dart';
 import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
+import '../../scan/data/face_lock.dart';
 import '../../scan/models/skin_analysis.dart';
 import '../../journeys/data/skin_journey_store.dart';
 
@@ -72,6 +73,8 @@ class SkinHistoryRepository extends ChangeNotifier
       List<SkinVisualBox> visualBoxes = const [],
       int? imageWidth,
       int? imageHeight}) async {
+    // Wajah pemilik akun baru didaftarkan saat hasil scan pertama disimpan.
+    unawaited(FaceLock.instance.commitPending());
     final now = DateTime.now();
     final record = SkinAnalysis(
       id: 'scan-${now.microsecondsSinceEpoch}',

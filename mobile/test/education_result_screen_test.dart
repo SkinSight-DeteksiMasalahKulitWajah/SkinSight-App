@@ -52,14 +52,35 @@ void main() {
     expect(find.text('Jenis kulit: Kering'), findsOneWidget);
     expect(find.text('Kering'), findsOneWidget);
 
-    // Membuka halaman detail edukasi lewat tombol pada kartu Edukasi perawatan.
-    final openBtn = find.byKey(const Key('open-education-result'));
+    // Confidence model tidak ditampilkan; diganti disclaimer medis.
+    expect(find.textContaining('Keyakinan AI'), findsNothing);
+    expect(find.text('Confidence'), findsNothing);
+    expect(find.byKey(const Key('result-medical-disclaimer')), findsOneWidget);
+    expect(find.text('Lihat Edukasi Perawatan'), findsNothing);
+
+    // Mengetuk temuan PIH langsung membuka edukasi PIH (terbuka paling atas).
+    final pihRow = find.byKey(const ValueKey('result-finding-PIH'));
     await tester.scrollUntilVisible(
-      openBtn,
+      pihRow,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(openBtn);
+    await tester.tap(pihRow);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EducationResultScreen), findsOneWidget);
+    expect(find.text('Edukasi Perawatan'), findsOneWidget);
+    expect(find.byKey(const Key('halodoc-link-PIH')), findsOneWidget);
+    expect(find.byKey(const Key('halodoc-link-Acne')), findsNothing);
+    expect(find.textContaining('Confidence'), findsNothing);
+
+    // Kembali, lalu temuan Jerawat membuka edukasi Jerawat.
+    await tester.tap(find.byKey(const Key('education-result-done')));
+    await tester.pumpAndSettle();
+    final acneRow = find.byKey(const ValueKey('result-finding-Acne'));
+    await tester.ensureVisible(acneRow);
+    await tester.pumpAndSettle();
+    await tester.tap(acneRow);
     await tester.pumpAndSettle();
 
     expect(find.byType(EducationResultScreen), findsOneWidget);
@@ -82,17 +103,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SkinResultPage), findsOneWidget);
 
-    // Pintasan 'Edukasi perawatan' pada kartu foto juga membuka EducationResultScreen.
-    // Teks yang sama juga dipakai judul bagian edukasi, jadi cari lewat key tombolnya.
+    // Pintasan pada kartu foto kini menggulir ke daftar temuan.
     final shortcut = find.byKey(const Key('analysis-recommendation'));
     expect(
-      find.descendant(of: shortcut, matching: find.text('Edukasi perawatan')),
+      find.descendant(of: shortcut, matching: find.text('Lihat temuan')),
       findsOneWidget,
     );
     await tester.ensureVisible(shortcut);
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
-    expect(find.byType(EducationResultScreen), findsOneWidget);
+    expect(find.byType(SkinResultPage), findsOneWidget);
+    expect(find.byKey(const ValueKey('result-finding-Acne')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

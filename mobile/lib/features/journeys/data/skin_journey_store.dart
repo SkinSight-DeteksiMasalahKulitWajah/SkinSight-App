@@ -8,6 +8,7 @@ import '../../../core/api/cloud_storage.dart';
 import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
+import '../../scan/data/face_lock.dart';
 import'../../scan/data/skin_demo_data.dart';
 import'../../scan/models/skin_analysis.dart';
 import'../../progress/domain/skin_timeline_engine.dart';
@@ -616,6 +617,7 @@ class SkinJourneyStore extends ChangeNotifier
       careNote: _draftCareNote,
     ));
     photos.insertAll(0, pendingPhotos.reversed);
+    if (pendingPhotos.isNotEmpty) unawaited(FaceLock.instance.commitPending());
     pendingPhotos.clear();
     _draftReports.clear();
     _draftCare = '';

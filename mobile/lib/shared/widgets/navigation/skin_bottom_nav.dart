@@ -5,19 +5,34 @@ import '../../../features/journeys/data/skin_journey_store.dart';
 import '../../../features/scan/presentation/skin_quiz_page.dart';
 import '../../../features/scan/presentation/skin_scan_page.dart';
 
+/// Kunci elemen bilah navigasi yang disorot tutorial. Setiap halaman yang
+/// memakai tutorial membuat instance sendiri agar GlobalKey tidak dipakai
+/// dua bilah navigasi yang terpasang bersamaan.
+class SkinBottomNavTargets {
+  final education = GlobalKey(debugLabel: 'nav-education');
+  final scan = GlobalKey(debugLabel: 'nav-scan');
+  final journey = GlobalKey(debugLabel: 'nav-journey');
+  final profile = GlobalKey(debugLabel: 'nav-profile');
+}
+
 /// Bilah navigasi bawah melayang: kapsul kaca dengan tombol pindai bulat
 /// gelap yang menonjol di tengah.
 class SkinBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onSelected;
   final VoidCallback? onJourney;
+  final SkinBottomNavTargets? tutorialTargets;
 
   const SkinBottomNav({
     super.key,
     required this.currentIndex,
     this.onSelected,
     this.onJourney,
+    this.tutorialTargets,
   });
+
+  static Widget _target(GlobalKey? key, Widget child) =>
+      key == null ? child : KeyedSubtree(key: key, child: child);
 
   /// Tinggi area yang ditutupi bilah, untuk padding konten di belakangnya.
   static const overlap = 110.0;
@@ -60,33 +75,45 @@ class SkinBottomNav extends StatelessWidget {
                         selected: currentIndex == 0,
                         onTap: () => _open(context, 0),
                       ),
-                      _NavItem(
-                        key: const Key('open-education'),
-                        icon: Icons.auto_stories_outlined,
-                        activeIcon: Icons.auto_stories_rounded,
-                        label: 'Edukasi',
-                        compact: compact,
-                        selected: currentIndex == 1,
-                        onTap: () => _open(context, 1),
+                      _target(
+                        tutorialTargets?.education,
+                        _NavItem(
+                          key: const Key('open-education'),
+                          icon: Icons.auto_stories_outlined,
+                          activeIcon: Icons.auto_stories_rounded,
+                          label: 'Edukasi',
+                          compact: compact,
+                          selected: currentIndex == 1,
+                          onTap: () => _open(context, 1),
+                        ),
                       ),
-                      _ScanButton(compact: compact),
-                      _NavItem(
-                        key: const Key('bottom-journey'),
-                        icon: Icons.timeline_outlined,
-                        activeIcon: Icons.timeline_rounded,
-                        label: compact ? 'Journey' : 'Perjalanan',
-                        compact: compact,
-                        selected: currentIndex == 3,
-                        onTap: () => _open(context, 3),
+                      _target(
+                        tutorialTargets?.scan,
+                        _ScanButton(compact: compact),
                       ),
-                      _NavItem(
-                        key: const Key('bottom-profile'),
-                        icon: Icons.person_outline_rounded,
-                        activeIcon: Icons.person_rounded,
-                        label: 'Profil',
-                        compact: compact,
-                        selected: currentIndex == 4,
-                        onTap: () => _open(context, 4),
+                      _target(
+                        tutorialTargets?.journey,
+                        _NavItem(
+                          key: const Key('bottom-journey'),
+                          icon: Icons.timeline_outlined,
+                          activeIcon: Icons.timeline_rounded,
+                          label: compact ? 'Journey' : 'Perjalanan',
+                          compact: compact,
+                          selected: currentIndex == 3,
+                          onTap: () => _open(context, 3),
+                        ),
+                      ),
+                      _target(
+                        tutorialTargets?.profile,
+                        _NavItem(
+                          key: const Key('bottom-profile'),
+                          icon: Icons.person_outline_rounded,
+                          activeIcon: Icons.person_rounded,
+                          label: 'Profil',
+                          compact: compact,
+                          selected: currentIndex == 4,
+                          onTap: () => _open(context, 4),
+                        ),
                       ),
                     ],
                   ),
