@@ -79,7 +79,7 @@ Sebagai Backend Developer, tugas utama Anda adalah:
   - Menyediakan fallback data simulasi (mode `USE_MOCK_ML=true`) agar tim Mobile dapat mengintegrasikan upload gambar & menerima response analisis.
 - [x] **3.3. Integrasi Bobot Model Asli (`.tflite` LiteRT YOLO11) di Backend**
   - Bobot model `all_conditions_detect_float32.tflite` (YOLO11 5 kelas: `Acne`, `PIH`, `Dark Circle`, `Redness`, `Wrinkle`) sudah dipasang di `backend/models/` dan aktif dijalankan via `ai-edge-litert` (XNNPACK) saat `USE_MOCK_ML=false`.
-  - Preprocessing EXIF + letterbox 640×640 + decode & per-class NMS (IoU 0.70, conf >= 0.05) sudah diimplementasikan dan terverifikasi di `app/services/ml_service.py` & `tests/test_ml_service.py`.
+  - Preprocessing EXIF + letterbox 640×640 + decode & per-class NMS (IoU 0.70, conf >= 0.15) sudah diimplementasikan dan terverifikasi di `app/services/ml_service.py` & `tests/test_ml_service.py`.
 
 ---
 

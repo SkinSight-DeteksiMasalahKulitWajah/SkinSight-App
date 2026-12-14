@@ -1,6 +1,6 @@
 import 'dart:math' as math;
-import'../../journeys/data/skin_journey_store.dart';
-import'./skin_timeline_policy.dart';
+import '../../journeys/data/skin_journey_store.dart';
+import './skin_timeline_policy.dart';
 
 /// Hasil kebijakan UI terstruktur yang mengacu pada Rule Lab v1.3.
 /// Tidak membuat keputusan pengobatan ataupun prediksi lama pemulihan.
@@ -144,7 +144,7 @@ class SkinTimelineEngine {
           if (next['code'] != t.band['code']) {
             t.changes.add('${t.band['code']} → ${next['code']}');
             t.note(photo.date, baseline,
-                'Jumlah temuan pada foto sebanding berpindah rentang pemantauan.');
+                'Jumlah temuan di foto berubah cukup banyak, jadi jadwal pemantauan disesuaikan.');
             t.band = next;
           }
           // Band naik memperpanjang horizon; band turun tidak memotong sepihak.
@@ -205,8 +205,8 @@ class SkinTimelineEngine {
             reviewDate,
             baseline,
             worse
-                ? 'Keluhan dilaporkan memburuk; observasi diteruskan dan keluhan perlu ditinjau.'
-                : 'Pemantauan dilanjutkan karena data belum memenuhi syarat penutupan.');
+                ? 'Kamu melaporkan kondisi memburuk. Pemantauan dilanjutkan; bila keluhan berlanjut, periksakan ke dokter kulit.'
+                : 'Pemantauan diperpanjang karena temuan masih terlihat atau datanya belum cukup.');
         t.horizon += t.band['extension_weeks'] as int;
       }
     }
@@ -215,7 +215,7 @@ class SkinTimelineEngine {
 
   void storeClosedNote(TimelineTrack t, DateTime at) {
     t.note(at, baseline,
-        'Temuan kembali tercatat setelah pemantauan sebelumnya berakhir. Pemantauan aktif kembali.');
+        'Temuan muncul lagi setelah pemantauan sebelumnya selesai, jadi pemantauan dimulai lagi.');
     t.reviewState = 'reopened';
   }
 
@@ -254,7 +254,7 @@ class SkinTimelineEngine {
     var message = relative < weekly.length
         ? weekly[relative] as String
         : (extra['$relative'] as String?) ??
-            'Catat laporan pengguna, perubahan perawatan, dan foto yang sebanding.';
+            'Lanjutkan perawatan rutinmu dan ambil foto check-in di cahaya yang sama.';
     final initialWeeks = t.band['weeks'] as int;
     final phase = relative == 0
         ? 'start'
@@ -271,38 +271,40 @@ class SkinTimelineEngine {
     final details = <String>[];
     if (name == 'Acne' && relative == 2 && store.answers['M01'] != 'Ya') {
       message =
-          'Belum ada perawatan yang dilaporkan. Catat bila memulai perawatan, tanpa mengasumsikan respons terapi.';
+          'Kamu belum mencatat perawatan jerawat. Bila mulai memakai produk baru, catat tanggalnya saat check-in.';
     }
     if (name == 'Redness' && relative == 2 && store.answers['M04'] == 'Tidak') {
       message =
-          'Catat bila muncul iritasi atau pemicu baru; jangan mengarang penyebab kemerahan.';
+          'Perhatikan apa yang membuat kulit memerah, misalnya produk baru, udara panas, atau makanan pedas, lalu catat saat check-in.';
     }
     final date = onWeek(week);
     if (relative <= 1) {
       if (store.answers['M03'] == 'Sedang-berat') {
         details.add(
-            'Keluhan iritasi sedang–berat perlu ditinjau tenaga kesehatan.');
+            'Iritasimu cukup berat. Hentikan produk yang terasa perih dan periksakan ke dokter.');
       }
       if (store.answers['M06'] == 'Ya') {
         details.add(
-            'Sedang dalam perawatan dokter; jangan mengubah terapi sendiri.');
+            'Kamu sedang dirawat dokter. Ikuti arahan dokter dan jangan mengubah obat sendiri.');
       }
       if (store.answers['M01'] == 'Tidak' && name == 'Acne') {
-        details.add('Belum ada perawatan yang dilaporkan.');
+        details.add('Kamu belum memakai perawatan khusus jerawat.');
       }
       if (store.answers['M04'] == 'Ya') {
-        details.add('Perhatikan riwayat reaksi terhadap produk.');
+        details.add(
+            'Kamu pernah bereaksi terhadap produk. Coba produk baru di area kecil dulu.');
       }
       if (store.photos.isNotEmpty) {
         final type = store.photos.last.skinType;
         final message = switch (type) {
           'Dry' =>
-            'Kulit cenderung kering: perhatikan kenyamanan dan kelembapan.',
+            'Kulitmu cenderung kering: pakai pelembap setelah cuci muka.',
           'Oily' =>
-            'Pilih perawatan ringan yang tidak menyumbat pori bila diperlukan.',
-          'Combination' => 'Kebutuhan area T-zone dan pipi bisa berbeda.',
+            'Kulitmu cenderung berminyak: pilih produk ringan yang tidak menyumbat pori.',
+          'Combination' =>
+            'Kulit kombinasi: area T-zone dan pipi bisa butuh produk berbeda.',
           'Normal' =>
-            'Tetap sesuaikan perawatan dengan keluhan yang dirasakan.',
+            'Kulitmu normal: pertahankan rutinitas sederhana yang nyaman.',
           _ => null,
         };
         if (message != null) details.add(message);
@@ -313,49 +315,53 @@ class SkinTimelineEngine {
       final status = past.perClass[name];
       if (status == 'Memburuk') {
         details.add(
-            'Pada laporan sebelumnya kondisi dirasakan memburuk. Pantau keluhan dan pemicunya.');
+            'Sebelumnya kamu merasa kondisinya memburuk. Perhatikan pemicunya, dan periksakan ke dokter bila berlanjut.');
       }
       if (status == 'Tidak yakin') {
-        details.add('Perubahan sebelumnya belum dapat dipastikan.');
+        details.add(
+            'Sebelumnya kamu belum yakin ada perubahan. Foto di cahaya yang sama membantu membandingkan.');
       }
       if (past.irritation == 'Sedang-berat') {
         details.add(
-            'Iritasi sedang–berat pernah dilaporkan; utamakan keselamatan.');
+            'Kamu pernah mengalami iritasi cukup berat. Pakai perawatan yang lembut dan hentikan produk yang terasa perih.');
       }
       if (past.treatment == 'Berubah') {
         details.add(
-            'Perawatan berubah. Jadwal evaluasi lama tidak otomatis berlaku.');
+            'Perawatanmu berubah. Beri waktu beberapa minggu sebelum menilai hasil perawatan baru.');
       }
       final answers = past.followup[name] ?? const <String, String>{};
       if (name == 'Acne' && answers['pain_scars'] == 'ya') {
         details.add(
-            'Keluhan jerawat dalam/nyeri atau bekas parut perlu evaluasi profesional.');
+            'Sebelumnya ada jerawat nyeri atau berbekas. Sebaiknya periksakan ke dokter kulit.');
       }
       if (name == 'PIH' &&
           (answers['uv'] == 'tidak' || answers['uv'] == 'kadang')) {
-        details.add('Tinjau lagi kebiasaan perlindungan UV yang dilaporkan.');
+        details.add(
+            'Paparan matahari membuat noda bertahan lebih lama. Biasakan sunscreen setiap pagi.');
       }
       if (name == 'Redness' && answers['burning'] == 'ya') {
-        details.add('Tanyakan apakah perih atau panas masih berlangsung.');
+        details.add(
+            'Sebelumnya kulit terasa perih atau panas. Bila masih terasa, kurangi produk aktif dan periksakan ke dokter.');
       }
       if (name == 'Dark Circle' && answers['lighting'] == 'tidak') {
         details.add(
-            'Foto sebelumnya tidak sebanding; jangan menyimpulkan tren dari jumlah objek.');
+            'Foto sebelumnya diambil di cahaya berbeda. Ambil foto berikutnya di tempat dan cahaya yang sama.');
       }
       if (name == 'Wrinkle' && answers['expression'] == 'tidak') {
         details.add(
-            'Ekspresi foto sebelumnya berbeda; perbandingan perlu hati-hati.');
+            'Ekspresi di foto sebelumnya berbeda. Pasang wajah datar dan rileks saat foto berikutnya.');
       }
     }
     if ((name == 'PIH' || name == 'Wrinkle')) {
       final uv = _latestUv(name, date);
       if (uv == 'Tidak' || uv == 'Kadang') {
         details.add(
-            'Perlindungan UV dilaporkan belum rutin; tinjau penggunaan sunscreen.');
+            'Sunscreen belum rutin dipakai. Pakai setiap pagi dan ulangi tiap 2 jam saat di luar ruangan.');
       }
       if (uv == 'Rutin' &&
-          (store.answers['M05'] == 'Tidak' || store.answers['M05'] == 'Kadang')) {
-        details.add('Penggunaan sunscreen kini dilaporkan rutin.');
+          (store.answers['M05'] == 'Tidak' ||
+              store.answers['M05'] == 'Kadang')) {
+        details.add('Bagus, kamu sudah rutin memakai sunscreen. Pertahankan.');
       }
     }
     final start = DateTime.tryParse(store.answers['regimen_start'] ?? '');
@@ -370,45 +376,48 @@ class SkinTimelineEngine {
       final treatmentWeek = date.difference(start).inDays ~/ 7;
       if (name == 'Acne' && [6, 7, 8].contains(treatmentWeek)) {
         details.add(
-            'Sebagian terapi Acne mulai menunjukkan manfaat pada 6–8 minggu sejak dimulai (NICE).');
+            'Banyak perawatan jerawat baru terlihat hasilnya setelah 6–8 minggu pemakaian rutin.');
       }
       if (name == 'Acne' && treatmentWeek == 12) {
         details.add(
-            'Pedoman NICE membahas evaluasi terapi sekitar minggu ke-12 sejak dimulai.');
+            'Sudah sekitar 12 minggu sejak perawatan dimulai. Waktu yang baik untuk menilai hasilnya bersama dokter.');
       }
       if (name == 'PIH' && [4, 8, 12].contains(treatmentWeek)) {
         details.add(
-            'Penelitian PIH tertentu melakukan evaluasi pada minggu 4, 8, dan 12 sejak terapi.');
+            'Perubahan noda biasanya mulai dinilai setelah 4, 8, dan 12 minggu perawatan. Tetap konsisten.');
       }
       if (name == 'Wrinkle' && [12, 16, 24].contains(treatmentWeek)) {
         details.add(
-            'Sejumlah penelitian photoaging menilai hasil setelah beberapa bulan terapi.');
+            'Perawatan kerutan umumnya butuh beberapa bulan pemakaian rutin sebelum hasilnya terlihat.');
       }
     }
     final current = _reportAtWeek(name, week);
     if (current != null) {
-      details.add('Menurut pengguna: ${current.perClass[name]}.');
+      details.add('Laporanmu minggu ini: ${current.perClass[name]}.');
       final conflict = _conflict(name, current);
       if (conflict) {
         details.add(
-            'Laporan pengguna dan temuan foto berbeda arah. Keduanya perlu dibaca terpisah.');
+            'Laporanmu dan hasil foto menunjukkan arah berbeda. Itu wajar; cahaya dan sudut foto bisa memengaruhi hasil.');
       }
       final f = current.followup[name] ?? const <String, String>{};
       if (name == 'Acne' && f['new_lesions'] == 'ya') {
-        details.add('Pengguna melaporkan jerawat baru.');
+        details.add('Kamu melaporkan jerawat baru. Hindari memencetnya.');
       }
       if (name == 'Acne' && f['pain_scars'] == 'ya') {
         details.add(
-            'Ada keluhan jerawat nyeri/dalam atau bekas parut; pertimbangkan pemeriksaan profesional.');
+            'Jerawat yang nyeri atau berbekas sebaiknya diperiksakan ke dokter kulit.');
       }
       if (name == 'PIH' && f['new_spots'] == 'ya') {
-        details.add('Pengguna melaporkan noda baru.');
+        details.add(
+            'Kamu melaporkan noda baru. Lindungi dari matahari dan jangan memencet jerawat.');
       }
       if (name == 'Redness' && f['burning'] == 'ya') {
-        details.add('Pengguna melaporkan perih atau panas.');
+        details.add(
+            'Kamu melaporkan kulit perih atau panas. Hentikan sementara produk yang membuat perih.');
       }
       if (name == 'Redness' && f['new_product_reaction'] == 'ya') {
-        details.add('Ada reaksi terhadap produk baru yang dilaporkan.');
+        details.add(
+            'Kamu bereaksi terhadap produk baru. Hentikan produk itu, dan periksakan ke dokter bila reaksinya berat.');
       }
     }
     final notices = t.notices[week];

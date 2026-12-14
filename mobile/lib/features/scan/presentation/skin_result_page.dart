@@ -10,6 +10,9 @@ import'./widgets/skin_analysis_view.dart';
 import'../../../shared/widgets/skin_page_background.dart';
 import'../../../shared/widgets/design_system/skin_ui.dart';
 import'../../progress/presentation/skin_progress_page.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/flow_tutorials.dart';
+import '../../tutorial/presentation/skin_tutorial_host.dart';
 import'./skin_scan_page.dart';
 
 /// Hasil satu foto. Temuan visual berasal dari inference on-device;
@@ -40,6 +43,20 @@ class _SkinResultPageState extends State<SkinResultPage> {
   bool _saving = false;
   bool _saved = false;
   final _findingsKey = GlobalKey();
+  final _tutorial = ResultTutorialTargets();
+
+  /// Tutorial hanya untuk hasil scan baru yang valid dan belum disimpan;
+  /// tidak untuk arsip, pratinjau pengumpulan, atau sesi foto check-in.
+  bool get _isFreshResult {
+    final a = _data;
+    return !widget.archived &&
+        !widget.collectionReview &&
+        !widget.sessionPreview &&
+        !_saved &&
+        a != null &&
+        (a.modelConnected || a.isDemo) &&
+        (a.selfieBytes ?? widget.selfieBytes) != null;
+  }
 
   String _formatSkinType(String type) =>
       skinTypeLabels[type] ??
@@ -165,7 +182,12 @@ class _SkinResultPageState extends State<SkinResultPage> {
       _ => 'Estimasi jenis kulit belum tersedia.',
     };
 
-    return Scaffold(
+    return SkinTutorialHost(
+      stage: SkinTutorialStage.result,
+      steps: () => _isFreshResult
+          ? _tutorial.steps(hasFindings: found.isNotEmpty)
+          : const [],
+      child: Scaffold(
       backgroundColor: SkinTokens.backgroundLight,
       body: SkinPageBackground(
           child: SafeArea(
@@ -219,6 +241,11 @@ class _SkinResultPageState extends State<SkinResultPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            KeyedSubtree(
+                              key: _tutorial.summary,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                             Text(
                               widget.sessionPreview
                                   ? 'Hasil Sesi Foto'
@@ -244,6 +271,9 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                 description: typeDesc,
                               ),
                             ),
+                                ],
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             const SkinNotice(
                               key: Key('result-medical-disclaimer'),
@@ -253,6 +283,11 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                   'Hasil AI ini hanya gambaran awal, bukan diagnosis. Untuk tindakan medis, konsultasikan dengan dokter.',
                             ),
                             const SizedBox(height: 26),
+                            KeyedSubtree(
+                              key: _tutorial.findings,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                             SkinSectionTitle(
                               key: _findingsKey,
                               title: 'Temuan visual',
@@ -274,7 +309,13 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                         height: 1,
                                         color: SkinTokens.border,
                                       ),
-                                    _findingRow(c, analysis),
+                                    if (c == found.first)
+                                      KeyedSubtree(
+                                        key: _tutorial.firstFinding,
+                                        child: _findingRow(c, analysis),
+                                      )
+                                    else
+                                      _findingRow(c, analysis),
                                   ],
                                 ]),
                               )
@@ -287,6 +328,9 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                   message: 'Belum ada hasil yang tersimpan.',
                                 ),
                               ),
+                                ],
+                              ),
+                            ),
                             if (other.isNotEmpty && hasData) ...[
                               const SizedBox(height: 14),
                               const Row(children: [
@@ -376,7 +420,9 @@ class _SkinResultPageState extends State<SkinResultPage> {
                           const SizedBox(width: 10),
                           Expanded(
                             flex: 3,
-                            child: FilledButton.icon(
+                            child: KeyedSubtree(
+                              key: _tutorial.save,
+                              child: FilledButton.icon(
                               key: const Key('save-result'),
                               onPressed: _saving || _saved ? null : _save,
                               icon: _saving
@@ -393,13 +439,15 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                       size: 20,
                                     ),
                               label: Text(
-                                _saving ? 'Menyimpan...' : 'Simpan ke Riwayat',
+                                _saving ? 'Menyimpan...' : 'Simpan ke Journey',
                               ),
+                            ),
                             ),
                           ),
                         ],
                       ),
                     ),
+      ),
     );
   }
 

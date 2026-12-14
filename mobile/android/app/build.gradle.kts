@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.skinsight"
+    namespace = "com.skinsight"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.skinsight"
+        applicationId = "com.skinsight"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -27,6 +27,14 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Library native (.so: Flutter, ML Kit, LiteRT) dikompresi di dalam APK
+    // agar file APK jauh lebih kecil; Android mengekstraknya saat instal.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {

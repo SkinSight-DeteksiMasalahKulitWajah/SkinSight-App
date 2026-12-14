@@ -19,49 +19,75 @@ class FaceMismatchException implements Exception {
 
 /// Aturan "satu akun satu wajah".
 ///
-/// Scan pertama yang berhasil di sebuah akun menyimpan sidik wajahnya ke kolom
-/// `profiles.face_embedding`. Scan berikutnya hanya diterima bila wajahnya mirip.
+/// Scan pertama yang DISIMPAN di sebuah akun menyimpan sidik wajahnya ke kolom
+/// `profiles.face_embedding` ([commitPending]). Scan yang hanya dianalisis lalu
+/// diulang tidak mendaftarkan apa pun. Scan berikutnya hanya diterima bila
+/// wajahnya mirip.
 /// Sidik wajah tidak bisa diganti dari aplikasi (dijaga juga oleh trigger database).
 class FaceLock {
   FaceLock({
     String? Function()? currentUserId,
     Future<Map<String, dynamic>?> Function()? loadProfile,
+    Future<Map<String, dynamic>?> Function()? loadServerProfile,
     Future<bool> Function(List<double> embedding)? saveReference,
   })  : _currentUserId = currentUserId ?? _defaultUserId,
         _loadProfile = loadProfile ?? _defaultLoadProfile,
+        _loadServerProfile =
+            loadServerProfile ?? loadProfile ?? _defaultServerProfile,
         _saveReference = saveReference ?? _defaultSave;
 
   static final FaceLock instance = FaceLock();
 
-  /// Kemiripan kosinus minimum agar dianggap orang yang sama.
-  /// Kalibrasi 1.000 pasangan LFW: pada 0,30 orang lain lolos 1,0% dan pemilik
-  /// ditolak 14,4% (LFW beda waktu/pose; scan frontal aplikasi lebih mudah).
-  /// Naikkan untuk lebih ketat, turunkan bila pemilik sering ditolak.
-  static const double matchThreshold = 0.30;
+  /// Kemiripan kosinus minimum untuk sidik wajah yang diselaraskan 5 titik.
+  /// Uji foto lokal: orang berbeda median 0,07 (p90 0,21); foto orang yang sama
+  /// dengan cahaya/kemiringan berbeda median 0,85. Naikkan untuk lebih ketat,
+  /// turunkan bila pemilik sering ditolak.
+  static const double matchThreshold = 0.25;
+
+  /// Ambang untuk sidik potongan kotak lama (wajah yang didaftarkan sebelum
+  /// penyelarasan dipakai; database tidak mengizinkan menggantinya).
+  static const double legacyThreshold = 0.30;
 
   final String? Function() _currentUserId;
   final Future<Map<String, dynamic>?> Function() _loadProfile;
+  final Future<Map<String, dynamic>?> Function() _loadServerProfile;
   final Future<bool> Function(List<double> embedding) _saveReference;
 
   String? _userId;
   List<double>? _reference;
 
+  /// Sidik wajah scan terakhir di akun yang belum punya wajah; baru didaftarkan
+  /// saat hasil scan disimpan.
+  List<double>? _pending;
+
+  /// Acuan sudah dicocokkan langsung dengan server untuk akun ini. Sebelum
+  /// menolak wajah, acuan dari salinan lokal selalu dikonfirmasi ulang agar
+  /// sisa data akun lain di HP tidak pernah memblokir akun baru.
+  bool _confirmed = false;
+
   /// Null bila belum diketahui (belum login atau profil belum dimuat).
   bool? get hasReference => _userId == null ? null : _reference != null;
 
-  /// Lolos bila wajah cocok, atau mendaftarkan wajah bila akun belum punya.
+  /// Lolos bila wajah cocok. Akun yang belum punya wajah tidak dikunci;
+  /// sidik scan ini disimpan sementara sampai hasilnya disimpan.
   /// Melempar [FaceMismatchException] bila wajah berbeda.
-  Future<void> verifyOrRegister(List<double> embedding) async {
+  ///
+  /// [legacy]: sidik potongan kotak lama dari foto yang sama, untuk akun yang
+  /// wajahnya didaftarkan dengan cara lama.
+  Future<void> verifyOrRegister(List<double> embedding,
+      {List<double>? legacy}) async {
     final uid = _currentUserId();
     if (uid == null) return; // tanpa akun (mode offline/tes): tidak dikunci
-    if (_userId != uid) {
-      _userId = uid;
-      _reference = null;
-    }
+    _switchTo(uid);
 
     if (_reference == null) {
-      final profile = await _loadProfile();
-      if (profile == null) {
+      var profile = await _loadProfile();
+      if (profile != null && !_ownedBy(profile, uid)) {
+        // Salinan lokal milik akun lain: ambil langsung dari server.
+        profile = await _loadServerProfile();
+        _confirmed = true;
+      }
+      if (profile == null || !_ownedBy(profile, uid)) {
         // Profil tidak bisa dimuat (mis. offline pertama kali): jangan blokir,
         // tetapi juga jangan mendaftarkan wajah tanpa tahu isi akun.
         debugPrint('FaceLock: profil belum tersedia, verifikasi dilewati.');
@@ -70,27 +96,93 @@ class FaceLock {
       _reference = parseEmbedding(profile['face_embedding']);
     }
 
-    final reference = _reference;
-    if (reference == null) {
-      // Akun belum punya wajah: scan ini menjadi wajah pemilik.
-      _reference = embedding;
-      final saved = await _saveReference(embedding);
-      if (!saved) {
-        debugPrint('FaceLock: gagal menyimpan wajah, dicoba lagi scan berikutnya.');
-        _reference = null;
-      }
+    if (_reference == null) {
+      _pending = embedding;
       return;
     }
 
-    if (FaceIdentity.similarity(reference, embedding) < matchThreshold) {
-      throw const FaceMismatchException();
+    var score = _score(_reference!, embedding, legacy);
+    if (score >= 0) return;
+
+    if (!_confirmed) {
+      // Sebelum menolak, pastikan acuan memang wajah pemilik akun ini.
+      _confirmed = true;
+      final server = await _loadServerProfile();
+      if (server == null || !_ownedBy(server, uid)) {
+        debugPrint(
+            'FaceLock: profil server tidak tersedia, verifikasi dilewati.');
+        return;
+      }
+      _reference = parseEmbedding(server['face_embedding']);
+      if (_reference == null) {
+        _pending = embedding;
+        return;
+      }
+      score = _score(_reference!, embedding, legacy);
+      if (score >= 0) return;
     }
+
+    debugPrint('FaceLock: wajah ditolak (selisih ambang '
+        '${score.toStringAsFixed(3)}).');
+    throw const FaceMismatchException();
+  }
+
+  /// Selisih kemiripan terbaik terhadap ambangnya (>= 0 berarti cocok).
+  static double _score(
+      List<double> reference, List<double> embedding, List<double>? legacy) {
+    var best = FaceIdentity.similarity(reference, embedding) - matchThreshold;
+    if (legacy != null) {
+      best = [
+        best,
+        FaceIdentity.similarity(reference, legacy) - legacyThreshold,
+      ].reduce((a, b) => a > b ? a : b);
+    }
+    return best;
+  }
+
+  void _switchTo(String uid) {
+    if (_userId == uid) return;
+    _userId = uid;
+    _reference = null;
+    _pending = null;
+    _confirmed = false;
+  }
+
+  /// Dipanggil saat hasil scan disimpan: wajah scan terakhir menjadi wajah
+  /// pemilik bila akun belum punya. Tidak melakukan apa pun bila sudah punya.
+  Future<void> commitPending() async {
+    final uid = _currentUserId();
+    final pending = _pending;
+    if (uid == null || uid != _userId || pending == null) return;
+    if (_reference != null) {
+      _pending = null;
+      return;
+    }
+    _pending = null;
+    _reference = pending;
+    _confirmed = true;
+    final saved = await _saveReference(pending);
+    if (!saved) {
+      debugPrint(
+          'FaceLock: gagal menyimpan wajah, dicoba lagi scan berikutnya.');
+      // Server menolak (mis. wajah sudah terdaftar): muat ulang acuan nanti.
+      _reference = null;
+      _confirmed = false;
+    }
+  }
+
+  /// Profil tanpa `id` (mis. data tes) dianggap milik akun aktif.
+  static bool _ownedBy(Map<String, dynamic> profile, String uid) {
+    final id = profile['id'];
+    return id == null || id.toString() == uid;
   }
 
   /// Dipanggil saat keluar akun.
   void clear() {
     _userId = null;
     _reference = null;
+    _pending = null;
+    _confirmed = false;
   }
 
   static List<double>? parseEmbedding(Object? raw) {
@@ -107,6 +199,10 @@ class FaceLock {
   static Future<Map<String, dynamic>?> _defaultLoadProfile() async {
     final cached = ProfileData.remoteProfile;
     if (cached != null && cached.containsKey('face_embedding')) return cached;
+    return _defaultServerProfile();
+  }
+
+  static Future<Map<String, dynamic>?> _defaultServerProfile() async {
     await ProfileData.refreshRemote();
     return ProfileData.remoteProfile;
   }
@@ -120,7 +216,8 @@ class FaceLock {
         ProfileData.rememberFields(fields);
         return true;
       } on ApiException catch (e) {
-        if (e.statusCode == 409) return false; // sudah terdaftar di perangkat lain
+        if (e.statusCode == 409)
+          return false; // sudah terdaftar di perangkat lain
         debugPrint('Simpan wajah via backend gagal, fallback ke Supabase: $e');
       } on Object catch (e) {
         debugPrint('Simpan wajah via backend gagal, fallback ke Supabase: $e');

@@ -1,4 +1,4 @@
-package com.example.skinsight
+package com.skinsight
 
 import io.flutter.embedding.android.FlutterActivity
 

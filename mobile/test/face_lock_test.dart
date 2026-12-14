@@ -33,7 +33,9 @@ void main() {
       },
     );
 
-    await lock.verifyOrRegister(personA); // pendaftaran
+    await lock.verifyOrRegister(personA);
+    expect(saved, isEmpty, reason: 'belum disimpan: belum didaftarkan');
+    await lock.commitPending(); // hasil scan disimpan
     expect(saved, hasLength(1));
     expect(lock.hasReference, isTrue);
 
@@ -78,7 +80,8 @@ void main() {
     );
   });
 
-  test('tanpa login atau profil gagal dimuat: tidak memblokir dan tidak mendaftar',
+  test(
+      'tanpa login atau profil gagal dimuat: tidak memblokir dan tidak mendaftar',
       () async {
     var saves = 0;
     final noUser = FaceLock(
@@ -111,10 +114,105 @@ void main() {
       },
     );
     await lock.verifyOrRegister(personA);
+    await lock.commitPending();
     expect(lock.hasReference, isFalse);
     await lock.verifyOrRegister(personA);
+    await lock.commitPending();
     expect(lock.hasReference, isTrue);
     expect(attempts, 2);
+  });
+
+  test('salinan profil akun lain di HP tidak memblokir akun baru', () async {
+    final saved = <List<double>>[];
+    final lock = FaceLock(
+      currentUserId: () => 'akun-baru',
+      // Sisa profil akun sebelumnya yang masih ada di memori HP.
+      loadProfile: () async => {'id': 'akun-lama', 'face_embedding': personA},
+      loadServerProfile: () async =>
+          {'id': 'akun-baru', 'face_embedding': null},
+      saveReference: (e) async {
+        saved.add(e);
+        return true;
+      },
+    );
+    await lock.verifyOrRegister(personB);
+    await lock.commitPending();
+    expect(saved, [personB]);
+    await expectLater(
+      lock.verifyOrRegister(personA),
+      throwsA(isA<FaceMismatchException>()),
+    );
+  });
+
+  test('acuan lokal yang usang dikonfirmasi ke server sebelum menolak',
+      () async {
+    final saved = <List<double>>[];
+    final lock = FaceLock(
+      currentUserId: () => 'akun-1',
+      loadProfile: () async => {'id': 'akun-1', 'face_embedding': personA},
+      loadServerProfile: () async => {'id': 'akun-1', 'face_embedding': null},
+      saveReference: (e) async {
+        saved.add(e);
+        return true;
+      },
+    );
+    await lock.verifyOrRegister(personB);
+    await lock.commitPending();
+    expect(saved, [personB], reason: 'server: akun belum punya wajah');
+  });
+
+  test('wajah lain tetap ditolak bila server membenarkan acuan', () async {
+    var serverLoads = 0;
+    final lock = FaceLock(
+      currentUserId: () => 'akun-1',
+      loadProfile: () async => {'id': 'akun-1', 'face_embedding': personA},
+      loadServerProfile: () async {
+        serverLoads++;
+        return {'id': 'akun-1', 'face_embedding': personA};
+      },
+      saveReference: (_) async => fail('tidak boleh menyimpan ulang'),
+    );
+    for (var i = 0; i < 3; i++) {
+      await expectLater(
+        lock.verifyOrRegister(personB),
+        throwsA(isA<FaceMismatchException>()),
+      );
+    }
+    expect(serverLoads, 1, reason: 'konfirmasi server cukup sekali per akun');
+    await lock.verifyOrRegister(personA);
+  });
+
+  test('scan ulang sebelum disimpan tidak pernah ditolak', () async {
+    final saved = <List<double>>[];
+    final lock = FaceLock(
+      currentUserId: () => 'akun-baru',
+      loadProfile: () async => {'id': 'akun-baru', 'face_embedding': null},
+      saveReference: (e) async {
+        saved.add(e);
+        return true;
+      },
+    );
+    await lock.verifyOrRegister(personA); // scan pertama, lalu "Ulangi"
+    await lock.verifyOrRegister(personB); // tidak dibandingkan dengan scan tadi
+    expect(saved, isEmpty);
+    await lock.commitPending();
+    expect(saved, [personB], reason: 'yang didaftarkan: scan yang disimpan');
+    await lock.commitPending(); // simpan berikutnya tidak mendaftar ulang
+    expect(saved, hasLength(1));
+  });
+
+  test('wajah yang didaftarkan dengan cara lama tetap dikenali', () async {
+    final lock = FaceLock(
+      currentUserId: () => 'akun-1',
+      loadProfile: () async => {'id': 'akun-1', 'face_embedding': personA},
+      saveReference: (_) async => fail('tidak boleh menyimpan ulang'),
+    );
+    // Sidik selaras berbeda, tetapi sidik kotak lama dari foto yang sama cocok.
+    await lock.verifyOrRegister(personB, legacy: _nearby(personA, 9, 0.05));
+    await expectLater(
+      lock.verifyOrRegister(personB, legacy: personB),
+      throwsA(isA<FaceMismatchException>()),
+    );
   });
 
   test('kemiripan kosinus', () {

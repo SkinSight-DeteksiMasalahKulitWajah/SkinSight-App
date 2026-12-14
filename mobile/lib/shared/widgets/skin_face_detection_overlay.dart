@@ -8,7 +8,7 @@ import '../../features/scan/models/skin_analysis.dart';
 /// Overlay visual untuk menggantikan jaring-jaring statis.
 /// Menampilkan:
 /// 1. Tanda Face Detection (FACE ROI frame di sekeliling area wajah).
-/// 2. Lingkaran deteksi bercahaya & label untuk setiap temuan (Acne, PIH, Wrinkle, Redness, dll).
+/// 2. Kotak garis tipis & label kecil untuk setiap temuan (Acne, PIH, Wrinkle, Redness, dll).
 /// 3. Tombol toggle untuk melihat foto polos vs tanda deteksi.
 class SkinFaceDetectionOverlay extends StatefulWidget {
   const SkinFaceDetectionOverlay({
@@ -200,8 +200,7 @@ class _SkinFaceDetectionOverlayState extends State<SkinFaceDetectionOverlay>
                 Positioned(
                   left: math.max(16.0, screenFace.left),
                   right: math.max(16.0, containerW - screenFace.right),
-                  bottom: math.max(
-                      50.0, containerH - screenFace.bottom + 8),
+                  bottom: math.max(50.0, containerH - screenFace.bottom + 8),
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -243,8 +242,8 @@ class _SkinFaceDetectionOverlayState extends State<SkinFaceDetectionOverlay>
 
               // Label Chips untuk setiap lingkaran temuan
               for (final box in widget.visualBoxes)
-                _buildBoxLabel(toScreen(box.normalizedRect), box, containerW,
-                    containerH),
+                _buildBoxLabel(
+                    toScreen(box.normalizedRect), box, containerW, containerH),
             ],
 
             // Tombol Kontrol Toggle (Pojok Kanan Bawah Foto)
@@ -257,8 +256,8 @@ class _SkinFaceDetectionOverlayState extends State<SkinFaceDetectionOverlay>
                   onTap: () => setState(() => _showMarkers = !_showMarkers),
                   borderRadius: BorderRadius.circular(999),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.68),
                       borderRadius: BorderRadius.circular(999),
@@ -318,36 +317,28 @@ class _SkinFaceDetectionOverlayState extends State<SkinFaceDetectionOverlay>
     final scoreStr = box.score > 0 ? box.score.toStringAsFixed(2) : '';
     final text = scoreStr.isNotEmpty ? '$title $scoreStr' : title;
 
-    final center = rect.center;
-    final radius = math.max(math.max(rect.width, rect.height) / 2.0, 16.0);
-    final left = (center.dx - 28.0).clamp(8.0, containerW - 74.0);
-    final top = (center.dy - radius - 20.0).clamp(12.0, containerH - 30.0);
+    // Label kecil tepat di atas sudut kiri kotak, tidak menutupi area kulit.
+    final left =
+        rect.left.clamp(4.0, math.max(4.0, containerW - 70.0)).toDouble();
+    final top = (rect.top - 15.0)
+        .clamp(4.0, math.max(4.0, containerH - 18.0))
+        .toDouble();
 
     return Positioned(
       left: left,
       top: top,
       child: IgnorePointer(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 4,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+          color: color,
           child: Text(
             text,
             style: const TextStyle(
               fontFamily: SkinTokens.sans,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontSize: 9,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
               color: Colors.black,
-              letterSpacing: 0.2,
             ),
           ),
         ),
@@ -356,7 +347,7 @@ class _SkinFaceDetectionOverlayState extends State<SkinFaceDetectionOverlay>
   }
 }
 
-/// Custom painter yang melukis Face ROI dan lingkaran penanda deteksi.
+/// Custom painter yang melukis Face ROI dan kotak penanda deteksi.
 class _DetectionPainter extends CustomPainter {
   const _DetectionPainter({
     required this.screenFace,
@@ -377,11 +368,11 @@ class _DetectionPainter extends CustomPainter {
       _paintFaceRoi(canvas, screenFace!);
     }
 
-    // 2. Lukis Lingkaran Deteksi untuk setiap temuan
+    // 2. Kotak garis tipis untuk setiap temuan (tanpa isian, kulit tetap terlihat).
     for (final box in visualBoxes) {
       final rect = toScreen(box.normalizedRect);
       final color = _SkinFaceDetectionOverlayState.colorForLabel(box.label);
-      _paintDetectionCircle(canvas, rect, color);
+      _paintDetectionBox(canvas, rect, color);
     }
   }
 
@@ -432,36 +423,20 @@ class _DetectionPainter extends CustomPainter {
         rect.bottomRight - const Offset(0, cornerLen), cornerPaint);
   }
 
-  void _paintDetectionCircle(Canvas canvas, Rect rect, Color color) {
-    final center = rect.center;
-    final baseRadius =
-        math.max(math.max(rect.width, rect.height) / 2.0, 16.0);
-    final pulseRadius = baseRadius + (pulse * 3.5);
-
-    // Outer glow pulse
-    final glowPaint = Paint()
-      ..color = color.withValues(alpha: 0.18 + (pulse * 0.12))
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, pulseRadius, glowPaint);
-
-    // Inner subtle wash
-    final fillPaint = Paint()
-      ..color = color.withValues(alpha: 0.12)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, baseRadius, fillPaint);
-
-    // Lingkaran utama (stroke tebal jelas)
-    final ringPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2;
-    canvas.drawCircle(center, baseRadius, ringPaint);
-
-    // Titik pusat target
-    final centerDotPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, 2.5, centerDotPaint);
+  void _paintDetectionBox(Canvas canvas, Rect rect, Color color) {
+    // Kotak sangat kecil tetap terlihat: minimal 8 px per sisi.
+    final box = Rect.fromCenter(
+      center: rect.center,
+      width: math.max(rect.width, 8.0),
+      height: math.max(rect.height, 8.0),
+    );
+    canvas.drawRect(
+      box,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
   }
 
   @override

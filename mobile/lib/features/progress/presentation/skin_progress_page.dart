@@ -2,21 +2,25 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import'../../../core/app_assets.dart';
-import'../../journeys/data/skin_journey_store.dart';
-import'../domain/skin_timeline_engine.dart';
-import'../../scan/models/skin_analysis.dart';
-import'../../../core/theme/skin_theme.dart';
-import'../../../shared/widgets/asset_images.dart';
-import'../../../shared/widgets/navigation/skin_bottom_nav.dart';
-import'../../checkin/presentation/widgets/skin_checkin_shortcut.dart';
-import'../../../shared/widgets/skin_page_header.dart';
-import'../../../shared/widgets/skin_page_background.dart';
-import'../../../shared/widgets/skin_3d.dart';
-import'../../../shared/widgets/design_system/skin_ui.dart';
-import'../../checkin/presentation/skin_checkin_page.dart';
-import'../../scan/presentation/skin_quiz_page.dart';
-import'../../scan/presentation/skin_result_page.dart';
+import '../../../core/app_assets.dart';
+import '../../journeys/data/skin_journey_store.dart';
+import '../domain/skin_timeline_engine.dart';
+import '../../scan/models/skin_analysis.dart';
+import '../../../core/theme/skin_theme.dart';
+import '../../../shared/widgets/asset_images.dart';
+import '../../../shared/widgets/navigation/skin_bottom_nav.dart';
+import '../../checkin/presentation/widgets/skin_checkin_shortcut.dart';
+import '../../../shared/widgets/skin_page_header.dart';
+import '../../../shared/widgets/skin_page_background.dart';
+import '../../../shared/widgets/skin_3d.dart';
+import '../../../shared/widgets/design_system/skin_ui.dart';
+import '../../checkin/presentation/skin_checkin_page.dart';
+import '../../scan/presentation/skin_quiz_page.dart';
+import '../../scan/presentation/skin_result_page.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/flow_tutorials.dart';
+import '../../tutorial/presentation/skin_coach_marks.dart';
+import '../../tutorial/presentation/skin_tutorial_host.dart';
 
 /// Satu halaman Skin Journey: jumlah temuan per waktu + timeline check-in.
 /// Tidak mengubah jumlah deteksi menjadi tingkat kesembuhan.
@@ -28,6 +32,28 @@ class SkinProgressPage extends StatefulWidget {
 
 class _SkinProgressPageState extends State<SkinProgressPage> {
   String _selected = 'Acne';
+  final _tutorial = JourneyTutorialTargets();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Tutorial Journey hanya setelah scan awal tersimpan dan perjalanan
+  /// belum ditampilkan sebagai ringkasan selesai.
+  bool _tutorialAvailable(SkinJourneyStore store) =>
+      store.hasBaseline && !store.shouldShowJourneyCompletion;
+
+  List<SkinCoachMarkStep> _tutorialSteps() {
+    final store = SkinJourneyStore.instance;
+    if (!_tutorialAvailable(store)) return const [];
+    return _tutorial.steps(
+      checkinDue: store.hasCheckinDue,
+      reveal: (target) => revealInList(_scroll, target),
+    );
+  }
 
   String _date(DateTime d) => SkinFormat.dayMonth(d);
   String _value(String name, double v) => '${v.toInt()}';
@@ -55,152 +81,191 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
   @override
   Widget build(BuildContext context) {
     final store = SkinJourneyStore.instance;
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: SkinTokens.background,
-      body: SkinPageBackground(
-          child: SafeArea(
-              bottom: false,
-              child: Center(
-                  child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: SkinTokens.maxWidth),
-        child: AnimatedBuilder(
-            animation: store,
-            builder: (context, _) {
-              final engine = store.timeline;
-              final classes = engine.tracks.isEmpty
-                  ? SkinJourneyStore.visualClasses
-                  : engine.tracks.keys.toList();
-              final selected =
-                  classes.contains(_selected) ? _selected : classes.first;
-              final values = store.metricHistory(selected);
-              final isDetection =
-                  SkinJourneyStore.detectionClasses.contains(selected);
-              // Satu event per TANGGAL, bukan per foto atau per laporan.
-              // Data beberapa sesi tetap disimpan dan dapat dibuka masing-masing.
-              final events = _dailyEvents(store, engine);
-              final header = SkinPageHeader(
-                title: store.selectedJourneyName,
-                subtitle: _statusSubtitle(store),
-                backKey: const Key('journey-back'),
-              );
-              if (store.shouldShowJourneyCompletion) {
-                return Column(children: [
-                  header,
-                  Expanded(
-                    child: ListView(
-                      key: const Key('completed-journey-detail'),
-                      padding: const EdgeInsets.fromLTRB(
-                          20, 4, 20, SkinBottomNav.overlap + 16),
-                      children: [
-                        _JourneyCompletionContent(engine: engine),
-                      ],
-                    ),
-                  ),
-                ]);
-              }
-              return Column(children: [
-                header,
-                Expanded(
-                  child: ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                          20, 4, 20, SkinBottomNav.overlap + 16),
-                      children: [
-                        if (!store.isSelectedJourneyActive) ...[
-                          _journeyStatusBanner(store.selectedJourneyStatus),
-                          const SizedBox(height: 12),
-                        ],
-                        if (!store.hasBaseline)
-                          _emptyJourney(context)
-                        else ...[
-                          SkinReveal(child: _heroCard(context, store, engine)),
-                          if (store.hasCheckinDue) ...[
-                            const SizedBox(height: 14),
-                            SkinCheckinShortcut(
-                              key: const Key('journey-checkin-shortcut'),
-                              buttonKey: const Key('journey-start-checkin'),
-                              week: store.currentWeek,
-                              dueDate: store.activeDueDate!,
-                              status: store.checkinPromptStatus!,
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const SkinCheckinPage(),
-                                ),
+    return SkinTutorialHost(
+      stage: SkinTutorialStage.journey,
+      listenable: store,
+      steps: _tutorialSteps,
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: SkinTokens.background,
+        body: SkinPageBackground(
+            child: SafeArea(
+                bottom: false,
+                child: Center(
+                    child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: SkinTokens.maxWidth),
+                  child: AnimatedBuilder(
+                      animation: store,
+                      builder: (context, _) {
+                        final engine = store.timeline;
+                        final classes = engine.tracks.isEmpty
+                            ? SkinJourneyStore.visualClasses
+                            : engine.tracks.keys.toList();
+                        final selected = classes.contains(_selected)
+                            ? _selected
+                            : classes.first;
+                        final values = store.metricHistory(selected);
+                        final isDetection = SkinJourneyStore.detectionClasses
+                            .contains(selected);
+                        // Satu event per TANGGAL, bukan per foto atau per laporan.
+                        // Data beberapa sesi tetap disimpan dan dapat dibuka masing-masing.
+                        final events = _dailyEvents(store, engine);
+                        final header = SkinPageHeader(
+                          title: store.selectedJourneyName,
+                          subtitle: _statusSubtitle(store),
+                          backKey: const Key('journey-back'),
+                          trailing: _tutorialAvailable(store)
+                              ? KeyedSubtree(
+                                  key: _tutorial.help,
+                                  child: SkinCircleButton(
+                                    key: const Key('journey-tutorial-help'),
+                                    tooltip: 'Panduan halaman',
+                                    icon: Icons.help_outline_rounded,
+                                    onPressed: () =>
+                                        SkinTutorialHost.replay(context),
+                                  ),
+                                )
+                              : null,
+                        );
+                        if (store.shouldShowJourneyCompletion) {
+                          return Column(children: [
+                            header,
+                            Expanded(
+                              child: ListView(
+                                key: const Key('completed-journey-detail'),
+                                padding: const EdgeInsets.fromLTRB(
+                                    20, 4, 20, SkinBottomNav.overlap + 16),
+                                children: [
+                                  _JourneyCompletionContent(engine: engine),
+                                ],
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 28),
-                          const SkinSectionTitle(
-                            title: 'Grafik temuan kulit',
-                            subtitle:
-                                'Pilih kondisi untuk melihat perbandingan tiap tanggal.',
+                          ]);
+                        }
+                        return Column(children: [
+                          header,
+                          Expanded(
+                            child: ListView(
+                                controller: _scroll,
+                                padding: const EdgeInsets.fromLTRB(
+                                    20, 4, 20, SkinBottomNav.overlap + 16),
+                                children: [
+                                  if (!store.isSelectedJourneyActive) ...[
+                                    _journeyStatusBanner(
+                                        store.selectedJourneyStatus),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  if (!store.hasBaseline)
+                                    _emptyJourney(context)
+                                  else ...[
+                                    KeyedSubtree(
+                                      key: _tutorial.summary,
+                                      child: SkinReveal(
+                                          child: _heroCard(
+                                              context, store, engine)),
+                                    ),
+                                    if (store.hasCheckinDue) ...[
+                                      const SizedBox(height: 14),
+                                      KeyedSubtree(
+                                        key: _tutorial.checkin,
+                                        child: SkinCheckinShortcut(
+                                          key: const Key(
+                                              'journey-checkin-shortcut'),
+                                          buttonKey: const Key(
+                                              'journey-start-checkin'),
+                                          week: store.currentWeek,
+                                          dueDate: store.activeDueDate!,
+                                          status: store.checkinPromptStatus!,
+                                          onPressed: () =>
+                                              Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  const SkinCheckinPage(),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 28),
+                                    const SkinSectionTitle(
+                                      title: 'Grafik temuan kulit',
+                                      subtitle:
+                                          'Pilih kondisi untuk melihat perbandingan tiap tanggal.',
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        for (final c in classes)
+                                          ChoiceChip(
+                                            label: Text(_conditionLabel(c)),
+                                            selected: selected == c,
+                                            selectedColor: SkinTokens.primary,
+                                            backgroundColor: Colors.white,
+                                            side: BorderSide(
+                                              color: selected == c
+                                                  ? SkinTokens.primary
+                                                  : SkinTokens.border,
+                                            ),
+                                            labelStyle: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: selected == c
+                                                  ? Colors.white
+                                                  : SkinTokens.ink,
+                                            ),
+                                            onSelected: (_) =>
+                                                setState(() => _selected = c),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    KeyedSubtree(
+                                      key: _tutorial.chart,
+                                      child: _chartPanel(
+                                          selected, values, isDetection),
+                                    ),
+                                    const SizedBox(height: 30),
+                                    SkinSectionTitle(
+                                      key: _tutorial.timeline,
+                                      title: 'Timeline',
+                                      subtitle:
+                                          'Riwayat → hari ini → jadwal mendatang, dalam satu garis waktu.',
+                                      trailing: SkinPill(
+                                        label: '${events.length} momen',
+                                        tone: SkinTone.neutral,
+                                        icon: Icons.calendar_month_rounded,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    if (events.isEmpty)
+                                      const Text(
+                                          'Belum ada peristiwa atau jadwal.',
+                                          style: SkinTokens.caption),
+                                    ...List.generate(
+                                        events.length,
+                                        (i) => _timelineRow(context, events[i],
+                                            i == events.length - 1)),
+                                  ],
+                                ]),
                           ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in classes)
-                                ChoiceChip(
-                                  label: Text(_conditionLabel(c)),
-                                  selected: selected == c,
-                                  selectedColor: SkinTokens.primary,
-                                  backgroundColor: Colors.white,
-                                  side: BorderSide(
-                                    color: selected == c
-                                        ? SkinTokens.primary
-                                        : SkinTokens.border,
-                                  ),
-                                  labelStyle: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: selected == c
-                                        ? Colors.white
-                                        : SkinTokens.ink,
-                                  ),
-                                  onSelected: (_) =>
-                                      setState(() => _selected = c),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          _chartPanel(selected, values, isDetection),
-                          const SizedBox(height: 30),
-                          SkinSectionTitle(
-                            title: 'Timeline',
-                            subtitle:
-                                'Riwayat → hari ini → jadwal mendatang, dalam satu garis waktu.',
-                            trailing: SkinPill(
-                              label: '${events.length} momen',
-                              tone: SkinTone.neutral,
-                              icon: Icons.calendar_month_rounded,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          if (events.isEmpty)
-                            const Text('Belum ada peristiwa atau jadwal.',
-                                style: SkinTokens.caption),
-                          ...List.generate(
-                              events.length,
-                              (i) => _timelineRow(
-                                  context, events[i], i == events.length - 1)),
-                        ],
-                      ]),
-                ),
-              ]);
-            }),
-      )))),
-      bottomNavigationBar: SkinBottomNav(
-        currentIndex: 3,
-        onJourney: () {
-          final navigator = Navigator.of(context);
-          var foundJourneyList = false;
-          navigator.popUntil((route) {
-            foundJourneyList = route.settings.name == '/journeys';
-            return foundJourneyList || route.isFirst;
-          });
-          if (!foundJourneyList) navigator.pushNamed('/journeys');
-        },
+                        ]);
+                      }),
+                )))),
+        bottomNavigationBar: SkinBottomNav(
+          currentIndex: 3,
+          onJourney: () {
+            final navigator = Navigator.of(context);
+            var foundJourneyList = false;
+            navigator.popUntil((route) {
+              foundJourneyList = route.settings.name == '/journeys';
+              return foundJourneyList || route.isFirst;
+            });
+            if (!foundJourneyList) navigator.pushNamed('/journeys');
+          },
+        ),
       ),
     );
   }
@@ -387,8 +452,8 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
       const SizedBox(height: 12),
       const Text(
           'Angka menunjukkan jumlah temuan terdeteksi pada foto dengan pose dan versi model yang sebanding; bukan tingkat keparahan.',
-          style: TextStyle(
-              color: SkinTokens.muted, fontSize: 11.5, height: 1.45)),
+          style:
+              TextStyle(color: SkinTokens.muted, fontSize: 11.5, height: 1.45)),
     ]));
   }
 
@@ -585,7 +650,7 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
       }
       if (isMissed) {
         lines.add(
-            'Belum ada laporan pada minggu ini. Perubahan tidak diasumsikan sama.');
+            'Check-in minggu ini terlewat. Isi check-in berikutnya agar perkembanganmu tetap tercatat.');
       }
       final review = active
           .where((name) =>
@@ -1255,8 +1320,8 @@ class _Event {
   final List<TimelineClassContent> classItems;
   final List<JourneyPhoto> photos;
   final List<JourneyCheckin> reports;
-  const _Event(this.date, this.title, this.description, this.icon,
-      this.thumbnail,
+  const _Event(
+      this.date, this.title, this.description, this.icon, this.thumbnail,
       {this.dueDate,
       this.isPlanned = false,
       this.isResearch = false,

@@ -16,7 +16,7 @@ import '../../../core/cache/local_cache.dart';
 class ProfileData extends ChangeNotifier {
   ProfileData() {
     current = this;
-    final cached = _lastRemote;
+    final cached = remoteProfile;
     if (cached != null) {
       unawaited(_applyRemote(cached));
     } else {
@@ -32,7 +32,19 @@ class ProfileData extends ChangeNotifier {
   static final CloudSyncable syncTarget = _ProfileSyncTarget();
 
   /// Salinan profil dari server terakhir (termasuk `face_embedding`), atau null.
-  static Map<String, dynamic>? get remoteProfile => _lastRemote;
+  /// Salinan milik akun lain (sisa akun sebelumnya di HP ini) tidak pernah
+  /// dikembalikan, karena pengecek wajah memakainya sebagai acuan pemilik.
+  static Map<String, dynamic>? get remoteProfile {
+    final profile = _lastRemote;
+    return profile != null && _isCurrentUser(profile) ? profile : null;
+  }
+
+  /// Profil tanpa `id` atau tanpa sesi login (mode offline/tes) dianggap cocok.
+  static bool _isCurrentUser(Map<String, dynamic> profile) {
+    final uid = SupabaseDirect.currentUser?.id;
+    final id = profile['id'];
+    return uid == null || id == null || id.toString() == uid;
+  }
 
   /// Tarik ulang profil dari server (dipakai pengecek wajah).
   static Future<void> refreshRemote() => _pullRemote();
@@ -206,6 +218,8 @@ class ProfileData extends ChangeNotifier {
     );
 
     if (json == null) return;
+    // Akun berganti saat permintaan berjalan: buang hasil akun lama.
+    if (!_isCurrentUser(json)) return;
     _lastRemote = json;
     unawaited(LocalCache.instance.writeJson(_profileCacheName, json));
     await current?._applyRemote(json);
@@ -255,7 +269,12 @@ class ProfileData extends ChangeNotifier {
 
   /// Perbarui salinan profil di cache HP setelah pengguna mengubah data.
   static void _cacheFields(Map<String, dynamic> fields) {
-    final updated = {...?_lastRemote, ...fields};
+    final uid = SupabaseDirect.currentUser?.id;
+    final updated = {
+      ...?remoteProfile,
+      if (uid != null) 'id': uid,
+      ...fields,
+    };
     _lastRemote = updated;
     unawaited(LocalCache.instance.writeJson(_profileCacheName, updated));
   }
@@ -265,7 +284,7 @@ class ProfileData extends ChangeNotifier {
     final cache = LocalCache.instance;
     final json = await cache.readJson(_profileCacheName);
     final avatar = await cache.readBytes(_avatarCacheName);
-    if (json != null && _lastRemote == null) {
+    if (json != null && _isCurrentUser(json) && remoteProfile == null) {
       _lastRemote = json;
       current?._apply(json);
     }

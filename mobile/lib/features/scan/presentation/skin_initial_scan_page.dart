@@ -14,6 +14,10 @@ import'../../../shared/widgets/design_system/skin_ui.dart';
 import'./skin_result_page.dart';
 import'./skin_scan_page.dart';
 import'../../../shared/widgets/skin_analyzing_overlay.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/collection_tutorial.dart';
+import '../../tutorial/presentation/skin_coach_marks.dart';
+import '../../tutorial/presentation/skin_tutorial_host.dart';
 
 /// Mengumpulkan beberapa foto untuk membentuk satu baseline awal.
 /// Nilai rata-rata di sini adalah ringkasan teknis hasil model, bukan skor
@@ -24,11 +28,16 @@ class SkinInitialScanPage extends StatefulWidget {
     this.enableCamera = true,
     this.capturePhoto,
     this.autoStartScan = false,
+    this.initialSessions = const [],
   });
 
   final bool enableCamera;
   final Future<Uint8List?> Function(int sessionIndex)? capturePhoto;
   final bool autoStartScan;
+
+  /// Foto yang sudah ada di kumpulan saat halaman dibuka (untuk tes).
+  @visibleForTesting
+  final List<SkinAnalysis> initialSessions;
 
   @override
   State<SkinInitialScanPage> createState() => _SkinInitialScanPageState();
@@ -39,10 +48,13 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
   final List<SkinAnalysis> _sessions = [];
   bool _saving = false;
   bool _analyzing = false;
+  final _tutorial = CollectionTutorialTargets();
+  final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _sessions.addAll(widget.initialSessions);
     if (widget.autoStartScan) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _addScan());
     }
@@ -94,6 +106,27 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
     setState(() => _sessions.remove(candidate));
     if (action == 'retry') await _addScan();
   }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Tutorial tidak tampil saat foto sedang dianalisis atau disimpan.
+  bool get _tutorialIdle => !_analyzing && !_saving;
+
+  List<SkinCoachMarkStep> _emptyTutorial() =>
+      _tutorialIdle && _sessions.isEmpty ? _tutorial.emptySteps() : const [];
+
+  List<SkinCoachMarkStep> _baselineTutorial() =>
+      _tutorialIdle && _sessions.isNotEmpty
+          ? _tutorial.baselineSteps(
+              photoCount: _sessions.length,
+              canAddMore: _sessions.length < _maxScans,
+              reveal: (target) => revealInList(_scroll, target),
+            )
+          : const [];
 
   void _removeScan(int index) {
     setState(() {
@@ -276,7 +309,13 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
     final hasScans = _sessions.isNotEmpty;
     final average = hasScans ? _averageAnalysis() : null;
     final full = _sessions.length >= _maxScans;
-    return PopScope(
+    return SkinTutorialHost(
+      stage: SkinTutorialStage.collection,
+      steps: _emptyTutorial,
+      child: SkinTutorialHost(
+      stage: SkinTutorialStage.collectionBaseline,
+      steps: _baselineTutorial,
+      child: PopScope(
       canPop: !_analyzing,
       child: Scaffold(
         backgroundColor: SkinTokens.background,
@@ -299,6 +338,8 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
                   // selalu bisa dijangkau tanpa scroll.
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                    child: KeyedSubtree(
+                    key: _tutorial.addCard,
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                       decoration: BoxDecoration(
@@ -389,10 +430,12 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
                         ],
                       ),
                     ),
+                    ),
                   ),
                   Expanded(
                     child: ListView(
                       key: const Key('initial-scan-list'),
+                      controller: _scroll,
                       physics: const ClampingScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                       children: [
@@ -403,6 +446,7 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 11),
                               child: SkinReveal(
+                                key: index == 0 ? _tutorial.firstScan : null,
                                 child: _InitialScanCard(
                                   analysis: _sessions[index],
                                   index: index + 1,
@@ -417,6 +461,7 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
                           _BaselineAverageSummary(
                             analysis: average,
                             photoCount: _sessions.length,
+                            headerTarget: _tutorial.average,
                           ),
                         ],
                       ],
@@ -424,6 +469,7 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
                   ),
                   SkinBottomBar(
                     child: SizedBox(
+                      key: _tutorial.save,
                       width: double.infinity,
                       child: FilledButton.icon(
                         key: const Key('save-initial-scans'),
@@ -447,6 +493,8 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
         ),
     ],
   ),
+),
+),
 ),
 );
   }
@@ -570,10 +618,15 @@ class _BaselineAverageSummary extends StatelessWidget {
   const _BaselineAverageSummary({
     required this.analysis,
     required this.photoCount,
+    this.headerTarget,
   });
 
   final SkinAnalysis analysis;
   final int photoCount;
+
+  /// Bagian atas kartu (judul + jenis kulit) yang disorot tutorial; seluruh
+  /// kartu bisa lebih tinggi dari area daftar di layar kecil.
+  final GlobalKey? headerTarget;
 
   String _metric(String name) {
     if (SkinJourneyStore.detectionClasses.contains(name)) {
@@ -596,6 +649,11 @@ class _BaselineAverageSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          KeyedSubtree(
+            key: headerTarget,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(
             children: [
               const SkinIconTile(icon: Icons.analytics_outlined, size: 40),
@@ -632,6 +690,9 @@ class _BaselineAverageSummary extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+              ],
+            ),
+          ),
               ],
             ),
           ),

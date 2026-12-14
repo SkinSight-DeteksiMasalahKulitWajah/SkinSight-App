@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -23,9 +25,13 @@ import '../../notifications/data/skin_notification_center.dart';
 import '../../notifications/presentation/skin_notifications_page.dart';
 import '../../profile/models/profile_data.dart';
 import '../../profile/presentation/skin_profile_page.dart';
+import '../../progress/presentation/skin_progress_page.dart';
 import '../../scan/presentation/skin_quiz_page.dart';
 import '../../scan/presentation/skin_result_page.dart';
 import '../../scan/presentation/skin_scan_page.dart';
+import '../../tutorial/data/skin_tutorial_store.dart';
+import '../../tutorial/presentation/home_tutorial.dart';
+import '../../tutorial/presentation/skin_coach_marks.dart';
 
 class SkinHomePage extends StatefulWidget {
   final int initialIndex;
@@ -39,11 +45,103 @@ class SkinHomePage extends StatefulWidget {
 /// Tiga tab memakai IndexedStack agar tidak dihancurkan setiap berpindah menu.
 class _SkinHomePageState extends State<SkinHomePage> {
   late int _currentIndex;
+  final _tutorial = HomeTutorialTargets();
+  bool _tutorialPending = false;
+  bool _tutorialOpen = false;
 
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex.clamp(0, 2);
+    SkinTutorialStore.instance.addListener(_onTutorialRequest);
+    _checkTutorial();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Dipanggil ulang saat rute Home kembali terlihat (halaman di atasnya
+    // ditutup), sehingga permintaan ulang dari halaman lain dijalankan di sini.
+    _takeReplayRequest();
+  }
+
+  @override
+  void dispose() {
+    SkinTutorialStore.instance.removeListener(_onTutorialRequest);
+    super.dispose();
+  }
+
+  bool get _isVisibleRoute => ModalRoute.of(context)?.isCurrent ?? true;
+
+  Future<void> _checkTutorial() async {
+    if (!await SkinTutorialStore.instance.shouldAutoStart()) return;
+    if (!mounted) return;
+    _tutorialPending = true;
+    _scheduleTutorial();
+  }
+
+  void _onTutorialRequest() {
+    if (mounted) _takeReplayRequest();
+  }
+
+  void _takeReplayRequest() {
+    final store = SkinTutorialStore.instance;
+    if (store.replayRequested && _isVisibleRoute) {
+      store.consumeReplay();
+      _tutorialPending = true;
+    }
+    _scheduleTutorial();
+  }
+
+  void _scheduleTutorial() {
+    if (!_tutorialPending || _tutorialOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startTutorial());
+  }
+
+  Future<void> _startTutorial() async {
+    if (!mounted || !_tutorialPending || _tutorialOpen || !_isVisibleRoute) {
+      return;
+    }
+    _tutorialPending = false;
+    _tutorialOpen = true;
+    try {
+      // Tunggu animasi masuk Home selesai agar posisi sorotan tidak meleset.
+      await _routeSettled();
+      if (!mounted || !_isVisibleRoute) {
+        _tutorialPending = true;
+        return;
+      }
+      if (_currentIndex != 0) {
+        setState(() => _currentIndex = 0);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+      }
+      await showSkinCoachMarks(
+        context,
+        steps: _tutorial.steps(
+          hasBaseline: SkinJourneyStore.instance.hasBaseline,
+        ),
+      );
+      await SkinTutorialStore.instance.markSeen();
+    } finally {
+      _tutorialOpen = false;
+    }
+  }
+
+  Future<void> _routeSettled() async {
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.isCompleted) return;
+    final done = Completer<void>();
+    void listener(AnimationStatus status) {
+      if (status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed) {
+        animation.removeStatusListener(listener);
+        if (!done.isCompleted) done.complete();
+      }
+    }
+
+    animation.addStatusListener(listener);
+    await done.future;
   }
 
   void _selectTab(int i) {
@@ -73,6 +171,7 @@ class _SkinHomePageState extends State<SkinHomePage> {
                         0,
                         _HomeScrollView(
                           key: const PageStorageKey('home-tab'),
+                          tutorial: _tutorial,
                           onOpenEducation: () => _selectTab(1),
                         ),
                       ),
@@ -101,6 +200,7 @@ class _SkinHomePageState extends State<SkinHomePage> {
           currentIndex: _currentIndex == 2 ? 4 : _currentIndex,
           onSelected: _selectTab,
           onJourney: () => _openJourneys(context),
+          tutorialTargets: _tutorial.nav,
         ),
       );
 }
@@ -110,6 +210,14 @@ void _startScan(BuildContext context) {
   final readyForScan = store.questionnaireDone && store.consent == true;
   Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => readyForScan ? const SkinScanPage() : const SkinQuizPage(),
+  ));
+}
+
+/// Setelah scan awal tersimpan, tombol utama Home membuka detail Journey
+/// yang sedang dipilih; scan baru tetap lewat tombol scan bulat di bawah.
+void _openSelectedJourney(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute<void>(
+    builder: (_) => const SkinProgressPage(),
   ));
 }
 
@@ -154,8 +262,13 @@ String _localizeCondition(String raw) {
 }
 
 class _HomeScrollView extends StatelessWidget {
-  const _HomeScrollView({super.key, required this.onOpenEducation});
+  const _HomeScrollView({
+    super.key,
+    required this.tutorial,
+    required this.onOpenEducation,
+  });
 
+  final HomeTutorialTargets tutorial;
   final VoidCallback onOpenEducation;
 
   @override
@@ -186,12 +299,21 @@ class _HomeScrollView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Header(compact: compact),
+                      _Header(
+                        compact: compact,
+                        settingsTarget: tutorial.settings,
+                      ),
                       const SizedBox(height: 18),
-                      _ScanHeroCard(compact: compact),
+                      _ScanHeroCard(
+                        compact: compact,
+                        scanButtonTarget: tutorial.scanButton,
+                      ),
                       const _HomeCheckinShortcut(),
                       const SizedBox(height: 16),
-                      _SkinJourneyOverviewCard(compact: compact),
+                      KeyedSubtree(
+                        key: tutorial.journeyCard,
+                        child: _SkinJourneyOverviewCard(compact: compact),
+                      ),
                       const SizedBox(height: 26),
                       const _RecentActivitySection(),
                       const SizedBox(height: 24),
@@ -211,9 +333,10 @@ class _HomeScrollView extends StatelessWidget {
 // ───────────────────────── Compact Header ─────────────────────────
 
 class _Header extends StatelessWidget {
-  const _Header({required this.compact});
+  const _Header({required this.compact, this.settingsTarget});
 
   final bool compact;
+  final GlobalKey? settingsTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -355,10 +478,13 @@ class _Header extends StatelessWidget {
           },
         ),
         const SizedBox(width: 8),
-        SkinGridMenuButton(
-          key: const Key('open-settings'),
-          tooltip: 'Pengaturan tampilan',
-          onPressed: () => Navigator.of(context).pushNamed('/settings'),
+        KeyedSubtree(
+          key: settingsTarget,
+          child: SkinGridMenuButton(
+            key: const Key('open-settings'),
+            tooltip: 'Pengaturan tampilan',
+            onPressed: () => Navigator.of(context).pushNamed('/settings'),
+          ),
         ),
       ],
     );
@@ -367,10 +493,67 @@ class _Header extends StatelessWidget {
 
 // ───────────────────────── Primary Scan Action Hero ─────────────────────────
 
+/// Tombol pill putih di kartu utama Home. [inkKey] dipasang pada InkWell
+/// agar tes menunjuk area yang bisa diketuk.
+class _HeroAction extends StatelessWidget {
+  const _HeroAction({
+    required this.inkKey,
+    required this.compact,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Key inkKey;
+  final bool compact;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: inkKey,
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 14 : 16,
+            vertical: 10,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: AppColors.forestDeep),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.forestDeep,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ScanHeroCard extends StatelessWidget {
-  const _ScanHeroCard({required this.compact});
+  const _ScanHeroCard({required this.compact, this.scanButtonTarget});
 
   final bool compact;
+  final GlobalKey? scanButtonTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -414,42 +597,29 @@ class _ScanHeroCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Material(
-                    color: Colors.white,
-                    shape: const StadiumBorder(),
-                    child: InkWell(
-                      key: const Key('open-skin-journey'),
-                      customBorder: const StadiumBorder(),
-                      onTap: () => _startScan(context),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 14 : 16,
-                          vertical: 10,
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.center_focus_weak_rounded,
-                              size: 16,
-                              color: AppColors.forestDeep,
-                            ),
-                            SizedBox(width: 7),
-                            Flexible(
-                              child: Text(
-                                'Mulai Scan',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.forestDeep,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  KeyedSubtree(
+                    key: scanButtonTarget,
+                    child: ListenableBuilder(
+                      listenable: SkinJourneyStore.instance,
+                      builder: (context, _) {
+                        final hasBaseline =
+                            SkinJourneyStore.instance.hasBaseline;
+                        return _HeroAction(
+                          inkKey: Key(
+                            hasBaseline
+                                ? 'home-open-journey-detail'
+                                : 'open-skin-journey',
+                          ),
+                          compact: compact,
+                          icon: hasBaseline
+                              ? Icons.insights_rounded
+                              : Icons.center_focus_weak_rounded,
+                          label: hasBaseline ? 'Lihat Journey' : 'Mulai Scan',
+                          onTap: () => hasBaseline
+                              ? _openSelectedJourney(context)
+                              : _startScan(context),
+                        );
+                      },
                     ),
                   ),
                 ],
