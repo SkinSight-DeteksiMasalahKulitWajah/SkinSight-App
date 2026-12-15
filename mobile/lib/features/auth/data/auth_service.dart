@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Deep link callback OAuth Google. Harus sama dengan intent-filter di
-/// `android/app/src/main/AndroidManifest.xml` (dan Info.plist iOS) serta
-/// daftar Redirect URLs di Supabase Dashboard.
+/// Deep link callback autentikasi (OAuth Google & reset password). Harus sama
+/// dengan intent-filter di `android/app/src/main/AndroidManifest.xml` (dan
+/// Info.plist iOS) serta daftar Redirect URLs di Supabase Dashboard.
 const authRedirectTo = 'io.supabase.skinsight://login-callback/';
 
 /// Hasil permintaan reset password.
@@ -24,6 +24,7 @@ abstract class AuthService {
   Future<void> signInWithGoogle();
   Future<void> signOut();
   Future<PasswordResetResult> requestPasswordReset(String email);
+  Future<void> updatePassword(String newPassword);
 }
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -44,6 +45,25 @@ void validatePasswordReset(String email) {
   final error = validateEmailInput(email);
   if (error != null) {
     throw ArgumentError(error);
+  }
+}
+
+/// Validasi input password baru untuk UI form reset password.
+String? validateNewPasswordInput(String? value) {
+  final password = value ?? '';
+  if (password.isEmpty) {
+    return 'Password baru perlu diisi.';
+  }
+  if (password.length < 6) {
+    return 'Password minimal 6 karakter.';
+  }
+  return null;
+}
+
+/// Validasi panjang password baru pada layer service.
+void validateNewPassword(String newPassword) {
+  if (newPassword.length < 6) {
+    throw ArgumentError('Password minimal 6 karakter.');
   }
 }
 
@@ -122,6 +142,28 @@ String friendlyAuthError(Object e) {
   if (msg.contains('provider is not enabled') ||
       msg.contains('Unsupported provider')) {
     return 'Provider Google belum aktif di dashboard Supabase.';
+  }
+  if (e is AuthSessionMissingException ||
+      msg.contains('session_missing') ||
+      msg.contains('session_expired') ||
+      msg.contains('session_not_found')) {
+    return 'Sesi pemulihan password sudah habis atau tidak valid. Silakan minta tautan reset baru.';
+  }
+  if (e is AuthWeakPasswordException || msg.contains('weak_password')) {
+    return 'Password terlalu lemah. Gunakan minimal 6 karakter yang lebih aman.';
+  }
+  if (msg.contains('same_password') ||
+      msg.contains('New password should be different from the old password')) {
+    return 'Password baru harus berbeda dari password sebelumnya.';
+  }
+  if (e is AuthPKCEGrantCodeExchangeError ||
+      msg.contains('Code verifier could not be found') ||
+      msg.contains('bad_code_verifier') ||
+      msg.contains('flow_state_expired') ||
+      msg.contains('flow_state_not_found') ||
+      msg.contains('otp_expired') ||
+      msg.contains('Email link is invalid or has expired')) {
+    return 'Tautan reset password sudah kedaluwarsa atau tidak valid. Silakan minta tautan baru.';
   }
   if (e is AuthException) {
     return 'Gagal autentikasi: ${e.message}';
@@ -249,8 +291,32 @@ class SupabaseAuthService implements AuthService {
           'Layanan autentikasi cloud belum terhubung (mode lokal/offline).');
     }
     try {
-      await client.auth.resetPasswordForEmail(email.trim());
+      await client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: kIsWeb ? null : authRedirectTo,
+      );
       return PasswordResetResult.sent;
+    } catch (e) {
+      throw Exception(friendlyAuthError(e));
+    }
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    validateNewPassword(newPassword);
+    final SupabaseClient client;
+    try {
+      client = _client;
+    } on Object {
+      throw Exception(
+          'Layanan autentikasi cloud belum terhubung (mode lokal/offline).');
+    }
+    if (client.auth.currentSession == null) {
+      throw Exception(
+          'Sesi pemulihan password sudah habis atau tidak valid. Silakan minta tautan reset baru.');
+    }
+    try {
+      await client.auth.updateUser(UserAttributes(password: newPassword));
     } catch (e) {
       throw Exception(friendlyAuthError(e));
     }
@@ -264,12 +330,16 @@ class FakeAuthService implements AuthService {
   FakeAuthService({
     this.simulatedResetError,
     this.simulatedResetResult = PasswordResetResult.localFallback,
-  });
+    this.simulatedUpdatePasswordError,
+    bool initialAuthenticated = false,
+  }) : _fakeSignedIn = initialAuthenticated;
 
   final Object? simulatedResetError;
   final PasswordResetResult simulatedResetResult;
+  final Object? simulatedUpdatePasswordError;
 
   final List<String> resetPasswordRequests = <String>[];
+  final List<String> updatedPasswords = <String>[];
 
   String? get lastResetPasswordEmail =>
       resetPasswordRequests.isEmpty ? null : resetPasswordRequests.last;
@@ -278,7 +348,8 @@ class FakeAuthService implements AuthService {
     'alea@skinsight.id': 'skinsight123',
     'admin@skinsight.id': 'skinsight123',
   };
-  bool _fakeSignedIn = false;
+  bool _fakeSignedIn;
+  String? _activeEmail;
 
   @override
   bool get isAuthenticated => _fakeSignedIn;
@@ -294,14 +365,17 @@ class FakeAuthService implements AuthService {
       throw Exception('Email sudah terdaftar. Silakan masuk.');
     }
     _passwords[key] = password;
+    _activeEmail = key;
     _fakeSignedIn = true;
   }
 
   @override
   Future<void> signIn({required String email, required String password}) async {
-    if (_passwords[email.trim()] != password) {
+    final key = email.trim();
+    if (_passwords[key] != password) {
       throw Exception('Email atau password salah.');
     }
+    _activeEmail = key;
     _fakeSignedIn = true;
   }
 
@@ -312,6 +386,7 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    _activeEmail = null;
     _fakeSignedIn = false;
   }
 
@@ -324,7 +399,25 @@ class FakeAuthService implements AuthService {
       }
       throw Exception('$simulatedResetError');
     }
-    resetPasswordRequests.add(email.trim());
+    final key = email.trim();
+    resetPasswordRequests.add(key);
+    _activeEmail ??= key;
     return simulatedResetResult;
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    validateNewPassword(newPassword);
+    if (simulatedUpdatePasswordError != null) {
+      if (simulatedUpdatePasswordError is Exception) {
+        throw simulatedUpdatePasswordError!;
+      }
+      throw Exception('$simulatedUpdatePasswordError');
+    }
+    updatedPasswords.add(newPassword);
+    if (_activeEmail != null) {
+      _passwords[_activeEmail!] = newPassword;
+    }
+    _fakeSignedIn = true;
   }
 }

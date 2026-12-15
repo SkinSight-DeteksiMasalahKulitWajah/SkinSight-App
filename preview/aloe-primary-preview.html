@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinSight — Preview Hijau Primary Sesuai Ikon R2 (#3E8464)</title>
+  <link rel="icon" href="../mobile/assets/app_icon.png" type="image/png" />
+  <style>
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg-studio: #0D1613;
+      --bg-panel: #14201C;
+      --border-studio: rgba(255, 255, 255, 0.09);
+      --mist-top: #F0F6F3;
+      --mist-bottom: #F6F9F7;
+      --ink: #14201B;
+      --muted: #51625C;
+      --subtle: #7B8C85;
+      --card-bg: #FFFFFF;
+      --card-border: #D2DFD9;
+      --aqua: #D9EAE3;
+      --mint: #E3F1EB;
+      --icon-aloe: #3E8464;
+      --sans: 'PlusJakartaSans', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 18% 10%, #1C2E28 0%, #0F1715 55%, #0A100E 100%);
+      color: #F2F7F5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Studio Top Bar ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 26px;
+      background: rgba(13, 22, 19, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-studio);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-bar img {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .topbar p {
+      font-size: 12px;
+      color: #9BB0A8;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-studio);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: #B4C6BF;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .seg button.active {
+      background: #E2F0EA;
+      color: #14221E;
+    }
+
+    .seg button:focus-visible {
+      outline: 2px solid #A8E5C9;
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 24px 22px 54px;
+    }
+
+    .reference-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      margin-bottom: 22px;
+      border-radius: 18px;
+      background: rgba(62, 132, 100, 0.13);
+      border: 1px solid rgba(197, 234, 217, 0.22);
+    }
+
+    .ref-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #DFF2E9;
+    }
+
+    .ref-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #3E8464;
+      border: 2px solid #C5EAD9;
+      flex-shrink: 0;
+    }
+
+    .ref-hint {
+      font-size: 11.5px;
+      color: #A7C2B7;
+    }
+
+    /* ── Grid of Phones ── */
+    .phones-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(320px, 376px));
+      justify-content: center;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .phones-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(292px, 344px));
+      gap: 18px;
+    }
+
+    .option-col {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      align-items: stretch;
+      gap: 13px;
+    }
+
+    .option-header {
+      width: 100%;
+      min-height: 158px;
+      padding: 13px 15px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-studio);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .option-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .option-sub {
+      font-size: 11.5px;
+      color: #9BB0A8;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge.rec { background: #3E8464; color: #FFFFFF; }
+    .badge.alt { background: rgba(255, 255, 255, 0.09); color: #D4E4DD; }
+    .badge.old { background: rgba(255, 255, 255, 0.06); color: #9BB0A8; border: 1px solid rgba(255,255,255,0.12); }
+
+    .token-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .token-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #CFE0D9;
+    }
+
+    .token-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* ── Phone Frame ── */
+    .phone-frame {
+      width: 100%;
+      aspect-ratio: 375 / 780;
+      background: #101A17;
+      border-radius: 40px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+      position: relative;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 31px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--mist-top) 0%, var(--mist-bottom) 100%);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 34px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .camera-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #14201B;
+      box-shadow: 0 0 0 2px rgba(20, 32, 27, 0.12);
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+    }
+
+    .screen-body {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 16px 10px;
+      position: relative;
+    }
+
+    .home-indicator {
+      width: 104px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(20, 32, 27, 0.22);
+      margin: 0 auto 7px;
+      flex-shrink: 0;
+    }
+
+    /* ── Shared Mobile UI Elements driven by per-phone CSS tokens ── */
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(20, 32, 27, 0.05);
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 45px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--p-btn-bg);
+      color: #FFFFFF;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 20px var(--p-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .btn-outline-p {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+      border: 1.4px solid var(--p-border);
+      background: #FFFFFF;
+      color: var(--p-text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .pill-p {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--p-soft);
+      color: var(--p-text);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    /* ── Login Screen ── */
+    .auth-block {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-anchor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 20px var(--p-glow), 0 2px 6px rgba(20, 32, 27, 0.06);
+      overflow: hidden;
+      background: #3E8464;
+    }
+
+    .brand-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wordmark {
+      margin-top: 8px;
+      font-size: 21px;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .wordmark strong { font-weight: 800; }
+    .wordmark em { font-style: italic; font-weight: 300; }
+
+    .form-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 23px;
+      padding: 18px 16px 14px;
+      box-shadow: 0 8px 22px rgba(20, 32, 27, 0.05);
+    }
+
+    .form-card h2 {
+      text-align: center;
+      font-size: 18.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .form-card .subtitle {
+      text-align: center;
+      font-size: 11.8px;
+      color: var(--muted);
+      line-height: 1.42;
+      margin: 4px auto 14px;
+      max-width: 228px;
+    }
+
+    .input-box {
+      height: 42px;
+      background: var(--mist-bottom);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12.2px;
+      font-weight: 500;
+    }
+
+    .input-box.focused {
+      border: 1.6px solid var(--p-main);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .divider span { flex: 1; height: 1px; background: var(--card-border); }
+
+    .btn-google {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid #B8CAC2;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .switch-text {
+      text-align: center;
+      font-size: 11.8px;
+      color: var(--muted);
+      margin-top: 11px;
+    }
+
+    .switch-text strong { color: var(--p-text); font-weight: 800; }
+
+    .legal {
+      text-align: center;
+      margin-top: 11px;
+      font-size: 10.2px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .legal strong { color: var(--p-text); font-weight: 700; }
+
+    /* ── Home Screen ── */
+    .home-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .avatar-ring {
+      width: 40px;
+      height: 40px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(20, 32, 27, 0.08);
+      flex-shrink: 0;
+    }
+
+    .avatar-ring .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0B5394;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-card {
+      border-radius: 24px;
+      padding: 16px;
+      background: var(--p-hero-bg);
+      color: #FFFFFF;
+      box-shadow: 0 14px 28px var(--p-glow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 13px;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      right: -34px;
+      top: -42px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      max-width: 195px;
+    }
+
+    .hero-card p {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 5px;
+      line-height: 1.4;
+      max-width: 198px;
+    }
+
+    .hero-art {
+      position: absolute;
+      right: 6px;
+      top: 12px;
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+    }
+
+    .hero-cta {
+      margin-top: 13px;
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+      border: 0;
+      background: #FFFFFF;
+      color: var(--p-deep);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .card-white {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: 0 6px 16px rgba(20, 32, 27, 0.04);
+      margin-bottom: 11px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--p-soft);
+      color: var(--p-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--p-soft);
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 68%;
+      border-radius: 999px;
+      background: var(--p-main);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 8px;
+    }
+
+    .section-head h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .section-head span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--p-text);
+    }
+
+    /* ── Floating Bottom Nav ── */
+    .bottom-nav-wrap {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .bottom-nav {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 12px 28px rgba(20, 32, 27, 0.1);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 44px;
+      border-radius: 17px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .nav-item.active {
+      background: var(--p-soft);
+      color: var(--p-text);
+    }
+
+    .scan-fab {
+      width: 46px;
+      height: 46px;
+      margin: 0 4px;
+      border-radius: 50%;
+      background: var(--p-main);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px var(--p-glow);
+    }
+
+    /* ── Snackbar preview ── */
+    .snackbar {
+      margin-top: 8px;
+      border-radius: 16px;
+      background: var(--p-main);
+      color: #FFFFFF;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .snackbar strong {
+      color: #C5EAD9;
+      font-weight: 800;
+    }
+
+    /* ── UI Kit Screen ── */
+    .kit-group {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .kit-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      margin-bottom: 9px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: var(--mist-bottom);
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: var(--p-main);
+      border-color: var(--p-main);
+      color: #FFFFFF;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .switch-on {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--p-main);
+      padding: 3px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .switch-on span {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    .checkbox-on {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--p-main);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slider-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--p-soft);
+      position: relative;
+    }
+
+    .slider-fill {
+      width: 64%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--p-main);
+      position: relative;
+    }
+
+    .slider-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--p-main);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      position: absolute;
+      right: -8px;
+      top: -5px;
+    }
+
+    @media (max-width: 1120px) {
+      .phones-grid, .phones-grid.cols-4 {
+        grid-template-columns: repeat(auto-fit, minmax(305px, 360px));
+      }
+    }
+
+    @media (forced-colors: active) {
+      .btn-primary, .btn-outline-p, .form-card, .card-white {
+        outline: 1px solid ButtonText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-bar">
+      <img src="../mobile/assets/app_icon.png" alt="Logo SkinSight R2" />
+      <div>
+        <h1>SkinSight — Preview Hijau Primary Senada Ikon R2</h1>
+        <p>Menyelaraskan tombol, kartu hero, tombol scan, snackbar &amp; aksen aktif dengan hijau ikon #3E8464</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Pilih Layar">
+        <button id="tabLogin" class="active" type="button">Login</button>
+        <button id="tabHome" type="button">Home</button>
+        <button id="tabJourney" type="button">Perjalanan</button>
+        <button id="tabKit" type="button">Komponen UI</button>
+      </div>
+      <div class="seg" role="tablist" aria-label="Bandingkan">
+        <button id="btnShowCurrent" class="active" type="button">+ Bandingkan Saat Ini</button>
+        <button id="btnOnlyNew" type="button">3 Opsi Baru Saja</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="reference-strip">
+      <div class="ref-left">
+        <span class="ref-swatch" aria-hidden="true"></span>
+        <div>
+          <strong>Warna Acuan Ikon R2:</strong> <code>#3E8464</code> (Fresh Aloe) + aksen <code>#C5EAD9</code> (Soft Mint)
+          <div class="ref-hint">Bandingkan langsung warna tombol &amp; kartu terhadap ikon R2 di layar Login, Home, Perjalanan, dan Kit Komponen.</div>
+        </div>
+      </div>
+      <span class="badge rec">WCAG Contrast Terukur</span>
+    </div>
+
+    <section class="phones-grid cols-4" id="phonesGrid"></section>
+  </main>
+
+  <script>
+    const CURRENT_THEME = {
+      id: 'current',
+      title: 'Saat Ini (Forest Gelap)',
+      sub: 'Primary #1E5643 · Lebih gelap dibanding ikon #3E8464',
+      badge: 'Saat Ini',
+      badgeClass: 'old',
+      main: '#1E5643',
+      deep: '#163B2F',
+      text: '#1E5643',
+      border: '#B8CAC2',
+      soft: '#E3F1EB',
+      btnBg: 'linear-gradient(135deg, #23644E 0%, #163B2F 100%)',
+      heroBg: 'linear-gradient(135deg, #23644E 0%, #163B2F 100%)',
+      glow: 'rgba(22, 59, 47, 0.24)',
+      tokens: [
+        { hex: '#1E5643', label: 'Primary · 8.5:1' },
+        { hex: '#163B2F', label: 'Deep · 12.3:1' },
+      ],
+    };
+
+    const NEW_THEMES = [
+      {
+        id: 'p1',
+        title: 'Opsi P1 · Exact Icon Aloe',
+        sub: 'Tombol & FAB persis #3E8464, teks link #2B684D agar tetap tajam (AA)',
+        badge: 'Rekomendasi',
+        badgeClass: 'rec',
+        main: '#3E8464',
+        deep: '#2B684D',
+        text: '#2B684D',
+        border: '#9ACBB3',
+        soft: '#E3F2EB',
+        btnBg: 'linear-gradient(135deg, #3E8464 0%, #2F7153 100%)',
+        heroBg: 'linear-gradient(135deg, #3E8464 0%, #2B684D 100%)',
+        glow: 'rgba(62, 132, 100, 0.28)',
+        tokens: [
+          { hex: '#3E8464', label: 'Primary (Ikon)' },
+          { hex: '#2B684D', label: 'Text/Deep · 6.6:1' },
+        ],
+      },
+      {
+        id: 'p2',
+        title: 'Opsi P2 · Fresh Aloe AA+',
+        sub: '1 tingkat lebih dalam (#337557) — serasi ikon & semua elemen WCAG AA ≥ 5.0:1',
+        badge: 'Paling Seimbang',
+        badgeClass: 'alt',
+        main: '#337557',
+        deep: '#245A42',
+        text: '#2B684D',
+        border: '#98C7B1',
+        soft: '#E2F1EA',
+        btnBg: 'linear-gradient(135deg, #3A8060 0%, #276047 100%)',
+        heroBg: 'linear-gradient(135deg, #3A8060 0%, #245A42 100%)',
+        glow: 'rgba(51, 117, 87, 0.27)',
+        tokens: [
+          { hex: '#337557', label: 'Primary · 5.5:1' },
+          { hex: '#245A42', label: 'Deep · 8.0:1' },
+        ],
+      },
+      {
+        id: 'p3',
+        title: 'Opsi P3 · Pure Flat #3E8464',
+        sub: '100% solid flat persis warna ikon tanpa gradasi gelap',
+        badge: 'Cerah Solid',
+        badgeClass: 'alt',
+        main: '#3E8464',
+        deep: '#2F7153',
+        text: '#2F7153',
+        border: '#A2D0B9',
+        soft: '#E5F3EC',
+        btnBg: '#3E8464',
+        heroBg: '#3E8464',
+        glow: 'rgba(62, 132, 100, 0.25)',
+        tokens: [
+          { hex: '#3E8464', label: 'Solid · 4.48:1' },
+          { hex: '#C5EAD9', label: 'Mint Accent' },
+        ],
+      },
+    ];
+
+    const SVG = {
+      back: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      mail: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+      lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+      bell: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
+      edu: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22V5.5Z"/></svg>`,
+      scan: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`,
+      journey: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
+      profile: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>`,
+      check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      google: `<svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`,
+    };
+
+    let activeScreen = 'login';
+    let showCurrent = true;
+
+    function bottomNavHtml(activeIdx) {
+      return `
+        <div class="bottom-nav-wrap">
+          <div class="bottom-nav">
+            <div class="nav-item ${activeIdx === 0 ? 'active' : ''}">${SVG.home}<span>Home</span></div>
+            <div class="nav-item ${activeIdx === 1 ? 'active' : ''}">${SVG.edu}<span>Edukasi</span></div>
+            <div class="scan-fab">${SVG.scan}</div>
+            <div class="nav-item ${activeIdx === 3 ? 'active' : ''}">${SVG.journey}<span>Perjalanan</span></div>
+            <div class="nav-item ${activeIdx === 4 ? 'active' : ''}">${SVG.profile}<span>Profil</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScreenBody() {
+      if (activeScreen === 'login') {
+        return `
+          <div><button type="button" class="circle-btn" aria-label="Kembali">${SVG.back}</button></div>
+          <div class="auth-block">
+            <div class="brand-anchor">
+              <div class="brand-icon-wrap">
+                <img src="../mobile/assets/app_icon.png" alt="Logo SkinSight R2" />
+              </div>
+              <div class="wordmark"><strong>Skin</strong><em>Sight</em></div>
+            </div>
+            <div class="form-card">
+              <h2>Selamat datang kembali</h2>
+              <p class="subtitle">Masuk untuk memulihkan riwayat &amp; perjalanan kulitmu.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="input-box focused">${SVG.mail}<span>ibra.dev@gmail.com</span></div>
+                <div class="input-box">${SVG.lock}<span>••••••••••</span></div>
+              </div>
+              <button type="button" class="btn-primary" style="margin-top:13px;">Masuk</button>
+              <div class="divider"><span></span>atau<span></span></div>
+              <button type="button" class="btn-google">${SVG.google} Masuk dengan Google</button>
+              <p class="switch-text">Belum punya akun? <strong>Daftar</strong></p>
+            </div>
+            <div class="legal">
+              Dengan melanjutkan, kamu menyetujui<br/>
+              <strong>Kebijakan Privasi</strong> · <strong>Syarat &amp; Ketentuan</strong>
+            </div>
+          </div>
+          <div style="height:10px;"></div>
+        `;
+      }
+
+      if (activeScreen === 'home') {
+        return `
+          <div class="home-header">
+            <div class="avatar-ring"><div class="avatar-inner">B</div></div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:11px; color:var(--muted); font-weight:600;">Selamat malam</div>
+              <div style="font-size:16.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Halo, <strong style="font-weight:800;">Baim Ganteng</strong></div>
+            </div>
+            <button type="button" class="circle-btn" aria-label="Notifikasi">${SVG.bell}</button>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-eyebrow">AI Skin Screening</div>
+            <h3>Scan wajahmu hari ini</h3>
+            <p>Kenali kondisi kulit lebih cepat dengan panduan kamera otomatis.</p>
+            <img class="hero-art" src="../mobile/assets/3d/scan.png" alt="Scan 3D" />
+            <button type="button" class="hero-cta">${SVG.scan} Mulai Scan Sekarang</button>
+          </div>
+
+          <div class="card-white">
+            <div class="card-row">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="icon-badge">${SVG.journey}</div>
+                <div>
+                  <div style="font-size:13.5px; font-weight:800;">Skin Journey Aktif</div>
+                  <div style="font-size:11px; color:var(--muted);">Minggu ke-3 · Acne &amp; PIH</div>
+                </div>
+              </div>
+              <span class="pill-p">68%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+
+          <div class="section-head">
+            <h4>Aktivitas Terbaru</h4>
+            <span>Lihat semua</span>
+          </div>
+
+          <div class="card-white" style="margin-bottom:0;">
+            <div class="card-row">
+              <div>
+                <div style="font-size:12.5px; font-weight:800;">Check-in Minggu ke-3</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">Kemerahan membaik · 2 foto</div>
+              </div>
+              <span class="pill-p">Selesai</span>
+            </div>
+          </div>
+
+          ${bottomNavHtml(0)}
+        `;
+      }
+
+      if (activeScreen === 'journey') {
+        return `
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <button type="button" class="circle-btn" aria-label="Kembali">${SVG.back}</button>
+            <div>
+              <div style="font-size:18px; font-weight:800; letter-spacing:-0.02em;">Skin Journey</div>
+              <div style="font-size:11px; color:var(--muted);">Pantau setiap perjalanan kulitmu</div>
+            </div>
+          </div>
+
+          <div class="hero-card" style="margin-bottom:14px;">
+            <h3>Mulai Perjalanan Baru</h3>
+            <p>Buat perjalanan baru dengan kuis dan scan awal.</p>
+            <img class="hero-art" src="../mobile/assets/3d/journey.png" alt="Journey 3D" style="width:76px; height:76px;" />
+            <button type="button" class="hero-cta">${SVG.plus} Mulai perjalanan baru</button>
+          </div>
+
+          <div class="section-head">
+            <h4>Perjalanan Saya</h4>
+            <span>2 perjalanan</span>
+          </div>
+
+          <div class="card-white">
+            <div class="card-row" style="align-items:flex-start;">
+              <div>
+                <div style="font-size:13.5px; font-weight:800;">Perjalanan Kulit · Nov 2026</div>
+                <div style="display:flex; align-items:center; gap:6px; margin-top:5px;">
+                  <span class="pill-p">● Aktif</span>
+                  <span style="font-size:10.5px; color:var(--muted);">Dimulai 20 Nov</span>
+                </div>
+                <div style="font-size:11.5px; font-weight:700; margin-top:6px;">Acne · PIH</div>
+              </div>
+              <span class="pill-p">Pin</span>
+            </div>
+          </div>
+
+          <div class="snackbar">
+            <span>Perjalanan dipindahkan ke sampah.</span>
+            <strong>Pulihkan</strong>
+          </div>
+
+          ${bottomNavHtml(3)}
+        `;
+      }
+
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:17px; font-weight:800; letter-spacing:-0.02em;">Kit Komponen Primary</div>
+          <div style="font-size:11px; color:var(--muted);">Tombol, chip, input aktif, switch, slider &amp; snackbar</div>
+        </div>
+
+        <div class="kit-group">
+          <div class="kit-label">Buttons &amp; Icon Harmony</div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <img src="../mobile/assets/app_icon.png" alt="Icon R2" style="width:42px; height:42px; border-radius:12px;" />
+            <button type="button" class="btn-primary" style="height:42px;">Simpan Hasil Scan</button>
+          </div>
+          <button type="button" class="btn-outline-p">Lihat Detail Edukasi</button>
+        </div>
+
+        <div class="kit-group">
+          <div class="kit-label">Filter Chips &amp; Badges</div>
+          <div class="chip-row">
+            <span class="chip active">Semua</span>
+            <span class="chip">Jerawat</span>
+            <span class="chip">Kemerahan</span>
+            <span class="chip">PIH</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <span class="pill-p">Terverifikasi</span>
+            <span class="pill-p">Check-in Siap</span>
+          </div>
+        </div>
+
+        <div class="kit-group">
+          <div class="kit-label">Controls &amp; Focus</div>
+          <div class="input-box focused" style="height:38px; margin-bottom:8px;">${SVG.mail}<span>Input aktif (focus ring)</span></div>
+          <div class="ctrl-row">
+            <span style="font-size:12px; font-weight:700;">Pengingat Check-in</span>
+            <div class="switch-on"><span></span></div>
+          </div>
+          <div class="ctrl-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="checkbox-on">${SVG.check}</span>
+              <span style="font-size:12px; font-weight:600;">Setuju analisis foto</span>
+            </div>
+            <div class="slider-track" style="max-width:110px;"><div class="slider-fill"><span class="slider-thumb"></span></div></div>
+          </div>
+        </div>
+
+        <div class="snackbar" style="margin-top:auto;">
+          <span>Data tersimpan ke akunmu.</span>
+          <strong>Oke</strong>
+        </div>
+      `;
+    }
+
+    function render() {
+      const grid = document.getElementById('phonesGrid');
+      const list = showCurrent ? [CURRENT_THEME, ...NEW_THEMES] : NEW_THEMES;
+      grid.className = 'phones-grid' + (list.length === 4 ? ' cols-4' : '');
+
+      const screenHtml = renderScreenBody();
+      grid.innerHTML = list.map(t => `
+        <article class="option-col" style="
+          --p-main: ${t.main};
+          --p-deep: ${t.deep};
+          --p-text: ${t.text};
+          --p-border: ${t.border};
+          --p-soft: ${t.soft};
+          --p-btn-bg: ${t.btnBg};
+          --p-hero-bg: ${t.heroBg};
+          --p-glow: ${t.glow};
+        ">
+          <div class="option-header">
+            <div class="option-header-top">
+              <div>
+                <div class="option-title">${t.title}</div>
+                <div class="option-sub">${t.sub}</div>
+              </div>
+              <span class="badge ${t.badgeClass}">${t.badge}</span>
+            </div>
+            <div class="token-row">
+              ${t.tokens.map(tk => `
+                <span class="token-chip">
+                  <span class="token-dot" style="background:${tk.hex};"></span>
+                  ${tk.hex} · ${tk.label}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="status-bar">
+                <span>20:18</span>
+                <span class="camera-dot"></span>
+                <span>5G · 94%</span>
+              </div>
+              <div class="screen-body">
+                ${screenHtml}
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    const tabs = { tabLogin: 'login', tabHome: 'home', tabJourney: 'journey', tabKit: 'kit' };
+    Object.entries(tabs).forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('click', () => {
+        activeScreen = key;
+        Object.keys(tabs).forEach(k => document.getElementById(k).classList.toggle('active', k === id));
+        render();
+      });
+    });
+
+    document.getElementById('btnShowCurrent').addEventListener('click', () => {
+      showCurrent = true;
+      document.getElementById('btnShowCurrent').classList.add('active');
+      document.getElementById('btnOnlyNew').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnOnlyNew').addEventListener('click', () => {
+      showCurrent = false;
+      document.getElementById('btnOnlyNew').classList.add('active');
+      document.getElementById('btnShowCurrent').classList.remove('active');
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

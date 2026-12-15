@@ -146,6 +146,13 @@ class SupabaseDirect {
     final c = client;
     final user = currentUser;
     if (c == null || user == null) return;
+    final updated = await c
+        .from('profiles')
+        .update(fields)
+        .eq('id', user.id)
+        .select('id')
+        .maybeSingle();
+    if (updated != null) return;
     await c.from('profiles').upsert({
       'id': user.id,
       'email': user.email ?? '',

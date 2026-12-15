@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/skin_theme.dart';
@@ -145,7 +147,7 @@ class SkinSaveArticleButton extends StatelessWidget {
         return SkinCircleButton(
           size: size,
           tooltip: on ? 'Hapus dari simpanan' : 'Simpan artikel',
-          icon: on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          icon: on ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
           background: darkSurface
               ? Colors.white.withValues(alpha: .16)
               : Colors.white,
@@ -325,7 +327,7 @@ void showSkinArticleSheet(BuildContext context, SkinArticle article) {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFD4E8E0),
+                          color: Color(0xFFEAF4F0),
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -387,7 +389,7 @@ void showSkinArticleSheet(BuildContext context, SkinArticle article) {
                 const Row(
                   children: [
                     Icon(
-                      Icons.lightbulb_outline_rounded,
+                      LucideIcons.lightbulb,
                       size: 18,
                       color: SkinTokens.primary,
                     ),
@@ -412,7 +414,7 @@ void showSkinArticleSheet(BuildContext context, SkinArticle article) {
                         const Padding(
                           padding: EdgeInsets.only(top: 3),
                           child: Icon(
-                            Icons.check_circle_rounded,
+                            LucideIcons.circleCheck,
                             size: 16,
                             color: SkinTokens.primary,
                           ),
@@ -435,29 +437,143 @@ void showSkinArticleSheet(BuildContext context, SkinArticle article) {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.menu_book_outlined,
-                size: 16,
-                color: SkinTokens.muted,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Sumber bacaan: ${article.source}',
-                  style: const TextStyle(
-                    color: SkinTokens.muted,
-                    fontSize: 12.5,
-                    height: 1.4,
-                  ),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(SkinTokens.radius),
+              border: Border.all(color: SkinTokens.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(
+                        LucideIcons.bookOpen,
+                        size: 16,
+                        color: SkinTokens.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Sumber bacaan: ${article.source}',
+                        style: const TextStyle(
+                          color: SkinTokens.ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                if (article.references.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  for (final ref in article.references)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: _ReferenceLinkTile(reference: ref),
+                    ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
     ),
   );
+}
+
+class _ReferenceLinkTile extends StatelessWidget {
+  const _ReferenceLinkTile({required this.reference});
+
+  final SkinArticleReference reference;
+
+  Future<void> _open(BuildContext context) async {
+    final uri = Uri.tryParse(reference.url);
+    if (uri == null) return;
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka tautan referensi di browser.'),
+          ),
+        );
+      }
+    } on Object catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat membuka tautan referensi di browser.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final host = Uri.tryParse(reference.url)?.host ?? reference.url;
+    return Material(
+      color: AppColors.surfaceTint,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _open(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(
+                LucideIcons.externalLink,
+                size: 15,
+                color: SkinTokens.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reference.label,
+                      style: const TextStyle(
+                        color: SkinTokens.primary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      host,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: SkinTokens.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                LucideIcons.chevronRight,
+                size: 15,
+                color: SkinTokens.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

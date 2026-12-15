@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="lensClip">
+      <circle cx="512" cy="512" r="306"/>
+    </clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="#D2EDE3"/>
+
+  <!-- Clean White Circular Mirror/Lens -->
+  <circle cx="512" cy="512" r="308" fill="#FFFFFF"/>
+
+  <!-- Outer Scan Ring Arcs (4 symmetrical arcs, clean solid #1F684E) -->
+  <g fill="none" stroke="#1F684E" stroke-width="24" stroke-linecap="round">
+    <path d="M 358 190 A 358 358 0 0 1 666 190"/>
+    <path d="M 834 358 A 358 358 0 0 1 834 666"/>
+    <path d="M 666 834 A 358 358 0 0 1 358 834"/>
+    <path d="M 190 666 A 358 358 0 0 1 190 358"/>
+  </g>
+
+  <!-- Filled Editorial Human Face Profile Silhouette clipped inside white lens -->
+  <g clip-path="url(#lensClip)">
+    <!-- Solid Emerald Face & Head Cameo Silhouette facing right (smooth top crown!) -->
+    <path d="M 180 840
+             L 180 200
+             L 430 200
+             C 526 206, 592 268, 616 346
+             C 624 372, 626 394, 636 416
+             C 650 446, 678 476, 686 494
+             C 692 508, 686 520, 666 525
+             C 658 527, 654 532, 656 540
+             C 662 548, 674 554, 670 568
+             C 666 576, 656 580, 652 584
+             C 662 592, 668 602, 662 614
+             C 656 624, 648 630, 650 644
+             C 654 668, 636 694, 594 700
+             C 554 706, 514 700, 486 692
+             C 482 738, 496 792, 526 840 Z"
+          fill="#226B4F"/>
+
+    <!-- Soft botanical sage leaf-wave highlight inside hair silhouette -->
+    <path d="M 206 740
+             C 206 528, 272 346, 424 274
+             C 346 382, 330 518, 384 656
+             C 324 692, 256 720, 206 740 Z"
+          fill="#49A07D"/>
+
+    <!-- Crisp Horizontal Flat Scan Beam across face -->
+    <rect x="206" y="488" width="612" height="18" rx="9" fill="#9EE5C6"/>
+  </g>
+
+  <!-- 4-point AI Sparkle in open white space in front of face -->
+  <path d="M 702 330
+           C 706 364, 712 370, 746 374
+           C 712 378, 706 384, 702 418
+           C 698 384, 692 378, 658 374
+           C 692 370, 698 364, 702 330 Z"
+        fill="#479B78"/>
+</svg>

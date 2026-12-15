@@ -4,7 +4,7 @@
   "start_url": ".",
   "display": "standalone",
   "background_color": "#E4F1EC",
-  "theme_color": "#1D2A26",
+  "theme_color": "#337557",
   "description": "Analisis kondisi kulit wajah berbasis AI & pemantauan Skin Journey.",
   "icons": [
     {

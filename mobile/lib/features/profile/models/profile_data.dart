@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/api/cloud_storage.dart';
@@ -16,17 +18,29 @@ import '../../../core/cache/local_cache.dart';
 class ProfileData extends ChangeNotifier {
   ProfileData() {
     current = this;
+    final uid = SupabaseDirect.currentUser?.id;
+    if (_cachedAvatarBytes != null &&
+        (_cachedAvatarUserId == null || _cachedAvatarUserId == uid)) {
+      photoBytes = _cachedAvatarBytes;
+      _loadedAvatarPath = _cachedAvatarPath;
+    }
     final cached = remoteProfile;
     if (cached != null) {
       unawaited(_applyRemote(cached));
     } else {
       syncFromAuthImmediate(notify: false);
+      if (photoBytes == null && uid == null) {
+        unawaited(_loadOfflineFallbackAvatar());
+      }
     }
   }
 
   /// Instance yang sedang dipakai UI; target penarikan data dari server.
   static ProfileData? current;
   static Map<String, dynamic>? _lastRemote;
+  static Uint8List? _cachedAvatarBytes;
+  static String? _cachedAvatarUserId;
+  static String? _cachedAvatarPath;
 
   /// Pendaftar untuk [CloudSync.attach].
   static final CloudSyncable syncTarget = _ProfileSyncTarget();
@@ -56,12 +70,15 @@ class ProfileData extends ChangeNotifier {
   static const _offlineFallbackName = 'Alea Kucing';
   static const _offlineFallbackPhone = '+62 812-3456-7890';
   static const _offlineFallbackEmail = 'alea.kucing@email.com';
+  static const _offlineAvatarPrefKey = 'skinsight_local_avatar_b64';
 
   String name = _offlineFallbackName;
   String phone = _offlineFallbackPhone;
   String email = _offlineFallbackEmail;
   Uint8List? photoBytes;
   String? _avatarPath;
+  String? _loadedAvatarPath;
+  bool _hasPendingAvatar = false;
 
   final List<Future<void>> _pendingWrites = [];
 
@@ -74,11 +91,11 @@ class ProfileData extends ChangeNotifier {
     if (user == null) return;
     final authName = SupabaseDirect.extractDisplayName(user);
     final authEmail = user.email?.trim();
-    final authAvatar = SupabaseDirect.extractAvatarUrl(user);
 
     var changed = false;
     if (authName != null &&
-        (SupabaseDirect.isPlaceholderName(name) || name == _offlineFallbackName)) {
+        (SupabaseDirect.isPlaceholderName(name) ||
+            name == _offlineFallbackName)) {
       name = authName;
       changed = true;
     }
@@ -90,10 +107,9 @@ class ProfileData extends ChangeNotifier {
       phone = '';
       changed = true;
     }
-    if (_avatarPath == null && authAvatar != null) {
-      _avatarPath = authAvatar;
-      unawaited(_loadAvatarIfNeeded(authAvatar));
-    }
+    // Jangan unduh authAvatar (Google) secara prematur di sini karena bisa
+    // menimpa foto kustom user sebelum `_loadFromCache()` / `_pullRemote()`
+    // selesai memeriksa `profiles.avatar_url`.
     if (changed && notify) notifyListeners();
   }
 
@@ -120,11 +136,60 @@ class ProfileData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updatePhoto(Uint8List value) {
+  /// Simpan foto profil secara lokal terlebih dahulu lalu sinkronkan ke
+  /// Supabase Storage + kolom `profiles.avatar_url`.
+  /// Mengembalikan `true` jika tersinkron ke server (atau berjalan di mode
+  /// lokal/offline), dan `false` jika login aktif tetapi unggah/simpan server gagal.
+  Future<bool> updatePhoto(Uint8List value) async {
+    final uid = SupabaseDirect.currentUser?.id;
     photoBytes = value;
+    _cachedAvatarBytes = value;
+    _cachedAvatarUserId = uid;
+    _hasPendingAvatar = true;
     notifyListeners();
-    unawaited(LocalCache.instance.writeBytes(_avatarCacheName, value));
-    _trackWrite(_pushAvatar(value));
+
+    await _persistAvatarLocally(value, uid: uid);
+
+    final canSyncCloud = SupabaseDirect.isSignedIn || _api.isAvailable;
+    if (!canSyncCloud) {
+      _hasPendingAvatar = false;
+      return true;
+    }
+
+    _cacheFields({'pending_avatar': true});
+    final pushFuture = _pushAvatar(value);
+    _trackWrite(pushFuture.then((_) {}));
+    return pushFuture;
+  }
+
+  Future<void> _persistAvatarLocally(Uint8List value, {String? uid}) async {
+    if (uid != null) {
+      LocalCache.instance.useUser(uid);
+      await LocalCache.instance.writeBytes(_avatarCacheName, value);
+    } else {
+      await LocalCache.instance.writeBytes(_avatarCacheName, value);
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_offlineAvatarPrefKey, base64Encode(value));
+      } on Object catch (e) {
+        debugPrint('Simpan foto lokal fallback gagal: $e');
+      }
+    }
+  }
+
+  Future<void> _loadOfflineFallbackAvatar() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = prefs.getString(_offlineAvatarPrefKey);
+      if (encoded == null || encoded.isEmpty || photoBytes != null) return;
+      final bytes = base64Decode(encoded);
+      if (bytes.isEmpty) return;
+      photoBytes = bytes;
+      _cachedAvatarBytes = bytes;
+      notifyListeners();
+    } on Object catch (e) {
+      debugPrint('Muat foto lokal fallback gagal: $e');
+    }
   }
 
   void _trackWrite(Future<void> future) {
@@ -137,29 +202,61 @@ class ProfileData extends ChangeNotifier {
     await SupabaseDirect.updateAuthDisplayName(fullName);
   }
 
-  Future<void> _pushFields(Map<String, dynamic> fields) async {
-    if (!SupabaseDirect.isSignedIn && !_api.isAvailable) return;
+  Future<bool> _pushFields(Map<String, dynamic> fields) async {
+    if (!SupabaseDirect.isSignedIn && !_api.isAvailable) return true;
     if (_api.shouldAttemptBackend) {
       try {
         await _api.put('/users/me', body: fields);
-        return;
+        return true;
       } on Object catch (e) {
         debugPrint('Simpan profil via backend gagal, fallback ke Supabase: $e');
       }
     }
     try {
       await SupabaseDirect.updateProfile(fields);
+      return true;
     } on Object catch (e) {
       debugPrint('Simpan profil ke Supabase gagal: $e');
+      return false;
     }
   }
 
-  Future<void> _pushAvatar(Uint8List bytes) async {
-    if (!SupabaseDirect.isSignedIn && !_api.isAvailable) return;
-    final path = await CloudStorage.upload('avatar.jpg', bytes);
-    if (path == null) return;
+  Future<bool> _pushAvatar(Uint8List bytes) async {
+    if (!SupabaseDirect.isSignedIn && !_api.isAvailable) {
+      _hasPendingAvatar = false;
+      return true;
+    }
+    final uniqueFile = 'avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final path = await CloudStorage.upload(uniqueFile, bytes);
+    if (path == null) {
+      debugPrint('Unggah foto profil ke Storage gagal; ditandai pending.');
+      return false;
+    }
     _avatarPath = path;
-    await _pushFields({'avatar_url': path});
+    _loadedAvatarPath = path;
+    _cachedAvatarPath = path;
+    final saved = await _pushFields({'avatar_url': path});
+    if (!saved) {
+      debugPrint('Simpan avatar_url ke profil gagal; ditandai pending.');
+      return false;
+    }
+    _hasPendingAvatar = false;
+    _cacheFields({'avatar_url': path, 'pending_avatar': false});
+    return true;
+  }
+
+  Future<void> _flushPendingAvatar() async {
+    final isPending =
+        _hasPendingAvatar || (remoteProfile?['pending_avatar'] == true);
+    if (!isPending) return;
+    final bytes =
+        photoBytes ?? await LocalCache.instance.readBytes(_avatarCacheName);
+    if (bytes == null || bytes.isEmpty) {
+      _hasPendingAvatar = false;
+      _cacheFields({'pending_avatar': false});
+      return;
+    }
+    await _pushAvatar(bytes);
   }
 
   void _apply(Map<String, dynamic> json) {
@@ -185,9 +282,14 @@ class ProfileData extends ChangeNotifier {
       email = authEmail;
     }
 
-    final remoteAvatar = (json['avatar_url'] as String?)?.trim();
-    _avatarPath =
-        (remoteAvatar != null && remoteAvatar.isNotEmpty) ? remoteAvatar : authAvatar;
+    final isPendingAvatar =
+        _hasPendingAvatar || (remoteProfile?['pending_avatar'] == true);
+    if (!isPendingAvatar) {
+      final remoteAvatar = (json['avatar_url'] as String?)?.trim();
+      _avatarPath = (remoteAvatar != null && remoteAvatar.isNotEmpty)
+          ? remoteAvatar
+          : authAvatar;
+    }
     notifyListeners();
   }
 
@@ -196,6 +298,10 @@ class ProfileData extends ChangeNotifier {
     final user = SupabaseDirect.currentUser;
     final api = ApiClient.instance;
     if (user == null && !api.isAvailable) return;
+
+    // Jika ada foto baru yang belum selesai/gagal terunggah, unggah dulu
+    // sebelum menarik data server agar foto baru tidak tertimpa foto lama.
+    await current?._flushPendingAvatar();
 
     final displayName = SupabaseDirect.extractDisplayName(user);
     final avatarUrl = SupabaseDirect.extractAvatarUrl(user);
@@ -220,15 +326,32 @@ class ProfileData extends ChangeNotifier {
     if (json == null) return;
     // Akun berganti saat permintaan berjalan: buang hasil akun lama.
     if (!_isCurrentUser(json)) return;
-    _lastRemote = json;
-    unawaited(LocalCache.instance.writeJson(_profileCacheName, json));
-    await current?._applyRemote(json);
+
+    final stillPending = current?._hasPendingAvatar == true ||
+        remoteProfile?['pending_avatar'] == true;
+    final merged = stillPending
+        ? {
+            ...json,
+            if (current?._avatarPath != null)
+              'avatar_url': current!._avatarPath,
+            'pending_avatar': true,
+          }
+        : json;
+
+    _lastRemote = merged;
+    unawaited(LocalCache.instance.writeJson(_profileCacheName, merged));
+    await current?._applyRemote(merged);
   }
 
   Future<void> _applyRemote(Map<String, dynamic> json) async {
     _apply(json);
+    final isPending = _hasPendingAvatar || (json['pending_avatar'] == true);
+    if (isPending) return;
+
     final path = _avatarPath;
-    if (path != null && path.isNotEmpty && photoBytes == null) {
+    if (path != null &&
+        path.isNotEmpty &&
+        (photoBytes == null || _loadedAvatarPath != path)) {
       await _loadAvatarIfNeeded(path);
     }
   }
@@ -246,8 +369,12 @@ class ProfileData extends ChangeNotifier {
       } else {
         bytes = await CloudStorage.download(path);
       }
-      if (bytes != null && bytes.isNotEmpty) {
+      if (bytes != null && bytes.isNotEmpty && !_hasPendingAvatar) {
         photoBytes = bytes;
+        _loadedAvatarPath = path;
+        _cachedAvatarBytes = bytes;
+        _cachedAvatarUserId = SupabaseDirect.currentUser?.id;
+        _cachedAvatarPath = path;
         notifyListeners();
         unawaited(LocalCache.instance.writeBytes(_avatarCacheName, bytes));
       }
@@ -259,6 +386,8 @@ class ProfileData extends ChangeNotifier {
       final cached = await LocalCache.instance.readBytes(_avatarCacheName);
       if (cached != null) {
         photoBytes = cached;
+        _cachedAvatarBytes = cached;
+        _cachedAvatarUserId = SupabaseDirect.currentUser?.id;
         notifyListeners();
       }
     }
@@ -284,18 +413,31 @@ class ProfileData extends ChangeNotifier {
     final cache = LocalCache.instance;
     final json = await cache.readJson(_profileCacheName);
     final avatar = await cache.readBytes(_avatarCacheName);
+    final uid = SupabaseDirect.currentUser?.id;
+
     if (json != null && _isCurrentUser(json) && remoteProfile == null) {
       _lastRemote = json;
       current?._apply(json);
     }
-    final profile = current;
-    if (avatar != null && profile != null && profile.photoBytes == null) {
-      profile.photoBytes = avatar;
-      profile.notifyListeners();
+    if (avatar != null && avatar.isNotEmpty) {
+      _cachedAvatarBytes = avatar;
+      _cachedAvatarUserId = uid;
+      final cachedPath = (json?['avatar_url'] as String?)?.trim();
+      if (cachedPath != null && cachedPath.isNotEmpty) {
+        _cachedAvatarPath = cachedPath;
+      }
+      final profile = current;
+      if (profile != null && profile.photoBytes == null) {
+        profile.photoBytes = avatar;
+        profile._loadedAvatarPath = _cachedAvatarPath;
+        profile._hasPendingAvatar = json?['pending_avatar'] == true;
+        profile.notifyListeners();
+      }
     }
   }
 
   Future<void> _flush() async {
+    await _flushPendingAvatar();
     if (_pendingWrites.isEmpty) return;
     await Future.wait(List<Future<void>>.of(_pendingWrites));
   }
@@ -306,6 +448,8 @@ class ProfileData extends ChangeNotifier {
     email = _offlineFallbackEmail;
     photoBytes = null;
     _avatarPath = null;
+    _loadedAvatarPath = null;
+    _hasPendingAvatar = false;
     notifyListeners();
   }
 }
@@ -325,6 +469,9 @@ class _ProfileSyncTarget implements CloudSyncable, LocalCacheable {
   @override
   void clearLocal() {
     ProfileData._lastRemote = null;
+    ProfileData._cachedAvatarBytes = null;
+    ProfileData._cachedAvatarUserId = null;
+    ProfileData._cachedAvatarPath = null;
     ProfileData.current?._reset();
   }
 }

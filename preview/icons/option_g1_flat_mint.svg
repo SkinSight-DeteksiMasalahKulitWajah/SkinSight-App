@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#CBE9DF"/>
+
+  <!-- Circular halo ring -->
+  <circle cx="506" cy="516" r="244" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Tilted orbital scan ring (passes cleanly below the sparkle star) -->
+  <ellipse cx="512" cy="512" rx="302" ry="98" transform="rotate(-37 512 512)"
+           fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- 4-point AI sparkle star sitting cleanly in open negative space above the orbit -->
+  <path d="M 468 310
+           C 472 356, 480 364, 526 368
+           C 480 372, 472 380, 468 426
+           C 464 380, 456 372, 410 368
+           C 456 364, 464 356, 468 310 Z"
+        fill="#FFFFFF"/>
+
+  <!-- Editorial continuous side-profile face silhouette (refined nose, soft lips, graceful chin & jaw) -->
+  <path d="M 476 206
+           C 554 236, 604 294, 611 368
+           C 614 398, 626 418, 654 444
+           C 674 462, 688 474, 682 489
+           C 678 499, 665 504, 661 513
+           C 665 520, 678 525, 676 536
+           C 674 544, 665 548, 663 553
+           C 672 560, 680 568, 675 581
+           C 670 592, 666 598, 672 612
+           C 680 630, 666 656, 626 664
+           C 580 672, 524 666, 474 642"
+        fill="none" stroke="#1A5944" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Smooth neck sweep descending from jawline -->
+  <path d="M 578 666
+           C 526 686, 494 740, 480 814"
+        fill="none" stroke="#1A5944" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -27,7 +27,7 @@ abstract final class SkinTokens {
 
   /// Aqua-sage lembut untuk lencana ikon dan status aktif.
   static const aqua = AppColors.aquaSage;
-  static const aquaDeep = Color(0xFF1E5643);
+  static const aquaDeep = AppColors.aloeDeepText;
 
   // ── Netral ─────────────────────────────────────────────────────────────
   static const ink = AppColors.textPrimary;
@@ -64,7 +64,7 @@ abstract final class SkinTokens {
   static const blueSoft = Color(0xFFE3EFF2);
   static const lavender = Color(0xFF5D5994);
   static const lavenderSoft = Color(0xFFECEBF6);
-  static const success = Color(0xFF1E5643);
+  static const success = AppColors.aloeDeepText;
   static const successSoft = Color(0xFFE3F1EB);
 
   // ── Ruang & bentuk (basis 8) ───────────────────────────────────────────
@@ -97,19 +97,19 @@ abstract final class SkinTokens {
       ];
 
   // ── Gradien ────────────────────────────────────────────────────────────
-  /// Gradien aksi hutan klinis untuk tombol & elemen aktif.
+  /// Gradien aksi Fresh Aloe AA+ untuk tombol & elemen aktif.
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF23644E), Color(0xFF163B2F)],
+    colors: [Color(0xFF3A8060), Color(0xFF276047)],
   );
 
-  /// Panel gelap untuk kartu ringkasan berkontras tinggi.
+  /// Panel Fresh Aloe AA+ untuk kartu hero & ringkasan berkontras tinggi.
   static const deepGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1E5643), Color(0xFF163B2F), Color(0xFF102B22)],
-    stops: [0, .6, 1],
+    colors: [Color(0xFF3A8060), Color(0xFF2C6A4E), Color(0xFF245A42)],
+    stops: [0, .55, 1],
   );
   static const softGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -404,7 +404,7 @@ abstract final class SkinTokens {
           height: 1.4,
           color: surface,
         )),
-        actionTextColor: aqua,
+        actionTextColor: mint,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         behavior: SnackBarBehavior.floating,

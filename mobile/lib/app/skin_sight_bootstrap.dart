@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/api/cloud_sync.dart';
 import '../core/settings/font_settings.dart';
+import '../core/theme/skin_theme.dart';
+import '../features/auth/models/auth_session.dart';
 import '../features/history/data/skin_history_repository.dart';
 import '../features/journeys/data/skin_journey_store.dart';
 import '../features/notifications/data/skin_notification_center.dart';
 import '../features/profile/models/profile_data.dart';
-import '../core/theme/skin_theme.dart';
-import '../features/auth/models/auth_session.dart';
 import 'skin_sight_app.dart';
 import 'skin_sight_splash_screen.dart';
 
@@ -26,6 +28,9 @@ class _SkinSightBootstrap extends StatefulWidget {
 
 class _SkinSightBootstrapState extends State<_SkinSightBootstrap> {
   bool _ready = false;
+  bool _pendingPasswordRecovery = false;
+  Object? _pendingAuthError;
+  StreamSubscription<AuthState>? _bootstrapAuthSub;
 
   @override
   void initState() {
@@ -33,12 +38,39 @@ class _SkinSightBootstrapState extends State<_SkinSightBootstrap> {
     _loadPreferences();
   }
 
+  @override
+  void dispose() {
+    unawaited(_bootstrapAuthSub?.cancel());
+    super.dispose();
+  }
+
+  void _attachBootstrapAuthListener() {
+    if (!mounted || _bootstrapAuthSub != null) return;
+    try {
+      _bootstrapAuthSub =
+          Supabase.instance.client.auth.onAuthStateChange.listen(
+        (authState) {
+          if (authState.event == AuthChangeEvent.passwordRecovery) {
+            _pendingPasswordRecovery = true;
+          }
+        },
+        onError: (Object error, StackTrace _) {
+          if (error is! AuthRetryableFetchException) {
+            _pendingAuthError = error;
+          }
+        },
+      );
+    } on Object {
+      // Supabase tidak aktif.
+    }
+  }
+
   Future<void> _loadPreferences() async {
     try {
       await Future.wait([
         SkinFontSettings.instance.load(),
         AuthSession.instance.load(),
-        _initializeSupabase(),
+        _initializeSupabase().whenComplete(_attachBootstrapAuthListener),
       ]);
 
       // Tarik data pengguna (profil, riwayat scan, journey, notifikasi) dari server/Supabase.
@@ -64,6 +96,8 @@ class _SkinSightBootstrapState extends State<_SkinSightBootstrap> {
       debugPrint('Startup preferences could not be loaded: $error');
       debugPrintStack(stackTrace: stackTrace);
     } finally {
+      unawaited(_bootstrapAuthSub?.cancel());
+      _bootstrapAuthSub = null;
       if (mounted) setState(() => _ready = true);
     }
   }
@@ -71,7 +105,11 @@ class _SkinSightBootstrapState extends State<_SkinSightBootstrap> {
   @override
   Widget build(BuildContext context) {
     if (_ready) {
-      return const SkinSightApp(respectPersistedSession: true);
+      return SkinSightApp(
+        respectPersistedSession: true,
+        initialPasswordRecovery: _pendingPasswordRecovery,
+        initialAuthError: _pendingAuthError,
+      );
     }
 
     return MaterialApp(

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#479B78"/>
+
+  <!-- 4 Clean Rounded Camera Scan Corner Brackets -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 214 334 L 214 266 Q 214 214 266 214 L 334 214"/>
+    <path d="M 690 214 L 758 214 Q 810 214 810 266 L 810 334"/>
+    <path d="M 214 690 L 214 758 Q 214 810 266 810 L 334 810"/>
+    <path d="M 690 810 L 758 810 Q 810 810 810 758 L 810 690"/>
+  </g>
+
+  <!-- Crisp Solid White Stylized Human Face Oval -->
+  <path d="M 512 284
+           C 628 284, 694 364, 694 486
+           C 694 614, 622 736, 512 736
+           C 402 736, 330 614, 330 486
+           C 330 364, 396 284, 512 284 Z"
+        fill="#FFFFFF"/>
+
+  <!-- Soft curved skincare headband / hair crown sweep (clean smooth curve) -->
+  <path d="M 356 392
+           C 412 346, 464 334, 512 334
+           C 560 334, 612 346, 668 392
+           C 644 316, 586 284, 512 284
+           C 438 284, 380 316, 356 392 Z"
+        fill="#D3F1E3"/>
+
+  <!-- Calm Serene Eyes & Warm Smile (bold, high-contrast) -->
+  <g fill="none" stroke="#1E6249" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 402 478 Q 434 452 466 478"/>
+    <path d="M 558 478 Q 590 452 622 478"/>
+    <path d="M 454 618 Q 512 656 570 618"/>
+  </g>
+
+  <!-- Soft mint cheek highlights cleanly below the scan beam -->
+  <circle cx="404" cy="576" r="19" fill="#C4EEDB"/>
+  <circle cx="620" cy="576" r="19" fill="#C4EEDB"/>
+
+  <!-- Crisp Flat Horizontal Scan Line passing cleanly between eyes & cheeks -->
+  <rect x="248" y="524" width="528" height="20" rx="10" fill="#9EE8C6"/>
+  <rect x="284" y="530" width="456" height="8" rx="4" fill="#FFFFFF"/>
+
+  <!-- Crisp 4-point AI Sparkle in upper-right inside frame -->
+  <path d="M 730 264
+           C 733 292, 738 297, 766 300
+           C 738 303, 733 308, 730 336
+           C 727 308, 722 303, 694 300
+           C 722 297, 727 292, 730 264 Z"
+        fill="#D8F7E8"/>
+</svg>

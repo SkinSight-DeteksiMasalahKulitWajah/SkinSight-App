@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinSight — Figma Design System &amp; 31 Screens Canvas (Opsi P2 · Fresh Aloe AA+)</title>
+  <link rel="icon" type="image/png" href="../mobile/assets/app_icon.png" />
+  <style>
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../mobile/assets/fonts/CormorantGaramond-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../mobile/assets/fonts/CormorantGaramond-LightItalic.ttf') format('truetype');
+      font-weight: 300;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../mobile/assets/fonts/CormorantGaramond-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'CormorantGaramond';
+      src: url('../mobile/assets/fonts/CormorantGaramond-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Kalam';
+      src: url('../mobile/assets/fonts/Kalam-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Kalam';
+      src: url('../mobile/assets/fonts/Kalam-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* Canvas & Figma Board Chrome */
+      --canvas-bg: #0D1411;
+      --section-bg: #131C18;
+      --section-surface: #18231E;
+      --section-border: #24332C;
+      --section-border-strong: #31453C;
+      --canvas-ink: #EDF4F0;
+      --canvas-muted: #A1B4AC;
+      --canvas-subtle: #6F857B;
+
+      /* SkinSight Brand Fresh Aloe AA+ */
+      --primary: #337557;
+      --aloe-deep: #2B684D;
+      --forest-deep: #245A42;
+      --aloe: #3E8464;
+      --aqua-sage: #D9EAE3;
+      --mint: #E3F1EB;
+      --surface-tint: #EAF2EE;
+
+      /* Neutral & Surface */
+      --ink: #14201B;
+      --muted: #51625C;
+      --text-on-glass: #475852;
+      --subtle: #7B8C85;
+      --mist-top: #F0F6F3;
+      --mist-bottom: #F6F9F7;
+      --white: #FFFFFF;
+      --border: #D2DFD9;
+      --border-strong: #B8CAC2;
+
+      /* Semantic & Detection */
+      --success: #2B684D;
+      --success-bg: #E3F1EB;
+      --amber: #7A5210;
+      --amber-bg: #FBF3E1;
+      --coral: #A83B46;
+      --coral-bg: #FBECEF;
+      --blue: #2F6472;
+      --blue-bg: #E3EFF2;
+      --lavender: #5D5994;
+      --lavender-bg: #ECEBF6;
+      --peach: #C46D4E;
+      --peach-bg: #F9ECE6;
+
+      /* Fonts */
+      --font-sans: 'PlusJakartaSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'CormorantGaramond', Georgia, serif;
+      --font-hand: 'Kalam', cursive;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      background: var(--canvas-bg);
+      color: var(--canvas-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      overflow-x: auto;
+    }
+
+    /* Main Figma Artboard Canvas */
+    .figma-canvas {
+      width: 2400px;
+      margin: 0 auto;
+      padding: 72px;
+      background: var(--canvas-bg);
+    }
+
+    /* ==================== BLOK 0: PROJECT COVER ==================== */
+    .cover-banner {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 32px;
+      margin-bottom: 56px;
+    }
+
+    .cover-hero {
+      border-radius: 32px;
+      padding: 48px 52px;
+      background: linear-gradient(135deg, #3A8060 0%, #2C6A4E 55%, #245A42 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .cover-top-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .cover-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 14px 28px rgba(13, 20, 17, 0.28);
+      flex-shrink: 0;
+    }
+
+    .cover-icon img {
+      width: 72px;
+      height: 72px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .cover-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #EBF7F1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cover-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #AEE2C8;
+    }
+
+    .cover-wordmark {
+      font-size: 48px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .cover-wordmark .serif-accent {
+      font-family: var(--font-serif);
+      font-weight: 300;
+      font-style: italic;
+      font-size: 56px;
+      letter-spacing: 0;
+      color: #DFF3E9;
+    }
+
+    .cover-desc {
+      font-size: 16px;
+      line-height: 1.65;
+      color: rgba(239, 248, 243, 0.9);
+      max-width: 780px;
+    }
+
+    .cover-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(13, 20, 17, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .spec-pill strong {
+      font-weight: 800;
+      color: #B7E8CF;
+    }
+
+    .cover-index {
+      border-radius: 32px;
+      padding: 36px 40px;
+      background: var(--section-bg);
+      border: 1px solid var(--section-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .index-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--section-border);
+    }
+
+    .index-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #AEE2C8;
+    }
+
+    .index-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--canvas-subtle);
+    }
+
+    .index-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .index-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--section-surface);
+      border: 1px solid var(--section-border);
+    }
+
+    .index-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .index-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #AEE2C8;
+      background: rgba(51, 117, 87, 0.22);
+      border: 1px solid rgba(110, 191, 152, 0.35);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .index-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--canvas-ink);
+    }
+
+    .index-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--canvas-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--section-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* ==================== FIGMA SECTIONS ==================== */
+    .figma-section {
+      border-radius: 32px;
+      padding: 52px;
+      background: var(--section-bg);
+      border: 1px solid var(--section-border);
+      margin-bottom: 56px;
+    }
+
+    .figma-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 32px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--section-border);
+    }
+
+    .section-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--primary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #AEE2C8;
+    }
+
+    .section-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--canvas-muted);
+      max-width: 960px;
+    }
+
+    .section-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--section-surface);
+      border: 1px solid var(--section-border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      color: #D9EFE4;
+      white-space: nowrap;
+    }
+
+    /* ==================== SECTION 00: FOUNDATIONS ==================== */
+    .foundations-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .foundation-card {
+      border-radius: 24px;
+      padding: 36px;
+      background: var(--section-surface);
+      border: 1px solid var(--section-border);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .foundation-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--section-border);
+    }
+
+    .foundation-head h3 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+    }
+
+    .foundation-head span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #AEE2C8;
+    }
+
+    .swatch-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--canvas-subtle);
+      margin-bottom: 10px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-item {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #101815;
+      border: 1px solid var(--section-border);
+    }
+
+    .swatch-color {
+      height: 54px;
+      width: 100%;
+    }
+
+    .swatch-meta {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .swatch-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--canvas-ink);
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--canvas-muted);
+    }
+
+    .swatch-role {
+      font-size: 10.5px;
+      color: var(--canvas-subtle);
+    }
+
+    .gradient-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .gradient-chip {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #101815;
+      border: 1px solid var(--section-border);
+    }
+
+    .gradient-preview {
+      height: 44px;
+      width: 100%;
+    }
+
+    /* Typography Specimens */
+    .font-families-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .font-family-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: #101815;
+      border: 1px solid var(--section-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .font-sample-big {
+      font-size: 32px;
+      line-height: 1.1;
+      color: #FFFFFF;
+    }
+
+    .font-family-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #AEE2C8;
+    }
+
+    .font-family-weights {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--canvas-subtle);
+    }
+
+    .type-scale-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 220px;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #101815;
+      border: 1px solid var(--section-border);
+    }
+
+    .type-token {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #AEE2C8;
+    }
+
+    .type-specimen {
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .type-spec {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--canvas-subtle);
+      text-align: right;
+    }
+
+    /* Spacing, Radius & Elevation */
+    .spacing-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .space-item {
+      display: grid;
+      grid-template-columns: 160px 1fr 64px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .space-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--canvas-muted);
+    }
+
+    .space-bar-wrap {
+      height: 18px;
+      border-radius: 6px;
+      background: #101815;
+      border: 1px solid var(--section-border);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+    }
+
+    .space-bar {
+      height: 10px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #3A8060, #66B48E);
+    }
+
+    .space-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #AEE2C8;
+      text-align: right;
+    }
+
+    .radius-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .radius-item {
+      padding: 14px;
+      border-radius: 16px;
+      background: #101815;
+      border: 1px solid var(--section-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .radius-box {
+      width: 56px;
+      height: 56px;
+      background: rgba(51, 117, 87, 0.25);
+      border: 2px solid #5FB38A;
+    }
+
+    .elevation-stage {
+      border-radius: 20px;
+      padding: 24px;
+      background: linear-gradient(180deg, #F0F6F3 0%, #F6F9F7 100%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .elev-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid #D2DFD9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .elev-card.e-base {
+      box-shadow: 0 12px 30px rgba(31, 42, 39, 0.06), 0 2px 6px rgba(31, 42, 39, 0.03);
+    }
+
+    .elev-card.e-lifted {
+      box-shadow: 0 28px 60px rgba(31, 42, 39, 0.12), 0 6px 16px rgba(31, 42, 39, 0.06);
+    }
+
+    .elev-card.e-glow {
+      background: linear-gradient(135deg, #3A8060, #276047);
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(51, 117, 87, 0.28);
+    }
+
+    .elev-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .elev-card.e-glow .elev-name {
+      color: #FFFFFF;
+    }
+
+    .elev-spec {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .elev-card.e-glow .elev-spec {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* UI Kit Native Light Stage */
+    .uikit-stage {
+      border-radius: 20px;
+      padding: 28px;
+      background: linear-gradient(180deg, #F0F6F3 0%, #F6F9F7 100%);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .uikit-block-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 10px;
+    }
+
+    .uikit-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .skin-btn-primary {
+      height: 56px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3A8060, #276047);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 26px rgba(51, 117, 87, 0.24);
+    }
+
+    .skin-btn-secondary {
+      height: 56px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skin-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(31, 42, 39, 0.06);
+    }
+
+    .skin-circle-badge {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--coral);
+      border: 1.5px solid #FFFFFF;
+    }
+
+    .uikit-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .skin-input {
+      border-radius: 20px;
+      padding: 15px 18px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .skin-input.focused {
+      border: 2px solid var(--primary);
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: 0 0 0 4px rgba(51, 117, 87, 0.12);
+    }
+
+    .uikit-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skin-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .skin-chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-on-glass);
+    }
+
+    .skin-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .uikit-cards-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+
+    .skin-card-demo {
+      border-radius: 24px;
+      padding: 18px 20px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(31, 42, 39, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skin-stat-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .skin-stat-capsule {
+      flex: 1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+    }
+
+    .skin-stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .skin-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .skin-notice-demo {
+      border-radius: 20px;
+      padding: 16px 18px;
+      background: var(--amber-bg);
+      border: 1px solid #EAD7B0;
+      color: var(--amber);
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .skin-notice-demo strong {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .skin-bottom-nav-demo {
+      max-width: 420px;
+      width: 100%;
+      height: 68px;
+      border-radius: 28px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 32px rgba(31, 42, 39, 0.1);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--subtle);
+      width: 58px;
+    }
+
+    .nav-slot.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-fab {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3A8060, #276047);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(51, 117, 87, 0.34);
+      color: #FFFFFF;
+    }
+
+    /* ==================== SCREENS GRID (5 COLUMNS × 390PX) ==================== */
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 390px);
+      justify-content: space-between;
+      row-gap: 56px;
+    }
+
+    .artboard {
+      width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .artboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .artboard-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .artboard-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #AEE2C8;
+      background: rgba(51, 117, 87, 0.24);
+      border: 1px solid rgba(110, 191, 152, 0.35);
+      padding: 3px 8px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .artboard-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artboard-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .kind-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(73, 158, 119, 0.16);
+      color: #AEE2C8;
+      border: 1px solid rgba(73, 158, 119, 0.35);
+    }
+
+    .kind-badge.state,
+    .kind-badge.modal {
+      background: rgba(242, 184, 128, 0.14);
+      color: #F6CFA6;
+      border-color: rgba(242, 184, 128, 0.35);
+    }
+
+    .artboard-dim {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--canvas-subtle);
+    }
+
+    .artboard-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--mist-top);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .artboard-frame img {
+      width: 390px;
+      height: 844px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .artboard-meta {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--section-surface);
+      border: 1px solid var(--section-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .artboard-route {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #CFE9DC;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--section-border-strong);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .artboard-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--canvas-muted);
+    }
+
+    .artboard-source {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--canvas-subtle);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main class="figma-canvas">
+
+    <!-- ==================== BLOK 0: PROJECT COVER & INDEX ==================== -->
+    <header class="cover-banner">
+      <div class="cover-hero">
+        <div class="cover-top-row">
+          <div class="cover-icon">
+            <img src="../mobile/assets/app_icon.png" alt="SkinSight App Icon" width="72" height="72" />
+          </div>
+          <div>
+            <div class="cover-eyebrow">
+              <span class="cover-dot"></span>
+              FIGMA DESIGN SYSTEM &amp; FLOWS · v1.1.0+8 · OPSI P2 FRESH ALOE AA+
+            </div>
+            <h1 class="cover-wordmark">Skin<span class="serif-accent">Sight</span></h1>
+          </div>
+        </div>
+
+        <p class="cover-desc">
+          Kanvas desain lengkap 1 halaman untuk aplikasi mobile pemantauan kondisi kulit berbasis AI on-device (TFLite + ML Kit), rekomendasi perawatan Gemini AI, dan sinkronisasi Supabase. Seluruh 31 artboard dirender 1:1 pada dimensi viewport native <strong>390 × 844 px</strong> agar siap di-import langsung ke Figma.
+        </p>
+
+        <div class="cover-specs">
+          <span class="spec-pill"><strong>31</strong> Artboards (27 Halaman · 3 State · 1 Modal)</span>
+          <span class="spec-pill"><strong>390 × 844 px</strong> Mobile Viewport @2x</span>
+          <span class="spec-pill"><strong>5</strong> User Flow Sections</span>
+          <span class="spec-pill"><strong>WCAG 2.2</strong> AA / AAA Fresh Aloe</span>
+        </div>
+      </div>
+
+      <aside class="cover-index">
+        <div class="index-header">
+          <span class="index-title">Canvas Index</span>
+          <span class="index-meta">2400 px · 5-Col Grid</span>
+        </div>
+        <div class="index-list">
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">00</span>
+              <span class="index-name">Design System &amp; Foundations</span>
+            </div>
+            <span class="index-count">Tokens + UI Kit</span>
+          </div>
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">01</span>
+              <span class="index-name">Onboarding &amp; Auth</span>
+            </div>
+            <span class="index-count">5 Artboards</span>
+          </div>
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">02</span>
+              <span class="index-name">Core App, Edukasi &amp; Notifikasi</span>
+            </div>
+            <span class="index-count">4 Artboards</span>
+          </div>
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">03</span>
+              <span class="index-name">AI Skin Scan &amp; Rekomendasi</span>
+            </div>
+            <span class="index-count">7 Artboards</span>
+          </div>
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">04</span>
+              <span class="index-name">Skin Journey, Check-in &amp; Riwayat</span>
+            </div>
+            <span class="index-count">8 Artboards</span>
+          </div>
+          <div class="index-item">
+            <div class="index-item-left">
+              <span class="index-num">05</span>
+              <span class="index-name">Profil, Pengaturan &amp; Legal</span>
+            </div>
+            <span class="index-count">7 Artboards</span>
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <!-- ==================== SECTION 00: DESIGN SYSTEM & FOUNDATIONS ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">00</span>
+            <span class="section-tag">Foundations &amp; Component Library</span>
+          </div>
+          <h2 class="section-title">Design System &amp; Foundations</h2>
+          <p class="section-desc">
+            Token warna Opsi P2 Fresh Aloe AA+, skala tipografi PlusJakartaSans / CormorantGaramond / Kalam, sistem spasi, border radius, elevasi, serta spesimen komponen UI asli yang diekstrak dari <code>app_colors.dart</code>, <code>skin_theme.dart</code>, <code>skin_ui.dart</code>, dan <code>skin_bottom_nav.dart</code>.
+          </p>
+        </div>
+        <span class="section-count-badge">4 Foundation Modules</span>
+      </div>
+
+      <div class="foundations-grid">
+
+        <!-- 00.1 Color Palette & Gradients -->
+        <div class="foundation-card">
+          <div class="foundation-head">
+            <h3>00.1 Color Palette &amp; Gradients</h3>
+            <span>app_colors.dart · Opsi P2</span>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Brand Fresh Aloe AA+</div>
+            <div class="swatch-grid">
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#337557"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Primary</span>
+                  <span class="swatch-hex">#337557</span>
+                  <span class="swatch-role">CTA &amp; Active</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#2B684D"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Aloe Deep</span>
+                  <span class="swatch-hex">#2B684D</span>
+                  <span class="swatch-role">Pressed / Success</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#245A42"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Forest Deep</span>
+                  <span class="swatch-hex">#245A42</span>
+                  <span class="swatch-role">Deep Hero</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#3E8464"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Aloe</span>
+                  <span class="swatch-hex">#3E8464</span>
+                  <span class="swatch-role">Highlight</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#D9EAE3"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Aqua Sage</span>
+                  <span class="swatch-hex">#D9EAE3</span>
+                  <span class="swatch-role">Soft Accent</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#E3F1EB"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Mint</span>
+                  <span class="swatch-hex">#E3F1EB</span>
+                  <span class="swatch-role">Pill Tint</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#EAF2EE"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Surface Tint</span>
+                  <span class="swatch-hex">#EAF2EE</span>
+                  <span class="swatch-role">Stat Capsule</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#F0F6F3"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Mist Top</span>
+                  <span class="swatch-hex">#F0F6F3</span>
+                  <span class="swatch-role">App Canvas</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Neutral, Ink &amp; Borders</div>
+            <div class="swatch-grid">
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#14201B"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Ink</span>
+                  <span class="swatch-hex">#14201B</span>
+                  <span class="swatch-role">Primary Text</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#51625C"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Muted</span>
+                  <span class="swatch-hex">#51625C</span>
+                  <span class="swatch-role">Secondary Text</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#7B8C85"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Subtle</span>
+                  <span class="swatch-hex">#7B8C85</span>
+                  <span class="swatch-role">Captions / Hint</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:#D2DFD9"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Border</span>
+                  <span class="swatch-hex">#D2DFD9</span>
+                  <span class="swatch-role">Card / Input</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Semantic &amp; Detection Status</div>
+            <div class="swatch-grid-3">
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#2B684D 50%,#E3F1EB 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Success</span>
+                  <span class="swatch-hex">#2B684D / #E3F1EB</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#7A5210 50%,#FBF3E1 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Warning · Amber</span>
+                  <span class="swatch-hex">#7A5210 / #FBF3E1</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#A83B46 50%,#FBECEF 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Danger · Coral</span>
+                  <span class="swatch-hex">#A83B46 / #FBECEF</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#2F6472 50%,#E3EFF2 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Info · Blue</span>
+                  <span class="swatch-hex">#2F6472 / #E3EFF2</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#5D5994 50%,#ECEBF6 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Lavender</span>
+                  <span class="swatch-hex">#5D5994 / #ECEBF6</span>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-color" style="background:linear-gradient(90deg,#C46D4E 50%,#F9ECE6 50%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">Peach</span>
+                  <span class="swatch-hex">#C46D4E / #F9ECE6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Brand Gradients</div>
+            <div class="gradient-grid">
+              <div class="gradient-chip">
+                <div class="gradient-preview" style="background:linear-gradient(135deg,#3A8060,#276047)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">brandGradient</span>
+                  <span class="swatch-hex">#3A8060 → #276047</span>
+                </div>
+              </div>
+              <div class="gradient-chip">
+                <div class="gradient-preview" style="background:linear-gradient(135deg,#3A8060 0%,#2C6A4E 55%,#245A42 100%)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">deepGradient</span>
+                  <span class="swatch-hex">#3A8060 → #245A42</span>
+                </div>
+              </div>
+              <div class="gradient-chip">
+                <div class="gradient-preview" style="background:linear-gradient(135deg,#E1EDE9,#F4F7F5)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">softGradient</span>
+                  <span class="swatch-hex">#E1EDE9 → #F4F7F5</span>
+                </div>
+              </div>
+              <div class="gradient-chip">
+                <div class="gradient-preview" style="background:linear-gradient(135deg,#F4E9E1,#F8F4EF)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">warmGradient</span>
+                  <span class="swatch-hex">#F4E9E1 → #F8F4EF</span>
+                </div>
+              </div>
+              <div class="gradient-chip">
+                <div class="gradient-preview" style="background:linear-gradient(180deg,#F0F6F3,#F6F9F7)"></div>
+                <div class="swatch-meta">
+                  <span class="swatch-name">mistGradient</span>
+                  <span class="swatch-hex">#F0F6F3 → #F6F9F7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 00.2 Typography Scale & Specimens -->
+        <div class="foundation-card">
+          <div class="foundation-head">
+            <h3>00.2 Typography Scale &amp; Specimens</h3>
+            <span>skin_theme.dart · SkinTokens</span>
+          </div>
+
+          <div class="font-families-row">
+            <div class="font-family-card">
+              <div class="font-sample-big" style="font-family:var(--font-sans);font-weight:800;">Aa Bb</div>
+              <span class="font-family-name">PlusJakartaSans</span>
+              <span class="font-family-weights">300 · 400 · 500 · 600 · 700 · 800</span>
+            </div>
+            <div class="font-family-card">
+              <div class="font-sample-big" style="font-family:var(--font-serif);font-weight:300;font-style:italic;">SkinSight</div>
+              <span class="font-family-name">CormorantGaramond</span>
+              <span class="font-family-weights">300 · 300i · 400 · 500</span>
+            </div>
+            <div class="font-family-card">
+              <div class="font-sample-big" style="font-family:var(--font-hand);font-weight:700;">Catatan</div>
+              <span class="font-family-name">Kalam (Opsional)</span>
+              <span class="font-family-weights">400 · 700 · Handwritten</span>
+            </div>
+          </div>
+
+          <div class="type-scale-list">
+            <div class="type-row">
+              <span class="type-token">Display</span>
+              <span class="type-specimen" style="font-size:32px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;">SkinSight AI</span>
+              <span class="type-spec">32px / 1.12 · 800 · -0.6px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Title</span>
+              <span class="type-specimen" style="font-size:24px;line-height:1.18;font-weight:800;letter-spacing:-0.4px;">Progres Kulit Mingguan</span>
+              <span class="type-spec">24px / 1.18 · 800 · -0.4px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Section</span>
+              <span class="type-specimen" style="font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-0.2px;">Ringkasan Skin Journey</span>
+              <span class="type-spec">19px / 1.25 · 700 · -0.2px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Card Title</span>
+              <span class="type-specimen" style="font-size:16.5px;line-height:1.3;font-weight:700;">Rekomendasi Perawatan Harian</span>
+              <span class="type-spec">16.5px / 1.30 · 700 · 0px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Body</span>
+              <span class="type-specimen" style="font-size:16px;line-height:1.5;font-weight:400;">Pantau perubahan kulit secara konsisten tiap minggu.</span>
+              <span class="type-spec">16px / 1.50 · 400 · 0px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Body Medium</span>
+              <span class="type-specimen" style="font-size:14px;line-height:1.5;font-weight:400;">Analisis berjalan 100% on-device untuk menjaga privasi.</span>
+              <span class="type-spec">14px / 1.50 · 400 · 0px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Label</span>
+              <span class="type-specimen" style="font-size:14px;line-height:1.3;font-weight:600;">Mulai Scan Baseline</span>
+              <span class="type-spec">14px / 1.30 · 600 · 0px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Caption</span>
+              <span class="type-specimen" style="font-size:13px;line-height:1.5;font-weight:400;color:var(--canvas-muted);">Terakhir diperbarui 2 jam lalu · 3 foto tervalidasi</span>
+              <span class="type-spec">13px / 1.50 · 400 · 0px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Eyebrow</span>
+              <span class="type-specimen" style="font-size:11px;line-height:1.2;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#AEE2C8;">ANALISIS ON-DEVICE</span>
+              <span class="type-spec">11px / 1.20 · 700 · +1.4px</span>
+            </div>
+            <div class="type-row">
+              <span class="type-token">Metric Number</span>
+              <span class="type-specimen" style="font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-0.3px;">94.2% · 12 Minggu</span>
+              <span class="type-spec">22px / 1.10 · 800 · -0.3px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 00.3 Spacing, Radii & Elevation -->
+        <div class="foundation-card">
+          <div class="foundation-head">
+            <h3>00.3 Spacing, Radii &amp; Elevation</h3>
+            <span>SkinTokens · Geometry</span>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Spacing Scale</div>
+            <div class="spacing-row">
+              <div class="space-item">
+                <span class="space-label">xs / micro</span>
+                <div class="space-bar-wrap"><div class="space-bar" style="width:16px"></div></div>
+                <span class="space-val">4 px</span>
+              </div>
+              <div class="space-item">
+                <span class="space-label">sm / tight</span>
+                <div class="space-bar-wrap"><div class="space-bar" style="width:32px"></div></div>
+                <span class="space-val">8 px</span>
+              </div>
+              <div class="space-item">
+                <span class="space-label">space (default)</span>
+                <div class="space-bar-wrap"><div class="space-bar" style="width:64px"></div></div>
+                <span class="space-val">16 px</span>
+              </div>
+              <div class="space-item">
+                <span class="space-label">pageInset</span>
+                <div class="space-bar-wrap"><div class="space-bar" style="width:96px"></div></div>
+                <span class="space-val">24 px</span>
+              </div>
+              <div class="space-item">
+                <span class="space-label">sectionGap</span>
+                <div class="space-bar-wrap"><div class="space-bar" style="width:128px"></div></div>
+                <span class="space-val">32 px</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Border Radius Tokens</div>
+            <div class="radius-grid">
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius:16px"></div>
+                <span class="swatch-name">radiusSm</span>
+                <span class="swatch-hex">16 px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius:24px"></div>
+                <span class="swatch-name">radius</span>
+                <span class="swatch-hex">24 px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius:26px"></div>
+                <span class="swatch-name">radiusLg</span>
+                <span class="swatch-hex">26 px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius:32px"></div>
+                <span class="swatch-name">radiusXl</span>
+                <span class="swatch-hex">32 px</span>
+              </div>
+              <div class="radius-item">
+                <div class="radius-box" style="border-radius:999px"></div>
+                <span class="swatch-name">controlRadius</span>
+                <span class="swatch-hex">999 px</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="swatch-group-label">Elevation &amp; Glow (on Native #F0F6F3 Mist Surface)</div>
+            <div class="elevation-stage">
+              <div class="elev-card e-base">
+                <span class="elev-name">shadows (Base)</span>
+                <span class="elev-spec">0 12px 30px rgba(31,42,39,0.06)<br />0 2px 6px rgba(31,42,39,0.03)</span>
+              </div>
+              <div class="elev-card e-lifted">
+                <span class="elev-name">shadowsLifted</span>
+                <span class="elev-spec">0 28px 60px rgba(31,42,39,0.12)<br />0 6px 16px rgba(31,42,39,0.06)</span>
+              </div>
+              <div class="elev-card e-glow">
+                <span class="elev-name">glow(primary)</span>
+                <span class="elev-spec">0 12px 26px rgba(51,117,87,0.22)<br />Primary CTA &amp; FAB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 00.4 UI Components Kit -->
+        <div class="foundation-card">
+          <div class="foundation-head">
+            <h3>00.4 UI Components Kit (Light Surface)</h3>
+            <span>skin_ui.dart · skin_bottom_nav.dart</span>
+          </div>
+
+          <div class="uikit-stage">
+            <div>
+              <div class="uikit-block-label">Buttons &amp; Actions</div>
+              <div class="uikit-btn-row">
+                <div class="skin-btn-primary">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  Mulai Pindai Wajah
+                </div>
+                <div class="skin-btn-secondary">Lihat Riwayat</div>
+                <div class="skin-circle-btn" aria-label="Notifikasi">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14201B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="skin-circle-badge"></span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="uikit-block-label">InputDecoration (Radius 20px)</div>
+              <div class="uikit-inputs-row">
+                <div class="skin-input">
+                  <span>Email terdaftar...</span>
+                  <span style="font-size:11px;font-family:var(--font-mono);color:var(--subtle)">Default</span>
+                </div>
+                <div class="skin-input focused">
+                  <span>nadia@skinsight.id</span>
+                  <span style="font-size:11px;font-family:var(--font-mono);color:var(--primary)">Focused</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="uikit-block-label">SkinPill &amp; SkinFilterChip</div>
+              <div class="uikit-pills-row">
+                <span class="skin-pill" style="background:#E3F1EB;color:#2B684D;">Membaik</span>
+                <span class="skin-pill" style="background:#FBF3E1;color:#7A5210;">Perlu Pantau</span>
+                <span class="skin-pill" style="background:#FBECEF;color:#A83B46;">Acne Aktif</span>
+                <span class="skin-pill" style="background:#E3EFF2;color:#2F6472;">Hidrasi</span>
+                <span class="skin-pill" style="background:#ECEBF6;color:#5D5994;">Dark Circle</span>
+                <span class="skin-pill" style="background:#F9ECE6;color:#C46D4E;">Redness</span>
+                <span class="skin-chip active">Semua Topik</span>
+                <span class="skin-chip">Jerawat &amp; PIH</span>
+              </div>
+            </div>
+
+            <div class="uikit-cards-row">
+              <div class="skin-card-demo">
+                <div style="font-size:14px;font-weight:700;color:var(--ink);">SkinCard + SkinStatCapsule</div>
+                <div class="skin-stat-row">
+                  <div class="skin-stat-capsule">
+                    <div class="skin-stat-val">3</div>
+                    <div class="skin-stat-lbl">Perjalanan</div>
+                  </div>
+                  <div class="skin-stat-capsule">
+                    <div class="skin-stat-val">12</div>
+                    <div class="skin-stat-lbl">Sesi Foto</div>
+                  </div>
+                  <div class="skin-stat-capsule">
+                    <div class="skin-stat-val">-28%</div>
+                    <div class="skin-stat-lbl">Temuan</div>
+                  </div>
+                </div>
+              </div>
+              <div class="skin-notice-demo">
+                <strong>SkinNotice · Catatan Edukatif</strong>
+                <span>SkinSight membantu pencatatan visual harian, bukan alat diagnosis medis klinis.</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="uikit-block-label">SkinBottomNav (Pill 28px · Max 420px · Center Scan FAB 54px)</div>
+              <div class="skin-bottom-nav-demo">
+                <div class="nav-slot active">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>Beranda</span>
+                </div>
+                <div class="nav-slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <span>Edukasi</span>
+                </div>
+                <div class="nav-fab">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div class="nav-slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  <span>Journey</span>
+                </div>
+                <div class="nav-slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>Profil</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: ONBOARDING & AUTH (5 ARTBOARDS) ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">01</span>
+            <span class="section-tag">User Flow · Entry &amp; Authentication</span>
+          </div>
+          <h2 class="section-title">Onboarding &amp; Auth</h2>
+          <p class="section-desc">Alur masuk pertama pengguna: splash inisialisasi, halaman welcome editorial, pengenalan fitur 3 langkah, masuk akun, dan pendaftaran akun baru.</p>
+        </div>
+        <span class="section-count-badge">5 Artboards · 390 × 844</span>
+      </div>
+
+      <div class="screens-grid">
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#00</span>
+              <h3 class="artboard-title">Splash Screen</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/00_splash.png?v=3" alt="Splash Screen" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">bootstrap</span>
+            <p class="artboard-desc">Layar muat awal saat inisialisasi Supabase, ML on-device, dan pemulihan sesi pengguna.</p>
+            <span class="artboard-source">mobile/lib/app/skin_sight_splash_screen.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#01</span>
+              <h3 class="artboard-title">Halaman Start / Welcome</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/01_start.png?v=3" alt="Halaman Start / Welcome" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/</span>
+            <p class="artboard-desc">Hero editorial split glassmorphism dengan tombol geser Enter dan pintasan Masuk.</p>
+            <span class="artboard-source">mobile/lib/features/start/presentation/skin_start_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#02</span>
+              <h3 class="artboard-title">Onboarding</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/02_onboarding.png?v=3" alt="Onboarding" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/onboarding</span>
+            <p class="artboard-desc">Pengenalan 3 langkah fitur utama SkinSight dengan ilustrasi 3D dan indikator progres.</p>
+            <span class="artboard-source">mobile/lib/features/onboarding/presentation/skin_onboarding_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#03</span>
+              <h3 class="artboard-title">Masuk (Login)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/03_login.png?v=3" alt="Masuk (Login)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/login</span>
+            <p class="artboard-desc">Form login email/password &amp; Google Sign-In dengan ikon R2 dan tombol Fresh Aloe AA+.</p>
+            <span class="artboard-source">mobile/lib/features/auth/presentation/skin_login_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#04</span>
+              <h3 class="artboard-title">Daftar Akun (Register)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/04_register.png?v=3" alt="Daftar Akun (Register)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/register</span>
+            <p class="artboard-desc">Pendaftaran akun baru dengan validasi nama, email, kata sandi minimal 6 karakter, dan Google.</p>
+            <span class="artboard-source">mobile/lib/features/auth/presentation/skin_login_page.dart</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: CORE APP, EDUKASI & NOTIFIKASI (4 ARTBOARDS) ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">02</span>
+            <span class="section-tag">User Flow · Main Dashboard &amp; Knowledge</span>
+          </div>
+          <h2 class="section-title">Core App, Edukasi &amp; Notifikasi</h2>
+          <p class="section-desc">Tab utama aplikasi: dasbor harian Beranda, pusat notifikasi, katalog edukasi dermatologi, dan bottom sheet pembaca artikel.</p>
+        </div>
+        <span class="section-count-badge">4 Artboards · 390 × 844</span>
+      </div>
+
+      <div class="screens-grid">
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#05</span>
+              <h3 class="artboard-title">Beranda (Home)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/05_home.png?v=3" alt="Beranda (Home)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/home</span>
+            <p class="artboard-desc">Sapaan pengguna, kartu hero Mulai Scan dengan visual mesh, ringkasan Skin Journey &amp; aktivitas terbaru.</p>
+            <span class="artboard-source">mobile/lib/features/home/presentation/skin_home_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#07</span>
+              <h3 class="artboard-title">Notifikasi</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/07_notifications.png?v=3" alt="Notifikasi" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/notifications</span>
+            <p class="artboard-desc">Daftar pemberitahuan hasil scan, pengingat check-in mingguan, dan tombol Tandai dibaca.</p>
+            <span class="artboard-source">mobile/lib/features/notifications/presentation/skin_notifications_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#06</span>
+              <h3 class="artboard-title">Edukasi Kulit</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/06_education.png?v=3" alt="Edukasi Kulit" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/education</span>
+            <p class="artboard-desc">Pencarian topik, filter kategori kondisi kulit, artikel unggulan &amp; katalog edukasi dermatologi.</p>
+            <span class="artboard-source">mobile/lib/features/education/presentation/skin_education_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#29</span>
+              <h3 class="artboard-title">Lembar Baca Artikel Edukasi</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge modal">Modal</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/29_article_sheet.png?v=3" alt="Lembar Baca Artikel Edukasi" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">showSkinArticleSheet</span>
+            <p class="artboard-desc">Bottom sheet pembaca artikel dermatologi dengan header deepGradient, bookmark, ringkasan, poin penting &amp; sumber.</p>
+            <span class="artboard-source">mobile/lib/features/education/presentation/widgets/skin_article_widgets.dart</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: AI SKIN SCAN & REKOMENDASI (7 ARTBOARDS) ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">03</span>
+            <span class="section-tag">User Flow · On-Device ML &amp; AI Care</span>
+          </div>
+          <h2 class="section-title">AI Skin Scan &amp; Rekomendasi</h2>
+          <p class="section-desc">Alur pemindaian inti: kuesioner awal, pengumpulan 1–3 foto baseline (kosong &amp; terisi), kamera pindai ML Kit, overlay analisis on-device, hasil deteksi 5 kelas, dan rekomendasi AI Gemini.</p>
+        </div>
+        <span class="section-count-badge">7 Artboards · 390 × 844</span>
+      </div>
+
+      <div class="screens-grid">
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#08</span>
+              <h3 class="artboard-title">Kuesioner Awal</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/08_quiz.png?v=3" alt="Kuesioner Awal" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinQuizPage</span>
+            <p class="artboard-desc">7 pertanyaan kondisi kulit &amp; perawatan aktif sebelum memulai scan baseline pertama.</p>
+            <span class="artboard-source">mobile/lib/features/scan/presentation/skin_quiz_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#09</span>
+              <h3 class="artboard-title">Kumpulan Foto Baseline (Kosong)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/09_initial_scan.png?v=3" alt="Kumpulan Foto Baseline (Kosong)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinInitialScanPage</span>
+            <p class="artboard-desc">Pengumpulan 1–3 foto wajah awal untuk membentuk baseline Skin Journey yang konsisten.</p>
+            <span class="artboard-source">mobile/lib/features/scan/presentation/skin_initial_scan_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#30</span>
+              <h3 class="artboard-title">Kumpulan Foto Baseline (Terisi)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge state">State</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/30_initial_scan_filled.png?v=3" alt="Kumpulan Foto Baseline (Terisi)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinInitialScanPage (Terisi)</span>
+            <p class="artboard-desc">State setelah foto baseline ditambahkan: slot terisi, daftar foto hasil scan, dan kartu Rata-rata Hasil.</p>
+            <span class="artboard-source">mobile/lib/features/scan/presentation/skin_initial_scan_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#10</span>
+              <h3 class="artboard-title">Pindai Wajah (Kamera AI)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/10_scan_camera.png?v=3" alt="Pindai Wajah (Kamera AI)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinScanPage</span>
+            <p class="artboard-desc">Bingkai oval deteksi wajah ML Kit dengan mode Foto Otomatis, Foto Manual &amp; unggah galeri.</p>
+            <span class="artboard-source">mobile/lib/features/scan/presentation/skin_scan_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#28</span>
+              <h3 class="artboard-title">Overlay Analisis On-Device</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge state">State</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/28_analyzing_overlay.png?v=3" alt="Overlay Analisis On-Device" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinAnalyzingOverlay</span>
+            <p class="artboard-desc">Overlay layar penuh saat inferensi ML on-device berjalan dengan animasi pemindaian &amp; badge privasi 100% di HP.</p>
+            <span class="artboard-source">mobile/lib/shared/widgets/skin_analyzing_overlay.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#11</span>
+              <h3 class="artboard-title">Hasil Analisis Deteksi</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/11_result.png?v=3" alt="Hasil Analisis Deteksi" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/result</span>
+            <p class="artboard-desc">Overlay bounding box &amp; titik 5 kelas (Acne, PIH, Dark Circle, Redness, Wrinkle), toggle Deteksi Aktif/Foto Polos &amp; estimasi jenis kulit.</p>
+            <span class="artboard-source">mobile/lib/features/scan/presentation/skin_result_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#12</span>
+              <h3 class="artboard-title">Rekomendasi Perawatan AI</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/12_ai_recommendation.png?v=3" alt="Rekomendasi Perawatan AI" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">EducationResultScreen</span>
+            <p class="artboard-desc">Ringkasan personal berbasis AI Gemini: analisis per temuan, rutinitas harian &amp; bahan aktif.</p>
+            <span class="artboard-source">mobile/lib/features/education/presentation/education_result_screen.dart</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: SKIN JOURNEY, CHECK-IN & RIWAYAT (8 ARTBOARDS) ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">04</span>
+            <span class="section-tag">User Flow · Longitudinal Tracking</span>
+          </div>
+          <h2 class="section-title">Skin Journey, Check-in &amp; Riwayat</h2>
+          <p class="section-desc">Manajemen perjalanan kulit, folder sampah &amp; pemulihan, grafik progres mingguan, banner penyelesaian perjalanan, alur check-in terjadwal, sesi foto, dan arsip riwayat.</p>
+        </div>
+        <span class="section-count-badge">8 Artboards · 390 × 844</span>
+      </div>
+
+      <div class="screens-grid">
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#13</span>
+              <h3 class="artboard-title">Daftar Skin Journey</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/13_journeys.png?v=3" alt="Daftar Skin Journey" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/journeys</span>
+            <p class="artboard-desc">Kelola beberapa perjalanan kulit terpisah, buat perjalanan baru, sematkan, atau pindah ke sampah.</p>
+            <span class="artboard-source">mobile/lib/features/journeys/presentation/skin_journeys_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#26</span>
+              <h3 class="artboard-title">Sampah Perjalanan (Trash)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/26_journey_trash.png?v=3" alt="Sampah Perjalanan (Trash)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinJourneyTrashPage</span>
+            <p class="artboard-desc">Daftar perjalanan yang dipindahkan ke sampah dengan tombol Pulihkan dan pemberitahuan tidak dihapus permanen.</p>
+            <span class="artboard-source">mobile/lib/features/journeys/presentation/skin_journeys_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#14</span>
+              <h3 class="artboard-title">Progres &amp; Grafik Kulit</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/14_progress.png?v=3" alt="Progres &amp; Grafik Kulit" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinProgressPage</span>
+            <p class="artboard-desc">Ringkasan minggu aktif, grafik perubahan jumlah temuan per kondisi, dan timeline evaluasi (lihat #27 untuk state selesai).</p>
+            <span class="artboard-source">mobile/lib/features/progress/presentation/skin_progress_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#27</span>
+              <h3 class="artboard-title">Perjalanan Selesai &amp; Feedback</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge state">State</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/27_journey_complete.png?v=3" alt="Perjalanan Selesai &amp; Feedback" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinProgressPage (Selesai)</span>
+            <p class="artboard-desc">Banner penyelesaian warmGradient dengan 3 metrik ringkasan, daftar perkembangan kulit, dan rating bintang 1–5.</p>
+            <span class="artboard-source">mobile/lib/features/progress/presentation/skin_progress_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#15</span>
+              <h3 class="artboard-title">Check-in Mingguan</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/15_checkin.png?v=3" alt="Check-in Mingguan" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinCheckinPage</span>
+            <p class="artboard-desc">Alur check-in terjadwal: kuis progres, sesi foto opsional, ringkasan kondisi &amp; konfirmasi.</p>
+            <span class="artboard-source">mobile/lib/features/checkin/presentation/skin_checkin_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#16</span>
+              <h3 class="artboard-title">Kuis Check-in</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/16_checkin_quiz.png?v=3" alt="Kuis Check-in" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinCheckinQuizPage</span>
+            <p class="artboard-desc">Evaluasi subjektif mingguan terhadap konsistensi perawatan, iritasi, dan tiap kondisi yang dipantau.</p>
+            <span class="artboard-source">mobile/lib/features/checkin/presentation/skin_checkin_quiz_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#17</span>
+              <h3 class="artboard-title">Sesi Foto Check-in</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/17_journey_photos.png?v=3" alt="Sesi Foto Check-in" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">SkinJourneyPhotosPage</span>
+            <p class="artboard-desc">Daftar draf foto dalam satu sesi check-in lengkap dengan ringkasan temuan per foto.</p>
+            <span class="artboard-source">mobile/lib/features/journeys/presentation/skin_journey_photos_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#18</span>
+              <h3 class="artboard-title">Riwayat Kulit</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/18_history.png?v=3" alt="Riwayat Kulit" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/history</span>
+            <p class="artboard-desc">Arsip kronologis seluruh hasil scan tersimpan dengan filter tanggal, urutan, dan hapus item.</p>
+            <span class="artboard-source">mobile/lib/features/history/presentation/skin_history_page.dart</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: PROFIL, PENGATURAN & LEGAL (7 ARTBOARDS) ==================== -->
+    <section class="figma-section">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-kicker">
+            <span class="section-num-pill">05</span>
+            <span class="section-tag">User Flow · Account, Preferences &amp; Compliance</span>
+          </div>
+          <h2 class="section-title">Profil, Pengaturan &amp; Legal</h2>
+          <p class="section-desc">Informasi akun pengguna, personalisasi tampilan tipografi, pusat bantuan &amp; FAQ, tentang aplikasi, kebijakan privasi UU PDP, dan syarat ketentuan.</p>
+        </div>
+        <span class="section-count-badge">7 Artboards · 390 × 844</span>
+      </div>
+
+      <div class="screens-grid">
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#19</span>
+              <h3 class="artboard-title">Profil</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/19_profile.png?v=3" alt="Profil" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/profile</span>
+            <p class="artboard-desc">Avatar &amp; statistik perjalanan kulit (Perjalanan, Sesi foto, Check-in) serta menu pengaturan (mode tab embedded maupun standalone).</p>
+            <span class="artboard-source">mobile/lib/features/profile/presentation/skin_profile_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#20</span>
+              <h3 class="artboard-title">Profil Saya (Akun)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/20_account.png?v=3" alt="Profil Saya (Akun)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/account</span>
+            <p class="artboard-desc">Edit nama, nomor telepon, status verifikasi email, serta pengaturan kata sandi akun.</p>
+            <span class="artboard-source">mobile/lib/features/profile/presentation/skin_account_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#21</span>
+              <h3 class="artboard-title">Settings (Tampilan Tulisan)</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/21_settings.png?v=3" alt="Settings (Tampilan Tulisan)" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/settings</span>
+            <p class="artboard-desc">Pilihan tipografi aplikasi antara Plus Jakarta Sans modern atau gaya Handwritten (Kalam).</p>
+            <span class="artboard-source">mobile/lib/features/settings/presentation/skin_settings_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#22</span>
+              <h3 class="artboard-title">Pusat Bantuan</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/22_help.png?v=3" alt="Pusat Bantuan" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/help</span>
+            <p class="artboard-desc">Panduan langkah demi langkah penggunaan SkinSight dan FAQ seputar akurasi &amp; privasi.</p>
+            <span class="artboard-source">mobile/lib/features/support/presentation/skin_help_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#23</span>
+              <h3 class="artboard-title">Tentang Kami</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/23_about.png?v=3" alt="Tentang Kami" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/about</span>
+            <p class="artboard-desc">Visi produk SkinSight (membantu mencatat, bukan mendiagnosis) dan navigasi dokumen legal.</p>
+            <span class="artboard-source">mobile/lib/features/about/presentation/skin_about_page.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#24</span>
+              <h3 class="artboard-title">Kebijakan Privasi</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/24_privacy.png?v=3" alt="Kebijakan Privasi" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/privacy</span>
+            <p class="artboard-desc">Dokumen 10 bagian transparansi pemrosesan foto &amp; data pribadi mengacu UU PDP No. 27/2022.</p>
+            <span class="artboard-source">mobile/lib/features/legal/presentation/skin_legal_pages.dart</span>
+          </div>
+        </article>
+
+        <article class="artboard">
+          <div class="artboard-head">
+            <div class="artboard-head-left">
+              <span class="artboard-num">#25</span>
+              <h3 class="artboard-title">Syarat &amp; Ketentuan</h3>
+            </div>
+            <div class="artboard-head-right">
+              <span class="kind-badge">Halaman</span>
+              <span class="artboard-dim">390×844</span>
+            </div>
+          </div>
+          <div class="artboard-frame">
+            <img src="screens/25_terms.png?v=3" alt="Syarat &amp; Ketentuan" width="390" height="844" />
+          </div>
+          <div class="artboard-meta">
+            <span class="artboard-route">/terms</span>
+            <p class="artboard-desc">Ketentuan penggunaan aplikasi, batasan edukatif non-medis, dan tanggung jawab pengguna.</p>
+            <span class="artboard-source">mobile/lib/features/legal/presentation/skin_legal_pages.dart</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

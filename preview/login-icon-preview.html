@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinSight — Preview Logo Refined (R1 · R2 · R3)</title>
+  <link rel="icon" href="./icons/option_r2_aloe_contrast.png" type="image/png" />
+  <style>
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-studio: #0D1613;
+      --bg-panel: #14201C;
+      --border-studio: rgba(255, 255, 255, 0.09);
+      --mist-top: #F0F6F3;
+      --mist-bottom: #F6F9F7;
+      --primary: #1E5643;
+      --forest-deep: #163B2F;
+      --ink: #14201B;
+      --muted: #51625C;
+      --subtle: #7B8C85;
+      --card-bg: #FFFFFF;
+      --card-border: #D2DFD9;
+      --sans: 'PlusJakartaSans', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 20% 10%, #1C2E28 0%, #0F1715 55%, #0A100E 100%);
+      color: #F2F7F5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 28px;
+      background: rgba(13, 22, 19, 0.92);
+      border-bottom: 1px solid var(--border-studio);
+    }
+
+    .topbar h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar p {
+      font-size: 12px;
+      color: #9BB0A8;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-studio);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: #B4C6BF;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg button.active {
+      background: #E2F0EA;
+      color: #14221E;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 26px 24px 48px;
+    }
+
+    .phones-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(330px, 376px));
+      justify-content: center;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .phones-grid.with-old {
+      grid-template-columns: repeat(4, minmax(300px, 344px));
+      gap: 20px;
+    }
+
+    .option-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .option-header {
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-studio);
+      border-radius: 18px;
+    }
+
+    .option-header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .option-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .option-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .option-sub {
+      font-size: 11.5px;
+      color: #9BB0A8;
+      margin-top: 1px;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge.rec {
+      background: #23644E;
+      color: #DFF6EB;
+    }
+
+    .badge.alt {
+      background: rgba(255, 255, 255, 0.08);
+      color: #C7D8D1;
+    }
+
+    .badge.old {
+      background: rgba(168, 59, 70, 0.22);
+      color: #F4B9BF;
+    }
+
+    /* ── Phone Frame (identical proportions to skin_login_page.dart) ── */
+    .phone-frame {
+      width: 100%;
+      aspect-ratio: 375 / 770;
+      background: #101A17;
+      border-radius: 40px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+      position: relative;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 31px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--mist-top) 0%, var(--mist-bottom) 100%);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 34px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .camera-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #14201B;
+      box-shadow: 0 0 0 2px rgba(20, 32, 27, 0.12);
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+    }
+
+    .login-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 18px 14px;
+    }
+
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(20, 32, 27, 0.05);
+    }
+
+    .auth-block {
+      width: 100%;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .brand-anchor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .brand-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(22, 59, 47, 0.16), 0 2px 6px rgba(20, 32, 27, 0.05);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .brand-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wordmark {
+      margin-top: 9px;
+      font-size: 22px;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .wordmark strong { font-weight: 800; }
+    .wordmark em { font-style: italic; font-weight: 300; }
+
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px 18px 15px;
+      box-shadow: 0 8px 22px rgba(20, 32, 27, 0.05), 0 1px 4px rgba(20, 32, 27, 0.04);
+    }
+
+    .form-card h2 {
+      text-align: center;
+      font-size: 19.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .form-card .subtitle {
+      text-align: center;
+      font-size: 12.2px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 5px auto 16px;
+      max-width: 235px;
+    }
+
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .input-box {
+      height: 44px;
+      background: var(--mist-bottom);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12.8px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #23644E 0%, #163B2F 100%);
+      color: #FFFFFF;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(30, 86, 67, 0.22);
+      cursor: pointer;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .divider span {
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    .btn-google {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 202, 194, 0.9);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .switch-text {
+      text-align: center;
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .switch-text strong {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .legal {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .legal p {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .legal-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .home-indicator {
+      width: 108px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(20, 32, 27, 0.22);
+      margin: 0 auto 8px;
+      flex-shrink: 0;
+    }
+
+    /* ── Home Screen Launcher Strip ── */
+    .launcher-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .launcher-box {
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .launcher-box.light {
+      background: linear-gradient(145deg, #EFF5F2, #DCEAE4);
+      color: #14201B;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .launcher-box.dark {
+      background: linear-gradient(145deg, #1B2824, #0F1715);
+      color: #E7F0EC;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .launcher-app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (max-width: 1120px) {
+      .phones-grid, .phones-grid.with-old {
+        grid-template-columns: repeat(auto-fit, minmax(310px, 360px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>SkinSight — Preview Logo Refined (R1 · R2 · R3)</h1>
+      <p>Revisi kaligrafi vektor flat solid tanpa gradasi — proporsi wajah halus, 3 konsep berbeda, tajam hingga ukuran 52px</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Gaya Logo">
+        <button id="btnGroupRefined" class="active" type="button">Refined (R1 · R2 · R3)</button>
+        <button id="btnGroupBeauty" type="button">Beauty Face (S1 · S2 · S3)</button>
+        <button id="btnGroupVFlat" type="button">Wajah Flat (V1 · V2 · V3)</button>
+        <button id="btnGroupRef" type="button">Referensi (G · H · J)</button>
+        <button id="btnGroupLeaf" type="button">Botani (A · B · C)</button>
+      </div>
+      <div class="seg" role="tablist" aria-label="Mode Auth">
+        <button id="btnModeLogin" class="active" type="button">Mode Masuk</button>
+        <button id="btnModeRegister" type="button">Mode Daftar</button>
+      </div>
+      <div class="seg" role="tablist" aria-label="Bandingkan Ikon Lama">
+        <button id="btnHideOld" class="active" type="button">3 Opsi</button>
+        <button id="btnShowOld" type="button">+ Ikon Lama</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="phones-grid" id="phonesGrid"></section>
+  </main>
+
+  <script>
+    const OLD_OPTION = {
+      id: 'old',
+      isOld: true,
+      title: 'Ikon Saat Ini',
+      sub: 'Hijau gelap (sebelumnya)',
+      badge: 'Lama',
+      badgeClass: 'old',
+      src: '../mobile/assets/app_icon.png',
+    };
+
+    const GROUPS = {
+      refined: [
+        {
+          id: 'r1',
+          title: 'Opsi R1 · Botanical Serenity',
+          sub: 'Solid #D9EAE3 · Kaligrafi wajah halus + daun rahang & 4 sudut scan',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_r1_botanical_mint.png',
+        },
+        {
+          id: 'r2',
+          title: 'Opsi R2 · Fresh Aloe Profile',
+          sub: 'Solid #3E8464 · Profil wajah putih + aura daun mint, kontras tajam',
+          badge: 'Paling Tegas',
+          badgeClass: 'alt',
+          src: './icons/option_r2_aloe_contrast.png',
+        },
+        {
+          id: 'r3',
+          title: 'Opsi R3 · Clinical Mist Ring',
+          sub: 'Solid #E3F1EB · Garis kontinu editorial + cincin scan melingkar',
+          badge: 'Ultra Clean',
+          badgeClass: 'alt',
+          src: './icons/option_r3_clinical_mist.png',
+        },
+      ],
+      beauty: [
+        {
+          id: 's1',
+          title: 'Opsi S1 · Mint Aura + Daun',
+          sub: 'Solid #D4EDE3 · Wajah emerald + daun botani & 4 sudut scan',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_s1_beauty_mint.png',
+        },
+        {
+          id: 's2',
+          title: 'Opsi S2 · Fresh Aloe Putih',
+          sub: 'Solid #479B78 · Wajah putih bersih + sudut scan mint',
+          badge: 'Cerah Tegas',
+          badgeClass: 'alt',
+          src: './icons/option_s2_beauty_aloe.png',
+        },
+        {
+          id: 's3',
+          title: 'Opsi S3 · Clinical Mist Scan',
+          sub: 'Solid #E3F1EB · Wajah emerald + ring & garis scan lembut',
+          badge: 'Ultra Clean',
+          badgeClass: 'alt',
+          src: './icons/option_s3_beauty_mist.png',
+        },
+      ],
+      vflat: [
+        {
+          id: 'v1',
+          title: 'Opsi V1 · Wajah Scan Aloe',
+          sub: 'Solid #479B78 · Wajah depan ramah + 4 sudut scan',
+          badge: 'Jelas & Segar',
+          badgeClass: 'alt',
+          src: './icons/option_v1_front_aloe.png',
+        },
+        {
+          id: 'v2',
+          title: 'Opsi V2 · Siluet Wajah Lensa',
+          sub: 'Solid #D2EDE3 · Profil wajah tegas + ring scan',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_v2_cameo_mint.png',
+        },
+        {
+          id: 'v3',
+          title: 'Opsi V3 · Wajah Kaca Pembesar',
+          sub: 'Solid #F3E4D7 · Wajah ramah di lensa SkinSight',
+          badge: 'Warm Flat',
+          badgeClass: 'alt',
+          src: './icons/option_v3_lens_cream.png',
+        },
+      ],
+      ref: [
+        {
+          id: 'g',
+          title: 'Opsi G · Organic Glow',
+          sub: 'Ref Dribbble · Peach–mint + profil garis & aura',
+          badge: 'Beauty Tech',
+          badgeClass: 'alt',
+          src: './icons/option_g_organic_glow.png',
+        },
+        {
+          id: 'h',
+          title: 'Opsi H · Monogram "S" Face',
+          sub: 'Ref Curology/Swiss · Huruf S + siluet wajah',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_h_monogram_face.png',
+        },
+        {
+          id: 'j',
+          title: 'Opsi J · Aqua Bubble',
+          sub: 'Ref Hwahae/K-Beauty · Wajah ramah + aqua segar',
+          badge: 'Friendly',
+          badgeClass: 'alt',
+          src: './icons/option_j_aqua_bubble.png',
+        },
+      ],
+      face: [
+        {
+          id: 'd',
+          title: 'Opsi D · Mint Face Scan',
+          sub: 'Wajah tenang + garis scan di pastel mint',
+          badge: 'Clean Spa',
+          badgeClass: 'alt',
+          src: './icons/option_d_face_mint.png',
+        },
+        {
+          id: 'e',
+          title: 'Opsi E · Aloe Face Scan',
+          sub: 'Wajah putih cerah + laser scan segar',
+          badge: 'Vibrant',
+          badgeClass: 'alt',
+          src: './icons/option_e_face_aloe.png',
+        },
+        {
+          id: 'f',
+          title: 'Opsi F · Botanical Face Scan',
+          sub: 'Profil wajah + daun jade + sinar scan',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_f_face_pearl.png',
+        },
+      ],
+      leaf: [
+        {
+          id: 'a',
+          title: 'Opsi A · Mint Light',
+          sub: 'Pastel mint cerah + daun emerald',
+          badge: 'Rekomendasi',
+          badgeClass: 'rec',
+          src: './icons/option_a_mint_light.png',
+        },
+        {
+          id: 'b',
+          title: 'Opsi B · Aloe Fresh',
+          sub: 'Hijau cerah segar + mark putih',
+          badge: 'Vibrant',
+          badgeClass: 'alt',
+          src: './icons/option_b_aloe_fresh.png',
+        },
+        {
+          id: 'c',
+          title: 'Opsi C · Pearl Jade',
+          sub: 'Putih mutiara + jade minimalis',
+          badge: 'Minimalis',
+          badgeClass: 'alt',
+          src: './icons/option_c_pearl_jade.png',
+        },
+      ],
+    };
+
+    const ICON_BACK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+    const ICON_USER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>`;
+    const ICON_MAIL = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
+    const ICON_LOCK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+    const ICON_GOOGLE = `<svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+
+    let activeGroup = 'refined';
+    let registerMode = false;
+    let showOld = false;
+
+    function render() {
+      const grid = document.getElementById('phonesGrid');
+      const list = showOld ? [OLD_OPTION, ...GROUPS[activeGroup]] : GROUPS[activeGroup];
+      grid.className = 'phones-grid' + (showOld ? ' with-old' : '');
+
+      grid.innerHTML = list.map(opt => `
+        <article class="option-col">
+          <div class="option-header">
+            <div class="option-header-left">
+              <img class="option-thumb" src="${opt.src}" alt="${opt.title}" />
+              <div>
+                <div class="option-title">${opt.title}</div>
+                <div class="option-sub">${opt.sub}</div>
+              </div>
+            </div>
+            <span class="badge ${opt.badgeClass}">${opt.badge}</span>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="status-bar">
+                <span>08:38</span>
+                <span class="camera-dot"></span>
+                <span>5G · 94%</span>
+              </div>
+
+              <div class="login-body">
+                <div>
+                  <button type="button" class="circle-btn" aria-label="Kembali">${ICON_BACK}</button>
+                </div>
+
+                <div class="auth-block">
+                  <div class="brand-anchor">
+                    <div class="brand-icon-wrap">
+                      <img src="${opt.src}" alt="${opt.title}" />
+                    </div>
+                    <div class="wordmark"><strong>Skin</strong><em>Sight</em></div>
+                  </div>
+
+                  <div class="form-card">
+                    <h2>${registerMode ? 'Buat akun SkinSight' : 'Selamat datang kembali'}</h2>
+                    <p class="subtitle">${registerMode
+                      ? 'Mulai kenali kondisi kulitmu dengan akun baru.'
+                      : 'Masuk untuk memulihkan riwayat & perjalanan kulitmu.'}</p>
+
+                    <div class="fields">
+                      ${registerMode ? `<div class="input-box">${ICON_USER}<span>Ibrahim Ahmad</span></div>` : ''}
+                      <div class="input-box">${ICON_MAIL}<span>ibra.dev@gmail.com</span></div>
+                      <div class="input-box">${ICON_LOCK}<span>••••••••••</span></div>
+                    </div>
+
+                    <button type="button" class="btn-primary">${registerMode ? 'Daftar' : 'Masuk'}</button>
+
+                    <div class="divider"><span></span>atau<span></span></div>
+
+                    <button type="button" class="btn-google">${ICON_GOOGLE} Masuk dengan Google</button>
+
+                    <p class="switch-text">
+                      ${registerMode ? 'Sudah punya akun? <strong>Masuk</strong>' : 'Belum punya akun? <strong>Daftar</strong>'}
+                    </p>
+                  </div>
+
+                  <div class="legal">
+                    <p>Dengan melanjutkan, kamu dapat membaca ketentuan berikut.</p>
+                    <div class="legal-links">
+                      <span>Kebijakan Privasi</span>
+                      <span style="color:var(--subtle);">·</span>
+                      <span>Syarat & Ketentuan</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="height:18px;"></div>
+              </div>
+
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <div class="launcher-strip">
+            <div class="launcher-box light">
+              <img class="launcher-app-icon" src="${opt.src}" alt="${opt.title} Light" />
+              <span>SkinSight · Light</span>
+            </div>
+            <div class="launcher-box dark">
+              <img class="launcher-app-icon" src="${opt.src}" alt="${opt.title} Dark" />
+              <span>SkinSight · Dark</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setGroup(groupKey, activeBtnId) {
+      activeGroup = groupKey;
+      ['btnGroupRefined', 'btnGroupBeauty', 'btnGroupVFlat', 'btnGroupRef', 'btnGroupLeaf'].forEach(id => {
+        document.getElementById(id).classList.toggle('active', id === activeBtnId);
+      });
+      render();
+    }
+    document.getElementById('btnGroupRefined').addEventListener('click', () => setGroup('refined', 'btnGroupRefined'));
+    document.getElementById('btnGroupBeauty').addEventListener('click', () => setGroup('beauty', 'btnGroupBeauty'));
+    document.getElementById('btnGroupVFlat').addEventListener('click', () => setGroup('vflat', 'btnGroupVFlat'));
+    document.getElementById('btnGroupRef').addEventListener('click', () => setGroup('ref', 'btnGroupRef'));
+    document.getElementById('btnGroupLeaf').addEventListener('click', () => setGroup('leaf', 'btnGroupLeaf'));
+    document.getElementById('btnModeLogin').addEventListener('click', () => {
+      registerMode = false;
+      document.getElementById('btnModeLogin').classList.add('active');
+      document.getElementById('btnModeRegister').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnModeRegister').addEventListener('click', () => {
+      registerMode = true;
+      document.getElementById('btnModeRegister').classList.add('active');
+      document.getElementById('btnModeLogin').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnHideOld').addEventListener('click', () => {
+      showOld = false;
+      document.getElementById('btnHideOld').classList.add('active');
+      document.getElementById('btnShowOld').classList.remove('active');
+      render();
+    });
+    document.getElementById('btnShowOld').addEventListener('click', () => {
+      showOld = true;
+      document.getElementById('btnShowOld').classList.add('active');
+      document.getElementById('btnHideOld').classList.remove('active');
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

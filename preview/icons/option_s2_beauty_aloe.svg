@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#479B78"/>
+
+  <!-- 4 Clean Rounded Camera Scan Corners in Soft Mint (#C2EED9) -->
+  <g fill="none" stroke="#C2EED9" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 176 286 L 176 220 Q 176 176 220 176 L 286 176"/>
+    <path d="M 738 176 L 804 176 Q 848 176 848 220 L 848 286"/>
+    <path d="M 176 738 L 176 804 Q 176 848 220 848 L 286 848"/>
+    <path d="M 738 848 L 804 848 Q 848 848 848 804 L 848 738"/>
+  </g>
+
+  <!-- Botanical leaf gracefully curving along the open lower-left jawline balance -->
+  <path d="M 332 718
+           C 264 674, 240 598, 266 526
+           C 316 574, 340 648, 332 718 Z"
+        fill="#C2EED9"/>
+  <path d="M 326 710
+           C 298 656, 280 598, 272 544"
+        fill="none" stroke="#479B78" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Crisp 4-point AI Sparkle in open top-left -->
+  <path d="M 294 256
+           C 298 288, 304 294, 336 298
+           C 304 302, 298 308, 294 340
+           C 290 308, 284 302, 252 298
+           C 284 294, 290 288, 294 256 Z"
+        fill="#FFFFFF"/>
+
+  
+  <g transform="translate(514 514) scale(0.81) translate(-504 -504)">
+    <!-- Half-face right contour: smooth forehead -> temple -> cheek -> tapered jaw -> chin -->
+    <path d="M 564 184
+             C 644 198, 694 254, 706 336
+             C 710 366, 718 394, 728 428
+             C 738 466, 732 510, 716 568
+             C 694 648, 656 728, 592 778
+             C 556 806, 518 818, 482 818"
+          fill="none" stroke="#FFFFFF" stroke-width="24.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Left Eyebrow (sculpted smooth arch, slightly fuller inner, tapered outer) -->
+    <path d="M 270 380
+             C 302 336, 366 326, 428 358
+             C 436 362, 434 378, 422 378
+             C 372 356, 316 362, 280 392
+             C 270 398, 264 388, 270 380 Z"
+          fill="#FFFFFF"/>
+
+    <!-- Right Eyebrow (exact horizontal mirror around x=486) -->
+    <path d="M 702 380
+             C 670 336, 606 326, 544 358
+             C 536 362, 538 378, 550 378
+             C 600 356, 656 362, 692 392
+             C 702 398, 708 388, 702 380 Z"
+          fill="#FFFFFF"/>
+
+    <!-- Left Closed Serene Eye with graceful upward-sweeping outer lash -->
+    <path d="M 292 426
+             C 316 468, 370 476, 424 456"
+          fill="none" stroke="#FFFFFF" stroke-width="22.3" stroke-linecap="round"/>
+    <path d="M 306 446
+             C 292 444, 280 436, 274 424"
+          fill="none" stroke="#FFFFFF" stroke-width="14.5" stroke-linecap="round"/>
+
+    <!-- Right Closed Serene Eye with graceful upward-sweeping outer lash -->
+    <path d="M 680 426
+             C 656 468, 602 476, 548 456"
+          fill="none" stroke="#FFFFFF" stroke-width="22.3" stroke-linecap="round"/>
+    <path d="M 666 446
+             C 680 444, 692 436, 698 424"
+          fill="none" stroke="#FFFFFF" stroke-width="14.5" stroke-linecap="round"/>
+
+    <!-- Delicate Minimal Nose Base Curve -->
+    <path d="M 442 582
+             C 454 578, 466 588, 486 594
+             C 506 588, 518 578, 530 582"
+          fill="none" stroke="#FFFFFF" stroke-width="20.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Refined Natural Beauty Lips -->
+    <path d="M 404 670
+             C 424 654, 444 644, 464 646
+             C 474 647, 480 654, 486 654
+             C 492 654, 498 647, 508 646
+             C 528 644, 548 654, 568 670
+             C 542 680, 512 682, 486 678
+             C 460 682, 430 680, 404 670 Z"
+          fill="none" stroke="#FFFFFF" stroke-width="19.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 434 714
+             C 464 734, 508 734, 538 714"
+          fill="none" stroke="#FFFFFF" stroke-width="19.6" stroke-linecap="round"/>
+  </g>
+
+</svg>

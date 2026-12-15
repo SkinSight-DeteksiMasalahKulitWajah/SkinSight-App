@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#F3E4D7"/>
+
+  <!-- Magnifier Handle (bottom-right, bold rounded emerald pill) -->
+  <line x1="664" y1="664" x2="812" y2="812" stroke="#1E5D47" stroke-width="62" stroke-linecap="round"/>
+
+  <!-- Magnifier Outer Ring + Pure White Lens Fill -->
+  <circle cx="480" cy="480" r="274" fill="#FFFFFF" stroke="#1E5D47" stroke-width="38"/>
+
+  <!-- Clean Friendly Face inside the Magnifying Lens -->
+  <path d="M 352 436
+           C 352 544, 408 634, 480 634
+           C 552 634, 608 544, 608 436
+           C 608 348, 552 304, 480 304
+           C 408 304, 352 348, 352 436 Z"
+        fill="#E8F5EF" stroke="#1E5D47" stroke-width="22" stroke-linejoin="round"/>
+
+  <!-- Calm happy eyes & warm smile -->
+  <g fill="none" stroke="#1E5D47" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 402 436 Q 426 414 450 436"/>
+    <path d="M 510 436 Q 534 414 558 436"/>
+    <path d="M 436 544 Q 480 578 524 544"/>
+  </g>
+
+  <!-- Soft peach rosy cheeks cleanly below scan bar -->
+  <circle cx="404" cy="518" r="17" fill="#EBB49A"/>
+  <circle cx="556" cy="518" r="17" fill="#EBB49A"/>
+
+  <!-- Crisp Flat Scan Line cleanly between eyes & cheeks -->
+  <rect x="270" y="472" width="420" height="16" rx="8" fill="#479B78"/>
+
+  <!-- Crisp 4-point Sparkle accent top-right -->
+  <path d="M 796 220
+           C 800 258, 808 266, 846 270
+           C 808 274, 800 282, 796 320
+           C 792 282, 784 274, 746 270
+           C 784 266, 792 258, 796 220 Z"
+        fill="#479B78"/>
+</svg>

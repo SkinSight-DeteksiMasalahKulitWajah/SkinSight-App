@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/skin_theme.dart';
@@ -19,12 +20,12 @@ class SkinEducationPage extends StatefulWidget {
 
 class _SkinEducationPageState extends State<SkinEducationPage> {
   static const _topics = <(String, IconData)>[
-    ('Semua', Icons.apps_rounded),
-    ('Acne', Icons.bubble_chart_outlined),
-    ('PIH', Icons.wb_sunny_outlined),
-    ('Dark Circle', Icons.remove_red_eye_outlined),
-    ('Redness', Icons.local_fire_department_outlined),
-    ('Wrinkle', Icons.face_retouching_natural_outlined),
+    ('Semua', LucideIcons.layoutGrid),
+    ('Acne', LucideIcons.sparkles),
+    ('PIH', LucideIcons.sun),
+    ('Dark Circle', LucideIcons.eye),
+    ('Redness', LucideIcons.flame),
+    ('Wrinkle', LucideIcons.scanFace),
   ];
 
   final _searchController = TextEditingController();
@@ -312,8 +313,8 @@ class _EducationMasthead extends StatelessWidget {
                   children: [
                     Icon(
                       savedOnly
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
+                          ? LucideIcons.bookmarkCheck
+                          : LucideIcons.bookmark,
                       size: 16,
                       color: savedOnly ? Colors.white : SkinTokens.primary,
                     ),
@@ -376,7 +377,7 @@ class _SearchField extends StatelessWidget {
           prefixIcon: const Padding(
             padding: EdgeInsets.only(left: 14, right: 8),
             child: Icon(
-              Icons.search_rounded,
+              LucideIcons.search,
               size: 20,
               color: SkinTokens.muted,
             ),
@@ -388,7 +389,7 @@ class _SearchField extends StatelessWidget {
                   tooltip: 'Hapus pencarian',
                   onPressed: onClear,
                   icon: const Icon(
-                    Icons.close_rounded,
+                    LucideIcons.x,
                     size: 18,
                     color: SkinTokens.muted,
                   ),
@@ -540,7 +541,7 @@ class _FeaturedArticle extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFD4E8E0),
+                          color: Color(0xFFEAF4F0),
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -573,7 +574,7 @@ class _FeaturedArticle extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.45,
-                    color: Color(0xFFD4E8E0),
+                    color: Color(0xFFEAF4F0),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -601,7 +602,7 @@ class _FeaturedArticle extends StatelessWidget {
                           ),
                           SizedBox(width: 6),
                           Icon(
-                            Icons.arrow_forward_rounded,
+                            LucideIcons.arrowRight,
                             size: 16,
                             color: AppColors.forestDeep,
                           ),
@@ -618,7 +619,7 @@ class _FeaturedArticle extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFFB5D2C7),
+                          color: Color(0xFFDCEEE7),
                         ),
                       ),
                     ),
@@ -727,7 +728,7 @@ class _ArticleRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     const Icon(
-                      Icons.schedule_rounded,
+                      LucideIcons.clock,
                       size: 13,
                       color: SkinTokens.muted,
                     ),
@@ -748,7 +749,7 @@ class _ArticleRow extends StatelessWidget {
                     if (saved) ...[
                       const SizedBox(width: 8),
                       const Icon(
-                        Icons.bookmark_rounded,
+                        LucideIcons.bookmarkCheck,
                         size: 14,
                         color: SkinTokens.primary,
                       ),
@@ -762,7 +763,7 @@ class _ArticleRow extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 12),
             child: Icon(
-              Icons.chevron_right_rounded,
+              LucideIcons.chevronRight,
               size: 20,
               color: SkinTokens.muted,
             ),
@@ -789,15 +790,15 @@ class _EmptyEducationState extends StatelessWidget {
       child: Center(
         child: SkinEmptyState(
           icon: savedOnly
-              ? Icons.bookmark_border_rounded
-              : Icons.manage_search_rounded,
+              ? LucideIcons.bookmark
+              : LucideIcons.searchX,
           title: savedOnly ? 'Belum ada artikel tersimpan' : 'Topik belum ditemukan',
           message: savedOnly
               ? 'Ketuk ikon simpan pada artikel mana pun untuk membacanya lagi nanti.'
               : 'Coba kata kunci lain atau tampilkan kembali semua topik.',
           action: OutlinedButton.icon(
             onPressed: onReset,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+            icon: const Icon(LucideIcons.rotateCcw, size: 18),
             label: const Text('Lihat semua topik'),
           ),
         ),
@@ -812,7 +813,7 @@ class _EducationNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const SkinNotice(
-      icon: Icons.verified_user_outlined,
+      icon: LucideIcons.shieldCheck,
       tone: SkinTone.neutral,
       dense: true,
       message:

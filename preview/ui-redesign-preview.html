@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinSight — Preview Lengkap Revisi UI/UX</title>
+  <link rel="icon" href="../mobile/assets/app_icon.png" type="image/png" />
+  <style>
+    /* ── Local SkinSight Typography (identical to Flutter app) ── */
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PlusJakartaSans';
+      src: url('../mobile/assets/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-display: swap;
+    }
+
+    :root {
+      /* Made Good Designs MCP + Impeccable v4.10.0 Verified Palette (12/12 WCAG 2.2 AA/AAA) */
+      --bg-studio: #0D1613;
+      --bg-studio-panel: #14201C;
+      --bg-studio-border: rgba(255, 255, 255, 0.09);
+      --mist-top: #F0F6F3;
+      --mist-bottom: #F6F9F7;
+      --primary: #1E5643;          /* Forest Primary — 8.51:1 with white */
+      --forest-deep: #163B2F;      /* Canopy Hero — 12.35:1 with white */
+      --ink: #14201B;              /* Primary Ink — 16.77:1 on white */
+      --muted: #51625C;            /* Secondary Ink — 6.46:1 on white (WCAG AA+) */
+      --subtle: #7B8C85;
+      --aqua: #D9EAE3;
+      --aqua-deep: #1E5643;
+      --aloe: #3E8464;
+      --mint: #E3F1EB;
+      --surface-tint: #EAF2EE;
+      --card-bg: #FFFFFF;          /* Solid crisp surface, zero muddy glass haze */
+      --card-border: #D2DFD9;
+      --shadow-card: 0 8px 22px rgba(20, 32, 27, 0.05), 0 1px 4px rgba(20, 32, 27, 0.04);
+      --shadow-float: 0 18px 40px rgba(20, 32, 27, 0.14);
+      --coral: #A83B46;
+      --coral-soft: #FBECEF;
+      --amber: #7A5210;
+      --amber-soft: #FBF3E1;
+      --peach: #C46D4E;
+      --peach-soft: #F9ECE6;
+      --blue: #2F6472;
+      --blue-soft: #E3EFF2;
+      --success: #1E5643;
+      --success-soft: #E3F1EB;
+      --sans: 'PlusJakartaSans', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Before-revision visual tokens for instant A/B comparison */
+    body.compare-before {
+      --primary: #1A1A1A;
+      --aqua-deep: #7FB0A4;
+      --muted: #6B7B76;
+      --card-bg: rgba(255, 255, 255, 0.56);
+      --card-border: rgba(255, 255, 255, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 18% 12%, #1C2E28 0%, #0F1715 55%, #0A100E 100%);
+      color: #F2F7F5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Studio Top Bar ── */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(15, 23, 21, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--bg-studio-border);
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .studio-brand p {
+      font-size: 12px;
+      color: #9BB0A8;
+      margin-top: 1px;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--bg-studio-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: #B4C6BF;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: #E2F0EA;
+      color: #14221E;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--bg-studio-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #D7E5DF;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .toggle-pill.active {
+      background: #2C6E56;
+      border-color: #4EA183;
+      color: #FFFFFF;
+    }
+
+    .toggle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7A9189;
+    }
+
+    .toggle-pill.active .toggle-dot {
+      background: #A8F2D1;
+      box-shadow: 0 0 8px #A8F2D1;
+    }
+
+    /* ── Interactive Studio Workspace ── */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 26px 24px 48px;
+      display: grid;
+      grid-template-columns: 300px minmax(360px, 420px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .workspace.hidden { display: none; }
+
+    .panel {
+      background: var(--bg-studio-panel);
+      border: 1px solid var(--bg-studio-border);
+      border-radius: 24px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #8CA39B;
+      margin-bottom: 12px;
+    }
+
+    .screen-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .screen-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #CADAD3;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .screen-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .screen-nav-btn.active {
+      background: linear-gradient(135deg, rgba(195, 221, 214, 0.2), rgba(61, 139, 104, 0.14));
+      border-color: rgba(195, 221, 214, 0.35);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .screen-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7FA597;
+      min-width: 20px;
+    }
+
+    .screen-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(195, 221, 214, 0.16);
+      color: #BFE2D5;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Realistic Phone Frame ── */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 812px;
+      border-radius: 48px;
+      background: #101513;
+      padding: 11px;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--mist-top) 0%, var(--mist-bottom) 100%);
+      color: var(--ink);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen.dark-cam {
+      background: linear-gradient(180deg, #252E2B 0%, #121716 100%);
+      color: #FFFFFF;
+    }
+
+    .status-bar {
+      height: 36px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .camera-notch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #101513;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 18px 104px;
+      scrollbar-width: none;
+    }
+    .screen-body::-webkit-scrollbar { display: none; }
+
+    .screen-body.no-nav { padding-bottom: 24px; }
+    .screen-body.cam-body { padding: 4px 14px 14px; display: flex; flex-direction: column; overflow: hidden; }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(23, 35, 31, 0.22);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .dark-cam .home-indicator { background: rgba(255, 255, 255, 0.35); }
+
+    /* ── Mobile UI Design System Components ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-sm { border-radius: 18px; padding: 13px; }
+
+    .hero-dark-card {
+      background: linear-gradient(135deg, #1E5643 0%, #163B2F 60%, #102B22 100%);
+      color: #FFFFFF;
+      border-radius: 26px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(22, 59, 47, 0.24);
+    }
+
+    .hero-dark-card::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      right: -30px;
+      top: -40px;
+      background: rgba(195, 221, 214, 0.14);
+      pointer-events: none;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--mint);
+      color: var(--ink);
+    }
+
+    .pill.dark { background: rgba(255, 255, 255, 0.15); color: #ECF6F2; }
+    .pill.success { background: var(--success-soft); color: var(--success); }
+    .pill.peach { background: var(--peach-soft); color: var(--peach); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.coral { background: var(--coral-soft); color: var(--coral); }
+    .pill.neutral { background: #EDF2F0; color: var(--muted); }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 20px 0 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--aqua-deep);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .link-btn:hover { background: var(--mint); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .icon-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--mint);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-tile.peach { background: var(--peach-soft); color: var(--peach); }
+    .icon-tile.danger { background: var(--coral-soft); color: var(--coral); }
+    .icon-tile.blue { background: var(--blue-soft); color: var(--blue); }
+
+    .circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 12px;
+    }
+
+    .page-header h2 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .page-header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── Revised Floating Bottom Nav WITH Clear Labels ── */
+    .bottom-nav-wrap {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+    }
+
+    .bottom-nav {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow-float);
+      display: grid;
+      grid-template-columns: 1fr 1fr 56px 1fr 1fr;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 20px;
+      color: var(--muted);
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--mint);
+      color: var(--primary);
+    }
+
+    .nav-tab span {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* Before mode hides bottom nav labels to illustrate the old UX issue */
+    body.compare-before .nav-tab span { display: none; }
+
+    .nav-scan-btn {
+      width: 52px;
+      height: 52px;
+      margin: -6px auto 0;
+      border-radius: 50%;
+      border: 3px solid var(--mist-bottom);
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(30, 86, 67, 0.3);
+    }
+
+    .cadence-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 14px;
+    }
+
+    .cadence-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cadence-day {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .cadence-day.today {
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .cadence-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-tint);
+      color: var(--muted);
+    }
+
+    .cadence-dot.done {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .cadence-dot.today {
+      background: var(--mint);
+      color: var(--primary);
+      border: 1.6px solid var(--primary);
+      font-weight: 800;
+    }
+
+    /* ── Shimmer Skeleton Animation ── */
+    @keyframes shimmer {
+      0% { background-position: -320px 0; }
+      100% { background-position: 320px 0; }
+    }
+
+    .shimmer-box {
+      border-radius: 18px;
+      background: linear-gradient(90deg, #DFE9E4 25%, #EFF5F2 50%, #DFE9E4 75%);
+      background-size: 640px 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+
+    /* ── Toast Banner Inside Phone ── */
+    .phone-toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 92px;
+      z-index: 30;
+      background: #17231F;
+      color: #FFFFFF;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .phone-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Right Inspector Panel ── */
+    .inspector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .rev-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+
+    .rev-item strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .rev-item p {
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: #A7BCB4;
+    }
+
+    .badge-p {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #2C6E56;
+      color: #E5F8F0;
+    }
+
+    .contrast-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .swatch-box {
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* ── Full 8-Screen Gallery Mode ── */
+    .gallery-view {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    .gallery-view.hidden { display: none; }
+
+    .gallery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .gallery-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gallery-caption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #DDECE6;
+    }
+
+    .mini-phone {
+      width: 330px;
+      height: 688px;
+      border-radius: 40px;
+      background: #101513;
+      padding: 9px;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mini-phone:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 54px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(195, 221, 214, 0.4);
+    }
+
+    .mini-phone .phone-screen {
+      border-radius: 32px;
+      transform-origin: top left;
+      width: 390px;
+      height: 812px;
+      transform: scale(0.8);
+      pointer-events: none;
+    }
+
+    /* ── Native Accessible Modal Dialog ── */
+    dialog.skin-dialog {
+      margin: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+      width: min(330px, calc(100vw - 32px));
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      font-family: var(--sans);
+    }
+
+    dialog.skin-dialog::backdrop {
+      background: rgba(15, 23, 21, 0.62);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── Screen-Specific Styles ── */
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .input-box span { color: var(--muted); font-size: 12.5px; }
+
+    .metric-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 0;
+      border-bottom: 1px solid #EAF0ED;
+    }
+    .metric-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E8F0EC;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .h-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .activity-card {
+      min-width: 224px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 13px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .cam-viewfinder {
+      flex: 1;
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      background: #1A2320;
+      border: 1.5px solid rgba(195, 221, 214, 0.25);
+    }
+
+    .cam-viewfinder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+    }
+
+    .face-oval {
+      position: absolute;
+      inset: 14% 18% 18% 18%;
+      border: 2.5px dashed #7BE2B5;
+      border-radius: 50% 50% 46% 46%;
+      box-shadow: 0 0 0 999px rgba(14, 21, 19, 0.34);
+    }
+
+    .det-dot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #F08A74;
+      background: rgba(240, 138, 116, 0.22);
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .panel { width: 100%; max-width: 560px; }
+      .screen-nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Studio Control Header ── -->
+  <header class="studio-bar">
+    <div class="studio-brand">
+      <img src="../mobile/assets/app_icon.png" alt="SkinSight Icon" />
+      <div>
+        <h1>SkinSight — Redesign Lengkap 9 Layar</h1>
+        <p>Impeccable v4.10 · Made Good Designs MCP · 12/12 WCAG AA/AAA</p>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <div class="seg-group" role="tablist" aria-label="Mode Tampilan">
+        <button class="seg-btn active" id="btnModeProto" type="button">Prototype Interaktif</button>
+        <button class="seg-btn" id="btnModeGallery" type="button">Galeri 9 Layar</button>
+      </div>
+
+      <div class="seg-group" role="tablist" aria-label="Perbandingan">
+        <button class="seg-btn active" id="btnAfter" type="button">Sesudah Revisi</button>
+        <button class="seg-btn" id="btnBefore" type="button">Sebelum Revisi</button>
+      </div>
+
+      <button class="toggle-pill" id="btnLoadingSim" type="button">
+        <span class="toggle-dot"></span>
+        Simulasi Loading
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Interactive Prototype Workspace ── -->
+  <main class="workspace" id="protoWorkspace">
+    <!-- Left Screen Selector -->
+    <aside class="panel">
+      <div class="panel-title">Daftar Layar (Klik untuk Uji)</div>
+      <nav class="screen-nav" id="screenNav"></nav>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);">
+        <div class="panel-title">Perbandingan Kontras Teks</div>
+        <div class="contrast-compare">
+          <div class="swatch-box" style="background:rgba(255,255,255,0.58); color:#6B7B76;">
+            Lama · #6B7B76<br/><span style="font-size:10px; opacity:.85;">4.3:1 (Pudar)</span>
+          </div>
+          <div class="swatch-box" style="background:#FFFFFF; color:#51625C; border:1px solid #D2DFD9;">
+            Baru · #51625C<br/><span style="font-size:10px; color:#1E5643;">6.46:1 (WCAG AA+)</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Phone -->
+    <section class="phone-stage">
+      <div class="phone-frame">
+        <div class="phone-screen" id="activePhoneScreen"></div>
+        <div class="phone-toast" id="phoneToast"></div>
+      </div>
+    </section>
+
+    <!-- Right Revision Notes for Active Screen -->
+    <aside class="panel">
+      <div class="panel-title" id="inspectorHeader">Detail Revisi UI/UX — Layar Aktif</div>
+      <p id="inspectorIntro" style="font-size:13px; color:#C4D6CF; line-height:1.55;"></p>
+      <div class="inspector-list" id="inspectorList"></div>
+    </aside>
+  </main>
+
+  <!-- ── Full 8-Screen Gallery Mode ── -->
+  <section class="gallery-view hidden" id="galleryView">
+    <div style="text-align:center; margin-bottom:24px;">
+      <h2 style="font-size:22px; font-weight:800; letter-spacing:-0.02em;">Galeri Lengkap 9 Layar Revisi SkinSight</h2>
+      <p style="font-size:13px; color:#9FB4AC; margin-top:4px;">Klik layar mana pun untuk membukanya di mode Prototype Interaktif</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- ── Native Delete Confirmation Dialog ── -->
+  <dialog class="skin-dialog" id="deleteDialog">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+      <div class="icon-tile danger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </div>
+      <div>
+        <h3 style="font-size:16px; font-weight:800;">Hapus riwayat scan?</h3>
+        <p style="font-size:12px; color:#52635D;">Foto & catatan akan dihapus dari Supabase.</p>
+      </div>
+    </div>
+    <p id="deleteDialogTarget" style="font-size:13px; color:#17231F; background:#F4F7F5; padding:10px 12px; border-radius:12px; margin-bottom:16px; font-weight:600;"></p>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn-light" type="button" id="cancelDeleteBtn" style="padding:9px 16px;">Batal</button>
+      <button class="btn-primary" type="button" id="confirmDeleteBtn" style="width:auto; background:#B8424D; padding:9px 18px;">Hapus</button>
+    </div>
+  </dialog>
+
+  <script>
+    // ── Inline Crisp SVG Icons (Offline-Safe) ──
+    const ICONS = {
+      home: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
+      edu: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22V5.5Z"/></svg>`,
+      scan: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`,
+      journey: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
+      profile: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"/></svg>`,
+      back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      bell: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      refresh: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`,
+      trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`,
+      spark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/></svg>`,
+      check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      calendar: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      arrowR: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+      lock: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>`,
+      mail: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+      phone: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3.1 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.12.9.34 1.77.65 2.6a2 2 0 0 1-.45 2.11L9 10.91a16 16 0 0 0 4.09 4.09l1.48-1.31a2 2 0 0 1 2.11-.45c.83.31 1.7.53 2.6.65A2 2 0 0 1 22 16.92z"/></svg>`,
+      google: `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 3-7.5z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.9v2.7A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.3 13.8a6 6 0 0 1 0-3.6V7.5H2.9a10 10 0 0 0 0 9l3.4-2.7z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9A10 10 0 0 0 2.9 7.5l3.4 2.7C7.1 7.8 9.4 6 12 6z"/></svg>`,
+      gallery: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+      flip: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+      bookmark: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>`,
+      bookmarkFilled: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>`,
+      clock: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    };
+
+    // ── App State ──
+    const state = {
+      screen: 'login',
+      viewMode: 'proto',   // 'proto' | 'gallery'
+      beforeMode: false,
+      loadingSim: false,
+      selectedTopic: 'Jerawat',
+      eduTopic: 'Semua',
+      eduSavedSlugs: ['sunscreen-setiap-hari'],
+      cameraAuto: true,
+      pendingDeleteId: null,
+      historyItems: [
+        { id: 'scan-003', title: 'Jerawat & Lingkar Mata', date: '20 Nov · 08:09', skinType: 'Kombinasi', count: '3 temuan', tone: 'peach', saved: true },
+        { id: 'scan-002', title: 'Jerawat Ringan', date: '20 Nov · 08:08', skinType: 'Kombinasi', count: '1 temuan', tone: 'amber', saved: true },
+        { id: 'scan-001', title: 'Jerawat & Noda Gelap (PIH)', date: '20 Nov · 08:07', skinType: 'Kombinasi', count: '2 temuan', tone: 'peach', saved: true },
+      ],
+    };
+
+    // ── Screen Registry & Revision Documentation ──
+    const SCREENS = [
+      {
+        id: 'login',
+        num: '01',
+        name: 'Masuk / Login',
+        tag: 'Terpusat',
+        intro: 'Halaman login diredesain lebih bersih dan tepat berada di tengah layar (horizontal & vertikal) tanpa kartu ganda.',
+        revisions: [
+          { p: 'P1', title: 'Komposisi Terpusat (Center)', desc: 'Emblem SkinSight, wordmark, kartu form, dan tautan legal kini seimbang tepat di tengah viewport namun tetap bisa digulir mulus saat layar kecil atau keyboard aktif.' },
+          { p: 'P2', title: 'Satu Fokus Kartu Form', desc: 'Menghapus banner kartu hero ganda di atas form agar hierarki bersih, batas tombol Google terlihat tegas, dan seluruh aksi utama muat dalam satu layar.' },
+        ],
+      },
+      {
+        id: 'home',
+        num: '02',
+        name: 'Beranda (Home)',
+        tag: 'Impeccable',
+        intro: 'Didesain ulang penuh dengan Impeccable v4.10.0 (Operate Mode + Android Material 3) & Made Good Designs MCP (palet klinis #1E5643 terverifikasi 12/12 WCAG AA/AAA, skala tipe 14px × 1.18, serta pola ritme mingguan Steadyfit).',
+        revisions: [
+          { p: 'MGD', title: 'Palet Klinis-Botani 12/12 WCAG AA/AAA', desc: 'Latar mist #F4F8F6, kartu putih tajam #FFFFFF dengan border 1px #D2DFD9, tinta #14201B (16.77:1), sekunder #51625C (6.46:1), serta aksen Forest #1E5643 (8.51:1).' },
+          { p: 'IMP', title: 'Signature Move: Strip Ritme 7 Hari Nyata', desc: 'Menggantikan 3 kartu duplikat + progress ring dekoratif dengan kalender Sen–Min berbasis tanggal scan & check-in nyata + bar metrik tabular.' },
+          { p: 'IMP', title: 'Hapus Kicker/Eyebrow & Serif di Dashboard', desc: 'Sesuai Impeccable Operate Mode & craft-floor: satu keluarga sans (Plus Jakarta Sans), tanpa label eyebrow ("TIPS HARI INI" / "Analisis AI") dan tanpa animasi stagger yang memperlambat tugas.' },
+          { p: 'A11Y', title: 'Bottom Nav Berlabel + Akses "Lihat semua"', desc: 'Keempat tab memiliki label teks 10.5px + target sentuh ≥52dp, dan Aktivitas Terbaru punya tombol langsung "Lihat semua" ke Riwayat serta skeleton shimmer tanpa spinner tengah.' },
+        ],
+      },
+      {
+        id: 'education',
+        num: '03',
+        name: 'Edukasi Kulit',
+        tag: 'Impeccable',
+        intro: 'Didesain ulang dengan Impeccable v4.10.0 (Read + Operate Mode) & Made Good Designs MCP (referensi Patchbay Blog Index, palet #1E5643 12/12 WCAG AA/AAA). Kolom baca tenang, tanpa eyebrow di atas judul, dan filter simpanan aktif.',
+        revisions: [
+          { p: 'IMP', title: 'Kartu Rekomendasi Deep Canopy Adaptif', desc: 'Mengganti kartu tinggi tetap 232px yang rawan potong teks dengan kartu adaptif berlatar Forest Canopy #163B2F, sumber rujukan AAD, dan CTA panah (bukan ikon play video).' },
+          { p: 'IMP', title: 'Hapus Eyebrow & Ikon Play pada Daftar Artikel', desc: 'Judul artikel langsung tampil pertama (Plus Jakarta Sans 15px w700), diikuti ringkasan dan baris metadata tenang (topik + waktu baca tabular) serta ikon chevron.' },
+          { p: 'MGD', title: 'Chip Filter Kontras Tinggi & Toggle Tersimpan', desc: 'Chip aktif Forest #1E5643 (8.51:1), kolom pencarian putih solid border 1px #D2DFD9, dan tombol bookmark di header agar artikel simpanan benar-benar bisa difilter.' },
+        ],
+      },
+      {
+        id: 'camera',
+        num: '04',
+        name: 'Kamera Scan',
+        tag: 'Lega',
+        intro: 'Dua paragraf instruksi terpisah disatukan menjadi 1 status pill dinamis di atas bingkai wajah sehingga area preview kamera jauh lebih lega.',
+        revisions: [
+          { p: 'P2', title: 'Preview Kamera Lebih Tinggi (+22%)', desc: 'Menghapus 2 paragraf teks panjang di atas/bawah shutter dan menggantinya dengan 1 pill umpan balik posisi wajah yang real-time.' },
+          { p: 'P2', title: 'Kontrol Shutter & Mode Bersih', desc: 'Switch Otomatis/Manual jelas dengan jarak aman terhadap gesture bar Android.' },
+        ],
+      },
+      {
+        id: 'result',
+        num: '05',
+        name: 'Hasil Analisis',
+        tag: 'Bahasa ID',
+        intro: 'Istilah kondisi kulit diseragamkan ke Bahasa Indonesia dengan label aksi simpan yang transparan agar tidak ada salah paham "sudah tersimpan padahal masih draft".',
+        revisions: [
+          { p: 'P2', title: 'Label Kondisi Bahasa Indonesia Seragam', desc: 'Tidak lagi campur "Acne / Dark Circle / Redness" dengan "Jerawat / Kemerahan". Semua seragam memakai label jelas: Jerawat, Noda Gelap (PIH), Lingkar Mata.' },
+          { p: 'P1', title: 'Status Simpan Jelas + Toast Konfirmasi', desc: 'Menekan "Simpan ke Riwayat & Journey" menunggu simpan tuntas ke Supabase lalu menampilkan konfirmasi visual.' },
+        ],
+      },
+      {
+        id: 'ai',
+        num: '06',
+        name: 'Rekomendasi AI',
+        tag: 'Gemini 3.5',
+        intro: 'Tombol footer "Kembali ke hasil analisis" yang dobel dengan tombol Back dihapus agar ruang baca lebih luas, dan ditambahkan tombol Muat Ulang AI di header.',
+        revisions: [
+          { p: 'P3', title: 'Header dengan Tombol Refresh AI', desc: 'Hasil rekomendasi yang sudah di-cache di Supabase tampil instan; pengguna tetap bisa menekan ikon refresh di kanan atas untuk meminta rekomendasi baru dari Gemini.' },
+          { p: 'P3', title: 'Area Baca Lebih Lapang', desc: 'Menghapus bottom bar redundan sehingga rutinitas Pagi/Malam dan bahan aktif nyaman dibaca tanpa terpotong.' },
+        ],
+      },
+      {
+        id: 'history',
+        num: '07',
+        name: 'Riwayat Kulit',
+        tag: 'Loading + Hapus',
+        intro: 'Menampilkan shimmer loading saat menarik data dari Supabase, badge temuan & tipe kulit di tiap kartu, serta aksi hapus dengan modal konfirmasi aman.',
+        revisions: [
+          { p: 'P1', title: 'Loading Shimmer Sebelum Data Tiba', desc: 'Tidak lagi langsung menampilkan "Belum ada aktivitas" saat Supabase masih merespons. Coba aktifkan "Simulasi Loading" di atas!' },
+          { p: 'P3', title: 'Badge Temuan & Tombol Hapus Konfirmasi', desc: 'Tiap baris riwayat menampilkan tipe kulit, jumlah temuan, dan tombol hapus yang membuka dialog konfirmasi (menghapus DB + foto Storage).' },
+        ],
+      },
+      {
+        id: 'journey',
+        num: '08',
+        name: 'Skin Journey',
+        tag: 'Grafik ID',
+        intro: 'Chip filter grafik diseragamkan ke Bahasa Indonesia, kartu perjalanan lebih tegas, dan mendukung loading state saat sinkronisasi awal.',
+        revisions: [
+          { p: 'P2', title: 'Filter Kondisi Bahasa Indonesia', desc: 'Chip grafik diubah dari Acne / PIH / Wrinkle menjadi Jerawat, Noda Gelap (PIH), Lingkar Mata, Kemerahan, Garis Halus.' },
+          { p: 'P1', title: 'Anti-Draft Hilang & Loading State', desc: 'Setiap scan otomatis memfinalkan journey dan langsung tampil beserta shimmer loading saat pertama kali dibuka.' },
+        ],
+      },
+      {
+        id: 'profile',
+        num: '09',
+        name: 'Profil & Akun',
+        tag: 'Google Auth',
+        intro: 'Nama dan foto profil langsung dari akun Google (tidak lagi "Alea Kucing"), email read-only berbadge Terverifikasi, dan tombol Keluar otomatis flush sync dulu.',
+        revisions: [
+          { p: 'P1', title: 'Identitas Google Asli', desc: 'Menampilkan nama lengkap, email, dan avatar dari akun Google/Supabase tanpa pernah memunculkan nama dummy.' },
+          { p: 'P3', title: 'Email Read-Only Terverifikasi', desc: 'Menghapus ikon pensil edit yang membingungkan pada baris email karena email dikelola langsung oleh Supabase Auth / Google.' },
+        ],
+      },
+    ];
+
+    // ── Shared Pieces ──
+    function statusBar(dark = false) {
+      return `
+        <div class="status-bar" style="color:${dark ? '#F2F7F5' : '#17231F'}">
+          <span>08:38</span>
+          <span class="camera-notch"></span>
+          <span style="display:flex;align-items:center;gap:5px;font-size:11px;">5G · 94%</span>
+        </div>
+      `;
+    }
+
+    function bottomNav(activeTab) {
+      return `
+        <div class="bottom-nav-wrap">
+          <div class="bottom-nav">
+            <button class="nav-tab ${activeTab === 'home' ? 'active' : ''}" data-go="home" type="button">
+              ${ICONS.home}<span>Home</span>
+            </button>
+            <button class="nav-tab ${activeTab === 'education' || activeTab === 'ai' ? 'active' : ''}" data-go="education" type="button">
+              ${ICONS.edu}<span>Edukasi</span>
+            </button>
+            <button class="nav-scan-btn" data-go="camera" title="Pindai Wajah" type="button">
+              ${ICONS.scan}
+            </button>
+            <button class="nav-tab ${activeTab === 'journey' ? 'active' : ''}" data-go="journey" type="button">
+              ${ICONS.journey}<span>Perjalanan</span>
+            </button>
+            <button class="nav-tab ${activeTab === 'profile' ? 'active' : ''}" data-go="profile" type="button">
+              ${ICONS.profile}<span>Profil</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShimmerCards(count = 3, h = 76) {
+      let rows = '';
+      for (let i = 0; i < count; i++) {
+        rows += `<div class="shimmer-box" style="height:${h}px; margin-bottom:10px;"></div>`;
+      }
+      return `
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; padding:4px 0 12px; color:var(--muted); font-size:12px; font-weight:600;">
+          <span style="width:14px;height:14px;border:2.2px solid #C3DDD6;border-top-color:#182320;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;"></span>
+          Memuat data dari Supabase...
+        </div>
+        ${rows}
+      `;
+    }
+
+    // ── Individual Screen Renderers ──
+    function renderScreen(id) {
+      const loading = state.loadingSim;
+      const before = state.beforeMode;
+
+      if (id === 'login') {
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body no-nav" style="display:flex; flex-direction:column; justify-content:space-between; min-height:calc(100% - 36px); padding:10px 20px 18px;">
+              <!-- Minimal Top Back Bar -->
+              <div style="display:flex; align-items:center;">
+                <button type="button" class="circle-btn" aria-label="Kembali" data-toast="Kembali ke layar pembuka">${ICONS.back}</button>
+              </div>
+
+              <!-- Vertically & Horizontally Centered Auth Block -->
+              <div style="width:100%; max-width:348px; margin:auto; display:flex; flex-direction:column; align-items:stretch; padding:8px 0;">
+                ${before ? `
+                  <div class="card" style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:22px 16px; margin-bottom:14px;">
+                    <img src="../mobile/assets/app_icon.png" alt="SkinSight" style="width:72px; height:72px; border-radius:16px;" />
+                    <div>
+                      <div style="font-size:16px; font-weight:800;">SkinSight</div>
+                      <div style="font-size:11.5px; color:var(--muted);">Analisis wajah & pantau progres kulitmu.</div>
+                    </div>
+                  </div>
+                ` : `
+                  <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:18px;">
+                    <div style="width:56px; height:56px; border-radius:18px; border:2.5px solid #FFFFFF; box-shadow:0 8px 20px rgba(22, 59, 47, 0.2), 0 2px 6px rgba(20, 32, 27, 0.05); overflow:hidden;">
+                      <img src="../mobile/assets/app_icon.png" alt="Logo SkinSight" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                    </div>
+                    <div style="margin-top:10px; font-size:23px; letter-spacing:-0.025em; line-height:1.1; color:var(--ink);">
+                      <strong style="font-weight:800;">Skin</strong><em style="font-style:italic; font-weight:300;">Sight</em>
+                    </div>
+                  </div>
+                `}
+
+                <!-- Single Crisp Elevated Form Card -->
+                <div class="card" style="padding:24px 20px 18px; border-radius:26px;">
+                  <h2 style="text-align:center; font-size:21px; font-weight:800; letter-spacing:-0.025em; line-height:1.2; color:var(--ink);">Selamat datang kembali</h2>
+                  <p style="text-align:center; text-wrap:balance; font-size:13px; color:var(--muted); line-height:1.45; margin:6px auto 20px; max-width:255px;">Masuk untuk memulihkan riwayat & perjalanan kulitmu.</p>
+
+                  <div style="display:flex; flex-direction:column; gap:11px;">
+                    <div class="input-box" style="background:var(--mist-bottom); border-radius:15px;">${ICONS.mail}<span>ibra.dev@gmail.com</span></div>
+                    <div class="input-box" style="background:var(--mist-bottom); border-radius:15px;">${ICONS.lock}<span>••••••••••</span></div>
+                  </div>
+
+                  <button type="button" class="btn-primary" style="margin-top:18px; height:50px; background:linear-gradient(135deg, #23644E 0%, #163B2F 100%); box-shadow:0 10px 22px rgba(30, 86, 67, 0.22);" data-go="home" data-toast="Berhasil masuk · Menarik riwayat Supabase">
+                    Masuk
+                  </button>
+
+                  <div style="display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--muted); font-size:12px; font-weight:600;">
+                    <span style="flex:1; height:1px; background:var(--card-border);"></span>
+                    atau
+                    <span style="flex:1; height:1px; background:var(--card-border);"></span>
+                  </div>
+
+                  <button type="button" class="btn-light" style="width:100%; height:48px; border-color:rgba(184, 202, 194, 0.85);" data-go="home" data-toast="Login Google berhasil · Halo Ibrahim!">
+                    ${ICONS.google} Masuk dengan Google
+                  </button>
+
+                  <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:14px;">
+                    Belum punya akun? <strong style="color:var(--primary); font-weight:800; cursor:pointer;" data-toast="Beralih ke mode Daftar">Daftar</strong>
+                  </p>
+                </div>
+
+                <!-- Quiet Legal Links Outside Card -->
+                <div style="text-align:center; margin-top:14px;">
+                  <p style="font-size:11px; color:var(--muted); line-height:1.4;">Dengan melanjutkan, kamu dapat membaca ketentuan berikut.</p>
+                  <div style="display:inline-flex; align-items:center; gap:6px; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--primary);">
+                    <span style="cursor:pointer;" data-toast="Membuka Kebijakan Privasi">Kebijakan Privasi</span>
+                    <span style="color:var(--subtle);">·</span>
+                    <span style="cursor:pointer;" data-toast="Membuka Syarat & Ketentuan">Syarat & Ketentuan</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom optical spacer matching top back button -->
+              <div style="height:26px;"></div>
+            </div>
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'home') {
+        const recentHtml = loading
+          ? `<div class="card card-sm" style="padding:14px;">
+               <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                 <div class="shimmer-box" style="width:36px;height:36px;border-radius:12px;"></div>
+                 <div class="shimmer-box" style="width:88px;height:22px;border-radius:999px;"></div>
+               </div>
+               <div class="shimmer-box" style="width:65%;height:14px;border-radius:8px;margin-bottom:8px;"></div>
+               <div class="shimmer-box" style="width:100%;height:11px;border-radius:8px;"></div>
+             </div>`
+          : state.historyItems.length === 0
+            ? `<div class="card card-sm" data-go="camera" style="cursor:pointer;display:flex;align-items:center;gap:12px;">
+                 <div class="icon-tile">${ICONS.calendar}</div>
+                 <div><strong style="font-size:13.5px;">Belum ada riwayat scan</strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">Hasil scan wajah & check-in akan tercatat otomatis di sini.</div></div>
+               </div>`
+            : `<div class="h-scroll">
+                ${state.historyItems.slice(0, 3).map(item => `
+                  <div class="activity-card" data-go="result">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                      <div class="icon-tile peach" style="width:34px;height:34px;border-radius:11px;">${ICONS.scan}</div>
+                      <span class="pill neutral" style="font-variant-numeric:tabular-nums;">${item.date}</span>
+                    </div>
+                    <div style="font-size:13.5px; font-weight:800; color:var(--ink); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
+                    <div style="font-size:11.5px; color:var(--muted);">${item.skinType} · ${item.count}</div>
+                  </div>
+                `).join('')}
+              </div>`;
+
+        const cadenceDays = [
+          { d: 'Sen', n: 16, done: true },
+          { d: 'Sel', n: 17, done: false },
+          { d: 'Rab', n: 18, done: true },
+          { d: 'Kam', n: 19, done: false },
+          { d: 'Jum', n: 20, done: true, today: true },
+          { d: 'Sab', n: 21, done: false },
+          { d: 'Min', n: 22, done: false },
+        ];
+
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body">
+              <!-- Compact Clinical Header -->
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                  <img src="../mobile/assets/3d/avatar.png" data-go="profile" style="width:42px;height:42px;border-radius:50%;background:var(--mint);border:2px solid #FFF;box-shadow:var(--shadow-card);cursor:pointer;flex-shrink:0;" />
+                  <div style="min-width:0;">
+                    <div style="font-size:11.5px; color:var(--muted); font-weight:600;">Selamat pagi</div>
+                    <div style="font-size:19.5px; font-weight:800; letter-spacing:-0.02em; color:var(--ink); line-height:1.18; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                      <span style="font-weight:500;">Halo, </span>${before ? 'Alea Kucing' : 'Ibrahim'}
+                    </div>
+                  </div>
+                </div>
+                <button class="circle-btn" data-toast="Semua notifikasi sudah dibaca" title="Notifikasi">
+                  ${ICONS.bell}
+                  <span style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--coral);"></span>
+                </button>
+              </div>
+
+              <!-- Block 1: Deep Botanical Canopy Primary Scan Hero (No Kicker/Eyebrow) -->
+              <div class="hero-dark-card" style="margin-bottom:14px; padding:17px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div style="flex:1; min-width:0;">
+                    ${before ? `<span class="pill dark" style="margin-bottom:8px;">${ICONS.spark} Analisis AI</span>` : ''}
+                    <div style="font-size:18.5px; font-weight:800; line-height:1.2; letter-spacing:-0.02em;">Cek kondisi kulitmu hari ini</div>
+                    <p style="font-size:12px; color:#D4E8E0; margin-top:6px; line-height:1.42;">Deteksi jerawat, noda gelap & kemerahan dalam hitungan detik.</p>
+                    <button class="btn-light" data-go="camera" style="margin-top:13px; padding:9px 15px; border:0; color:#163B2F; font-weight:800;">
+                      ${ICONS.scan} Mulai Scan
+                    </button>
+                  </div>
+                  <div style="width:86px; height:104px; border-radius:18px; overflow:hidden; border:1.5px solid rgba(255,255,255,0.28); flex-shrink:0; position:relative;">
+                    <img src="../mobile/assets/photos/scan_portrait.jpg" alt="Pindai Wajah" style="width:100%;height:100%;object-fit:cover;" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Block 2: Unified Skin Journey + 7-Day Weekly Cadence Strip (Signature Move) -->
+              <div class="card" data-go="journey" style="cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:11px;">
+                  <div style="width:46px;height:46px;border-radius:14px;background:var(--mint);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <img src="../mobile/assets/3d/journey.png" alt="Journey" style="width:36px;height:36px;object-fit:contain;" />
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                      <strong style="font-size:15.5px; font-weight:800;">Skin Journey</strong>
+                      <span class="pill success" style="font-size:10.5px; padding:3px 8px; font-variant-numeric:tabular-nums;">Mgg 1</span>
+                    </div>
+                    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${state.historyItems.length} foto · 1 check-in tersimpan</div>
+                  </div>
+                  <span style="width:30px;height:30px;border-radius:50%;background:var(--surface-tint);display:flex;align-items:center;justify-content:center;color:var(--ink);">${ICONS.arrowR}</span>
+                </div>
+
+                ${before ? '' : `
+                <div class="cadence-grid">
+                  ${cadenceDays.map(c => `
+                    <div class="cadence-col">
+                      <span class="cadence-day ${c.today ? 'today' : ''}">${c.d}</span>
+                      <span class="cadence-dot ${c.done ? 'done' : c.today ? 'today' : ''}">${c.done ? ICONS.check : c.n}</span>
+                    </div>
+                  `).join('')}
+                </div>`}
+
+                <div style="margin-top:12px; background:var(--mist-bottom); border:1px solid rgba(210,223,217,0.8); border-radius:14px; padding:9px 12px; display:grid; grid-template-columns:1fr 1px 1fr; gap:10px; align-items:center;">
+                  <div>
+                    <div style="font-size:10.5px; color:var(--muted); font-weight:600;">Scan terakhir</div>
+                    <div style="font-size:12.5px; font-weight:800; color:var(--ink); margin-top:1px; font-variant-numeric:tabular-nums;">Hari ini · 08:09</div>
+                  </div>
+                  <div style="height:26px; background:var(--card-border);"></div>
+                  <div>
+                    <div style="font-size:10.5px; color:var(--muted); font-weight:600;">Check-in berikutnya</div>
+                    <div style="font-size:12.5px; font-weight:800; color:var(--primary); margin-top:1px; font-variant-numeric:tabular-nums;">27 Nov</div>
+                  </div>
+                </div>
+              </div>
+
+              ${before ? `
+              <!-- Extra redundant card only shown in Before mode -->
+              <div class="card card-sm" style="margin-top:12px; display:flex; align-items:center; gap:10px; opacity:.82;">
+                <div class="icon-tile">${ICONS.calendar}</div>
+                <div style="flex:1;"><strong style="font-size:13px;">Check-in mingguan (kartu duplikat lama)</strong><div style="font-size:11px;color:var(--muted);">Juga mengarah ke Journey</div></div>
+              </div>` : ''}
+
+              <!-- Block 3: Recent Activity with direct "Lihat semua" -> History -->
+              <div class="section-row" style="margin-top:22px;">
+                <div>
+                  <div class="section-title">Aktivitas Terbaru</div>
+                  <div class="section-sub">Hasil scan & check-in terakhirmu</div>
+                </div>
+                ${before ? '' : `<button class="link-btn" data-go="history" type="button">Lihat semua ${ICONS.arrowR}</button>`}
+              </div>
+              ${recentHtml}
+
+              <!-- Block 4: Compact Daily Tip (No Banned Eyebrow) -->
+              <div class="card card-sm" data-go="education" style="margin-top:18px; display:flex; align-items:center; gap:12px; cursor:pointer;">
+                <div style="width:52px;height:52px;border-radius:14px;background:var(--surface-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <img src="../mobile/assets/3d/serum.png" alt="Serum" style="width:42px; height:42px; object-fit:contain;" />
+                </div>
+                <div style="flex:1; min-width:0;">
+                  ${before ? `<div style="font-size:10px; font-weight:800; letter-spacing:.08em; color:var(--muted); margin-bottom:2px;">TIPS HARI INI</div>` : ''}
+                  <div style="font-size:14px; font-weight:800; color:var(--ink);">Pakai sunscreen setiap pagi</div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px; line-height:1.38;">Bantu cegah noda gelap tampak makin pekat.</div>
+                  <div style="font-size:12px; font-weight:700; color:var(--primary); margin-top:6px; display:inline-flex; align-items:center; gap:2px;">Baca edukasi lainnya ${ICONS.arrowR}</div>
+                </div>
+              </div>
+            </div>
+            ${bottomNav('home')}
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'education') {
+        const eduArticles = [
+          { slug: 'jerawat-tidak-hilang-semalam', topic: 'Jerawat', title: 'Mengapa jerawat tidak hilang dalam semalam?', summary: 'Perawatan butuh waktu, sementara memencet lesi menambah risiko iritasi dan bekas.', readTime: '3 menit', bg: 'var(--peach-soft)', fg: '#A35035' },
+          { slug: 'foto-dark-circle-konsisten', topic: 'Area mata', title: 'Cahaya foto bisa mengubah tampilan area bawah mata', summary: 'Bayangan, posisi wajah, dan pencahayaan perlu serupa sebelum dua foto dibandingkan.', readTime: '4 menit', bg: '#ECEBF6', fg: '#5D5994' },
+          { slug: 'redness-dan-iritasi', topic: 'Kemerahan', title: 'Saat kemerahan disertai rasa perih atau panas', summary: 'Keluhan yang dirasakan sama pentingnya dengan area kemerahan yang terlihat pada foto.', readTime: '3 menit', bg: 'var(--coral-soft)', fg: 'var(--coral)' },
+        ];
+        const eduTopics = ['Semua', 'Jerawat', 'Noda', 'Area mata', 'Kemerahan', 'Garis halus'];
+        const visibleList = state.eduTopic === 'Semua'
+          ? eduArticles
+          : eduArticles.filter(a => a.topic === state.eduTopic);
+        const featSaved = state.eduSavedSlugs.includes('sunscreen-setiap-hari');
+
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body">
+              <!-- Calm Read Masthead -->
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px;">
+                <div>
+                  <h2 style="font-size:22px; font-weight:800; letter-spacing:-0.02em; color:var(--ink); line-height:1.15;">
+                    ${before ? 'Edukasi' : 'Edukasi Kulit'}
+                  </h2>
+                  <p style="font-size:12px; color:var(--muted); margin-top:3px;">Panduan singkat berbasis rujukan dermatologi.</p>
+                </div>
+                ${before ? '' : `
+                <button type="button" data-toast="Menampilkan ${state.eduSavedSlugs.length} artikel tersimpan" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid var(--card-border);background:#FFFFFF;color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;">
+                  <span style="color:var(--primary);display:inline-flex;">${ICONS.bookmarkFilled}</span>${state.eduSavedSlugs.length}
+                </button>`}
+              </div>
+
+              <!-- Crisp Search Bar -->
+              <div class="input-box" style="margin-bottom:12px; padding:10px 13px; border-radius:${before ? '999px' : '15px'};">
+                <span style="color:var(--muted); display:inline-flex;">${ICONS.search}</span>
+                <span>Cari topik atau keluhan kulit...</span>
+              </div>
+
+              <!-- Topic Filter Chips -->
+              <div class="chip-wrap" style="margin-bottom:18px;">
+                ${eduTopics.map(t => `<button type="button" class="chip ${state.eduTopic === t ? 'active' : ''}" data-edu-topic="${t}" style="padding:6px 11px; font-size:11.5px;">${t}</button>`).join('')}
+              </div>
+
+              ${state.eduTopic === 'Semua' || state.eduTopic === 'Noda' ? `
+              <!-- Featured Reading Card (Deep Botanical Canopy) -->
+              <div style="font-size:16px; font-weight:800; letter-spacing:-0.015em; margin-bottom:10px;">Artikel rekomendasi</div>
+              <div class="${before ? 'card' : 'hero-dark-card'}" data-toast="Membuka lembar baca tenang · Sumber AAD" style="margin-bottom:20px; padding:17px; cursor:pointer;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="pill" style="background:${before ? 'var(--mint)' : 'var(--mint)'}; color:#163B2F; font-size:11px; padding:4px 9px;">Noda</span>
+                    <span style="font-size:11.5px; font-weight:600; color:${before ? 'var(--muted)' : '#D4E8E0'}; font-variant-numeric:tabular-nums;">4 menit baca</span>
+                  </div>
+                  <button type="button" data-toggle-bookmark="sunscreen-setiap-hari" style="width:32px;height:32px;border-radius:50%;border:0;background:${before ? '#FFFFFF' : 'rgba(255,255,255,0.16)'};color:${before ? 'var(--ink)' : '#FFFFFF'};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                    ${featSaved ? ICONS.bookmarkFilled : ICONS.bookmark}
+                  </button>
+                </div>
+                <div style="font-size:18px; font-weight:800; line-height:1.25; letter-spacing:-0.02em; color:${before ? 'var(--ink)' : '#FFFFFF'};">
+                  Sunscreen dan noda gelap: hubungan yang perlu kamu tahu
+                </div>
+                <p style="font-size:12px; line-height:1.45; color:${before ? 'var(--muted)' : '#D4E8E0'}; margin-top:6px;">
+                  Perlindungan UV membantu mencegah noda tampak makin gelap dan mendukung perawatan konsisten.
+                </p>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;">
+                  <span style="display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:${before ? 'var(--primary)' : '#FFFFFF'};color:${before ? '#FFFFFF' : '#163B2F'};font-size:12px;font-weight:800;">
+                    Baca artikel ${ICONS.arrowR}
+                  </span>
+                  <span style="font-size:10.5px; color:${before ? 'var(--muted)' : '#B5D2C7'}; font-weight:600;">AAD Guideline</span>
+                </div>
+              </div>` : ''}
+
+              <!-- Reading List -->
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span style="font-size:16px; font-weight:800; letter-spacing:-0.015em;">Jelajahi topik kulit</span>
+                <span class="pill neutral" style="font-variant-numeric:tabular-nums;">${visibleList.length} artikel</span>
+              </div>
+
+              ${visibleList.length === 0
+                ? `<div class="card card-sm" style="text-align:center; padding:22px 14px; font-size:12.5px; color:var(--muted);">Belum ada artikel tambahan di topik ini.</div>`
+                : visibleList.map(art => `
+                <div class="card card-sm" data-toast="Membuka: ${art.title}" style="margin-bottom:10px; display:flex; align-items:flex-start; gap:11px; cursor:pointer;">
+                  <div style="width:44px;height:44px;border-radius:13px;background:${art.bg};color:${art.fg};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    ${ICONS.edu}
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    ${before ? `<div style="font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:3px;">${art.topic.toUpperCase()} · ${art.readTime}</div>` : ''}
+                    <div style="font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.3;">${art.title}</div>
+                    <div style="font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${art.summary}</div>
+                    ${before ? '' : `
+                    <div style="display:flex; align-items:center; gap:7px; margin-top:8px;">
+                      <span style="background:${art.bg};color:${art.fg};font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;">${art.topic}</span>
+                      <span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;">${ICONS.clock} ${art.readTime}</span>
+                    </div>`}
+                  </div>
+                  <span style="color:var(--muted); padding-top:10px;">${ICONS.arrowR}</span>
+                </div>
+              `).join('')}
+            </div>
+            ${bottomNav('education')}
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'camera') {
+        return {
+          dark: true,
+          html: `
+            ${statusBar(true)}
+            <div class="screen-body cam-body">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:2px 4px 10px;">
+                <button class="circle-btn" data-go="home" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.15);color:#FFF;">${ICONS.back}</button>
+                <div style="text-align:center;">
+                  <div style="font-size:15px; font-weight:800;">Pindai Wajah</div>
+                  <div style="font-size:11px; color:#A8BCB5;">Pencahayaan merata · tanpa filter</div>
+                </div>
+                <span class="pill dark" style="font-size:10.5px;">YOLO11</span>
+              </div>
+
+              ${before ? `
+              <div style="background:rgba(255,255,255,0.08); border-radius:14px; padding:10px 12px; margin-bottom:8px; font-size:11px; line-height:1.45; color:#C4D6CF;">
+                <strong>Instruksi 1 (Lama):</strong> Pastikan wajah berada di tengah oval, lepas kacamata, hindari cahaya backlight, dan jangan bergerak saat kamera memindai.
+              </div>` : ''}
+
+              <!-- Spacious Viewfinder with 1 Dynamic Status Pill -->
+              <div class="cam-viewfinder">
+                <img src="../mobile/assets/photos/scan_portrait.jpg" alt="Preview Kamera" />
+                <div class="face-oval"></div>
+                ${before ? '' : `
+                <div style="position:absolute; top:14px; left:14px; right:14px; display:flex; justify-content:center;">
+                  <span style="background:rgba(20,33,29,0.82); backdrop-filter:blur(10px); color:#B8F3D7; border:1px solid rgba(123,226,181,0.4); padding:7px 13px; border-radius:999px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#6EE7B7;"></span>
+                    ${state.cameraAuto ? 'Posisi wajah pas · tahan 1 detik' : 'Mode manual · tekan tombol shutter'}
+                  </span>
+                </div>`}
+              </div>
+
+              <!-- Compact Bottom Controls -->
+              <div style="margin-top:${before ? '8px' : '12px'}; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:26px; padding:14px 16px 18px;">
+                ${before ? `
+                <p style="font-size:11px; color:#B4C6BF; text-align:center; line-height:1.4; margin-bottom:10px;">
+                  Instruksi 2 (Lama): Tahan kamera sejajar mata selama 2 detik atau tekan tombol shutter di bawah untuk mengambil foto manual.
+                </p>` : ''}
+                <div style="display:flex; justify-content:center; margin-bottom:14px;">
+                  <div style="display:inline-flex; background:rgba(0,0,0,0.3); border-radius:999px; padding:3px;">
+                    <button data-action="cam-auto" type="button" style="border:0;padding:6px 14px;border-radius:999px;font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;background:${state.cameraAuto ? '#E2F0EA' : 'transparent'};color:${state.cameraAuto ? '#14221E' : '#B5C8C1'};">Otomatis</button>
+                    <button data-action="cam-manual" type="button" style="border:0;padding:6px 14px;border-radius:999px;font-family:var(--sans);font-size:11.5px;font-weight:700;cursor:pointer;background:${!state.cameraAuto ? '#E2F0EA' : 'transparent'};color:${!state.cameraAuto ? '#14221E' : '#B5C8C1'};">Manual</button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-around;">
+                  <button class="circle-btn" data-go="result" style="width:46px;height:46px;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.16);color:#FFF;" title="Galeri">${ICONS.gallery}</button>
+                  <button data-go="result" data-toast="Analisis on-device selesai · 3 temuan" style="width:68px;height:68px;border-radius:50%;border:4px solid #7BE2B5;background:#FFFFFF;cursor:pointer;box-shadow:0 0 0 4px rgba(123,226,181,0.2);"></button>
+                  <button class="circle-btn" data-toast="Kamera dibalik" style="width:46px;height:46px;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.16);color:#FFF;" title="Putar kamera">${ICONS.flip}</button>
+                </div>
+              </div>
+            </div>
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'result') {
+        const labels = before
+          ? [['Acne', 3, 86, '#C47152'], ['PIH', 2, 74, '#8E6316'], ['Dark Circle', 1, 68, '#386B79']]
+          : [['Jerawat (Acne)', 3, 86, '#C47152'], ['Noda Gelap (PIH)', 2, 74, '#8E6316'], ['Lingkar Mata', 1, 68, '#386B79']];
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body no-nav" style="padding-bottom:92px;">
+              <div class="page-header">
+                <button class="circle-btn" data-go="home">${ICONS.back}</button>
+                <div style="flex:1;">
+                  <h2>Hasil Analisis</h2>
+                  <p>20 Nov 2026 · 3 jenis temuan visual</p>
+                </div>
+                ${before ? '' : `<span class="pill amber">Siap disimpan</span>`}
+              </div>
+
+              <!-- Photo with Face ROI Overlay -->
+              <div style="position:relative; height:210px; border-radius:24px; overflow:hidden; margin-bottom:14px; border:2px solid #FFF; box-shadow:var(--shadow-card);">
+                <img src="../mobile/assets/photos/scan_portrait.jpg" alt="Hasil Scan" style="width:100%;height:100%;object-fit:cover;" />
+                <div class="det-dot" style="top:38%; left:44%;"></div>
+                <div class="det-dot" style="top:49%; left:54%; border-color:#D49B35; background:rgba(212,155,53,0.22);"></div>
+                <div style="position:absolute; left:12px; bottom:12px; right:12px; display:flex; align-items:center; justify-content:space-between;">
+                  <span class="pill" style="background:rgba(255,255,255,0.92);">Jenis kulit: Kombinasi</span>
+                  <button class="pill" data-go="ai" style="background:var(--primary);color:#FFF;border:0;cursor:pointer;">${ICONS.spark} Rekomendasi AI</button>
+                </div>
+              </div>
+
+              <!-- Unified Indonesian Findings Card -->
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <strong style="font-size:15px; font-weight:800;">Temuan Visual</strong>
+                  <span class="pill neutral">On-device LiteRT</span>
+                </div>
+                ${labels.map(([name, cnt, conf, color]) => `
+                  <div class="metric-row">
+                    <div style="flex:1;">
+                      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                        <span>${name}</span>
+                        <span style="color:var(--ink);">${cnt} titik</span>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill" style="width:${conf}%; background:${color};"></div></div>
+                      <div style="font-size:11px; color:var(--muted); margin-top:3px;">Keyakinan AI ${conf}%</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="card card-sm" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                  <strong style="font-size:13.5px;">Rekomendasi Perawatan AI</strong>
+                  <div style="font-size:11.5px; color:var(--muted);">Rutinitas personal dari Gemini 3.5 Flash</div>
+                </div>
+                <button class="btn-primary" data-go="ai" style="width:auto; padding:9px 14px; font-size:12px;">Buka</button>
+              </div>
+            </div>
+
+            <!-- Clear Sticky Save Action Bar -->
+            <div style="position:absolute; left:0; right:0; bottom:0; padding:12px 16px 22px; background:rgba(244,247,245,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--card-border); display:flex; gap:10px; z-index:20;">
+              <button class="btn-light" data-go="camera" style="flex:1;">Ulangi</button>
+              <button class="btn-primary" data-action="save-scan" style="flex:2;">
+                ${ICONS.check} ${before ? 'Simpan' : 'Simpan ke Riwayat'}
+              </button>
+            </div>
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'ai') {
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body" style="${before ? 'padding-bottom:130px;' : ''}">
+              <div class="page-header">
+                <button class="circle-btn" data-go="result">${ICONS.back}</button>
+                <div style="flex:1;">
+                  <h2>Rekomendasi AI</h2>
+                  <p>Gemini 3.5 Flash · Tersimpan di Supabase</p>
+                </div>
+                ${before ? '' : `<button class="circle-btn" data-toast="Memperbarui rekomendasi AI dari Gemini..." title="Muat ulang AI">${ICONS.refresh}</button>`}
+              </div>
+
+              <div class="hero-dark-card" style="margin-bottom:14px; padding:16px;">
+                <span class="pill dark" style="margin-bottom:8px;">${ICONS.spark} Ringkasan Personal</span>
+                <p style="font-size:13px; line-height:1.55; color:#EAF4F0;">
+                  Kulit bertipe <strong>Kombinasi</strong> dengan 3 titik jerawat aktif dan 2 noda gelap (PIH). Prioritaskan pembersih lembut, kontrol sebum ringan, serta sunscreen rutin tiap pagi.
+                </p>
+              </div>
+
+              <div class="card" style="margin-bottom:12px;">
+                <strong style="font-size:14.5px; font-weight:800;">Rutinitas Disarankan</strong>
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+                  ${[
+                    ['1', 'Pembersih Lembut', 'Pagi & Malam', 'Ceramide · Glycerin'],
+                    ['2', 'Serum Penenang & Pori', 'Pagi & Malam', 'Niacinamide 5% · Centella'],
+                    ['3', 'Pelembap Gel Ringan', 'Pagi & Malam', 'Hyaluronic Acid · Squalane'],
+                    ['4', 'Sunscreen SPF 30+', 'Pagi Hari', 'Non-komedogenik'],
+                  ].map(([n, t, w, ing]) => `
+                    <div style="display:flex; gap:10px; align-items:flex-start;">
+                      <span style="width:24px;height:24px;border-radius:8px;background:var(--mint);color:var(--ink);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${n}</span>
+                      <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; gap:6px;">
+                          <strong style="font-size:13px;">${t}</strong>
+                          <span style="font-size:10.5px; font-weight:700; color:var(--aqua-deep);">${w}</span>
+                        </div>
+                        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${ing}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="card card-sm">
+                <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;">Bahan Aktif Utama</div>
+                <div class="chip-wrap">
+                  <span class="pill success">✓ Niacinamide</span>
+                  <span class="pill success">✓ Salicylic Acid</span>
+                  <span class="pill success">✓ Centella Asiatica</span>
+                  <span class="pill coral">✕ Scrub Kasar</span>
+                  <span class="pill coral">✕ Alkohol Tinggi</span>
+                </div>
+                <p style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.45;">
+                  Bukan diagnosis medis. Konsultasikan ke dokter kulit jika iritasi berlanjut.
+                </p>
+              </div>
+            </div>
+            ${before ? `
+            <div style="position:absolute; left:0; right:0; bottom:84px; padding:10px 16px; background:rgba(244,247,245,0.95); border-top:1px solid var(--card-border); z-index:19;">
+              <button class="btn-light" data-go="result" style="width:100%;">← Kembali ke hasil analisis (footer duplikat lama)</button>
+            </div>` : ''}
+            ${bottomNav('ai')}
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'history') {
+        const listHtml = loading
+          ? (before
+              ? `<div class="card" style="text-align:center; padding:32px 18px;">
+                   <div style="font-size:15px; font-weight:800;">Belum ada aktivitas</div>
+                   <p style="font-size:12px; color:var(--coral); margin-top:6px;">(Sebelum revisi: langsung tampil kosong saat Supabase masih memuat data)</p>
+                 </div>`
+              : renderShimmerCards(4, 78))
+          : state.historyItems.length === 0
+            ? `<div class="card" style="text-align:center; padding:32px 18px;">
+                 <div style="font-size:15px; font-weight:800;">Belum ada riwayat</div>
+                 <p style="font-size:12.5px; color:var(--muted); margin-top:4px;">Mulai scan wajah untuk menyimpan riwayatmu di Supabase.</p>
+                 <button class="btn-primary" data-go="camera" style="margin-top:14px;">Mulai Scan</button>
+               </div>`
+            : state.historyItems.map(item => `
+                <div class="card card-sm" style="margin-bottom:10px; display:flex; align-items:center; gap:11px;">
+                  <img src="../mobile/assets/photos/scan_portrait.jpg" data-go="result" style="width:54px;height:54px;border-radius:14px;object-fit:cover;flex-shrink:0;cursor:pointer;" />
+                  <div style="flex:1; min-width:0; cursor:pointer;" data-go="result">
+                    <div style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
+                    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${item.date}</div>
+                    ${before ? '' : `
+                    <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                      <span class="pill ${item.tone}" style="font-size:10px; padding:3px 8px;">${item.count}</span>
+                      <span class="pill neutral" style="font-size:10px; padding:3px 8px;">${item.skinType}</span>
+                    </div>`}
+                  </div>
+                  ${before ? `<span style="color:var(--muted);">${ICONS.arrowR}</span>` : `
+                  <button class="circle-btn delete-scan-btn" data-delete-id="${item.id}" data-delete-title="${item.title}" title="Hapus scan" style="width:34px;height:34px;color:var(--coral);border-color:#F2D5D8;background:var(--coral-soft);">
+                    ${ICONS.trash}
+                  </button>`}
+                </div>
+              `).join('');
+
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body">
+              <div class="page-header">
+                <button class="circle-btn" data-go="home">${ICONS.back}</button>
+                <div style="flex:1;">
+                  <h2>Riwayat Kulit</h2>
+                  <p>Tersinkron otomatis ke Supabase</p>
+                </div>
+                <button class="circle-btn" data-toast="Filter tanggal dibuka" title="Filter tanggal">${ICONS.calendar}</button>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <span style="font-size:14px; font-weight:800;">Aktivitas Tercatat (${loading ? '...' : state.historyItems.length})</span>
+                <span class="pill neutral">↓ Terbaru</span>
+              </div>
+
+              ${listHtml}
+            </div>
+            ${bottomNav('home')}
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      if (id === 'journey') {
+        const topics = before
+          ? ['Acne', 'PIH', 'Dark Circle', 'Redness', 'Wrinkle']
+          : ['Jerawat', 'Noda Gelap', 'Lingkar Mata', 'Kemerahan', 'Garis Halus'];
+        return {
+          dark: false,
+          html: `
+            ${statusBar()}
+            <div class="screen-body">
+              <div class="page-header">
+                <button class="circle-btn" data-go="home">${ICONS.back}</button>
+                <div style="flex:1;">
+                  <h2>Skin Journey</h2>
+                  <p>Perjalanan Kulit · November 2026</p>
+                </div>
+                <span class="pill success">Aktif</span>
+              </div>
+
+              ${loading ? renderShimmerCards(3, 108) : `
+              <!-- Unified Condition Chips (Indonesian) -->
+              <div class="chip-wrap" style="margin-bottom:14px;">
+                ${topics.map(t => `<button type="button" class="chip ${state.selectedTopic === t || (before && t === 'Acne') ? 'active' : ''}" data-topic="${t}">${t}</button>`).join('')}
+              </div>
+
+              <!-- Trend Graph Card -->
+              <div class="card" style="margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <div>
+                    <strong style="font-size:14.5px; font-weight:800;">Tren ${before ? 'Acne' : state.selectedTopic}</strong>
+                    <div style="font-size:11.5px; color:var(--muted);">Jumlah titik terdeteksi per sesi</div>
+                  </div>
+                  <span class="pill success">↓ Membaik</span>
+                </div>
+                <svg viewBox="0 0 300 115" style="width:100%; height:115px; display:block;">
+                  <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3D8B68" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#3D8B68" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="16" y1="25" x2="286" y2="25" stroke="#E7EFEA" stroke-dasharray="4 4" />
+                  <line x1="16" y1="60" x2="286" y2="60" stroke="#E7EFEA" stroke-dasharray="4 4" />
+                  <line x1="16" y1="92" x2="286" y2="92" stroke="#E7EFEA" />
+                  <path d="M26 30 L110 42 L195 58 L274 74 L274 92 L26 92 Z" fill="url(#areaGrad)" />
+                  <path d="M26 30 L110 42 L195 58 L274 74" fill="none" stroke="#2F744B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="26" cy="30" r="5" fill="#FFFFFF" stroke="#2F744B" stroke-width="2.5" />
+                  <circle cx="110" cy="42" r="5" fill="#FFFFFF" stroke="#2F744B" stroke-width="2.5" />
+                  <circle cx="195" cy="58" r="5" fill="#FFFFFF" stroke="#2F744B" stroke-width="2.5" />
+                  <circle cx="274" cy="74" r="5.5" fill="#2F744B" stroke="#FFFFFF" stroke-width="2" />
+                  <text x="18" y="108" font-size="10" fill="#52635D" font-weight="600">Mgg 1</text>
+                  <text x="98" y="108" font-size="10" fill="#52635D" font-weight="600">Mgg 2</text>
+                  <text x="183" y="108" font-size="10" fill="#52635D" font-weight="600">Mgg 3</text>
+                  <text x="256" y="108" font-size="10" fill="#17231F" font-weight="800">Hari ini</text>
+                </svg>
+              </div>
+
+              <!-- Journey Card -->
+              <div class="card card-sm" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+                <div>
+                  <strong style="font-size:13.5px;">Perjalanan Aktif · Nov 2026</strong>
+                  <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${state.historyItems.length} foto · 1 check-in · Tersinkron ✓</div>
+                </div>
+                <button class="btn-primary" data-go="camera" style="width:auto; padding:8px 13px; font-size:12px;">+ Scan</button>
+              </div>
+
+              <!-- Check-in Timeline -->
+              <div style="font-size:12.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:14px 0 8px;">Riwayat Check-in</div>
+              <div class="card card-sm" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" data-go="result">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <span style="width:10px;height:10px;border-radius:50%;background:var(--success);flex-shrink:0;"></span>
+                    <div>
+                      <div style="font-size:12.5px; font-weight:800;">Hari ini · 08:09</div>
+                      <div style="font-size:11px; color:var(--muted);">3 temuan · Kombinasi</div>
+                    </div>
+                  </div>
+                  <span class="pill success" style="font-size:10px;">Tersinkron</span>
+                </div>
+                <div style="height:1px; background:#EAF0ED;"></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;" data-go="result">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <span style="width:10px;height:10px;border-radius:50%;background:var(--aqua-deep);flex-shrink:0;"></span>
+                    <div>
+                      <div style="font-size:12.5px; font-weight:800;">13 Nov · 19:20</div>
+                      <div style="font-size:11px; color:var(--muted);">5 temuan · Baseline awal</div>
+                    </div>
+                  </div>
+                  <span class="pill neutral" style="font-size:10px;">Mgg 1</span>
+                </div>
+              </div>
+              `}
+            </div>
+            ${bottomNav('journey')}
+            <div class="home-indicator"></div>
+          `,
+        };
+      }
+
+      // profile
+      return {
+        dark: false,
+        html: `
+          ${statusBar()}
+          <div class="screen-body">
+            <div class="page-header">
+              <div style="flex:1;">
+                <h2>Profil Saya</h2>
+                <p>Akun & sinkronisasi Supabase</p>
+              </div>
+              <span class="pill success">${ICONS.check} Google</span>
+            </div>
+
+            <div class="card" style="text-align:center; padding:20px 16px;">
+              <img src="../mobile/assets/3d/avatar.png" alt="Avatar" style="width:76px;height:76px;border-radius:50%;background:var(--aqua);border:3px solid #FFF;box-shadow:var(--shadow-card);margin:0 auto 10px;display:block;" />
+              <div style="font-size:20px; font-weight:800; letter-spacing:-0.02em; color:var(--ink); line-height:1.2;">
+                ${before ? 'Alea Kucing' : 'Muchammad Ibrahim'}
+              </div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">
+                ${before ? 'alea.kucing@email.com' : 'ibra.dev@gmail.com'}
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px;">
+                <div style="background:var(--primary); color:#FFF; border-radius:16px; padding:10px 6px;">
+                  <div style="font-size:18px; font-weight:800;">1</div>
+                  <div style="font-size:10.5px; opacity:.8;">Perjalanan</div>
+                </div>
+                <div style="background:#F3F7F5; border-radius:16px; padding:10px 6px;">
+                  <div style="font-size:18px; font-weight:800;">${state.historyItems.length}</div>
+                  <div style="font-size:10.5px; color:var(--muted);">Sesi Foto</div>
+                </div>
+                <div style="background:#F3F7F5; border-radius:16px; padding:10px 6px;">
+                  <div style="font-size:18px; font-weight:800;">1</div>
+                  <div style="font-size:10.5px; color:var(--muted);">Check-in</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-row" style="margin-top:16px;">
+              <div class="section-title" style="font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);">Data Akun</div>
+            </div>
+            <div class="card card-sm" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="icon-tile" style="width:36px;height:36px;">${ICONS.mail}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:11px; color:var(--muted); font-weight:600;">Alamat Email</div>
+                  <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${before ? 'alea.kucing@email.com' : 'ibra.dev@gmail.com'}</div>
+                </div>
+                ${before ? `<span class="pill neutral">Edit ✎</span>` : `<span class="pill success" style="font-size:10px;">Terverifikasi</span>`}
+              </div>
+              <div style="height:1px; background:#EAF0ED;"></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="icon-tile blue" style="width:36px;height:36px;">${ICONS.phone}</div>
+                <div style="flex:1;">
+                  <div style="font-size:11px; color:var(--muted); font-weight:600;">Nomor Telepon</div>
+                  <div style="font-size:13px; font-weight:700;">${before ? '+62 812-3456-7890' : 'Belum diisi'}</div>
+                </div>
+                <span class="pill neutral" style="font-size:10.5px;">Ubah</span>
+              </div>
+            </div>
+
+            <button class="btn-light" data-go="login" data-toast="Menyimpan data tertunda ke Supabase lalu keluar..." style="width:100%; margin-top:14px; color:var(--coral); border-color:#F2D5D8; background:var(--coral-soft);">
+              Keluar
+            </button>
+          </div>
+          ${bottomNav('profile')}
+          <div class="home-indicator"></div>
+        `,
+      };
+    }
+
+    // ── Toast Helper ──
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('phoneToast');
+      el.innerHTML = `<span style="color:#6EE7B7;">${ICONS.check}</span><span>${msg}</span>`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // ── Render Orchestration ──
+    function renderAll() {
+      document.body.classList.toggle('compare-before', state.beforeMode);
+
+      // Left Nav
+      const navEl = document.getElementById('screenNav');
+      navEl.innerHTML = SCREENS.map(s => `
+        <button class="screen-nav-btn ${state.screen === s.id ? 'active' : ''}" data-select-screen="${s.id}" type="button">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="screen-num">${s.num}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</span>
+          </span>
+          <span class="screen-tag">${s.tag}</span>
+        </button>
+      `).join('');
+
+      // Active Phone Screen
+      const active = renderScreen(state.screen);
+      const screenEl = document.getElementById('activePhoneScreen');
+      screenEl.className = `phone-screen ${active.dark ? 'dark-cam' : ''}`;
+      screenEl.innerHTML = active.html;
+
+      // Right Inspector
+      const meta = SCREENS.find(s => s.id === state.screen);
+      document.getElementById('inspectorHeader').textContent = `Detail Revisi UI/UX — ${meta.num} · ${meta.name}`;
+      document.getElementById('inspectorIntro').textContent = meta.intro;
+      document.getElementById('inspectorList').innerHTML = meta.revisions.map(r => `
+        <div class="rev-item">
+          <strong><span class="badge-p">${r.p}</span> ${r.title}</strong>
+          <p>${r.desc}</p>
+        </div>
+      `).join('');
+
+      // Gallery Grid
+      const gridEl = document.getElementById('galleryGrid');
+      gridEl.innerHTML = SCREENS.map(s => {
+        const rendered = renderScreen(s.id);
+        return `
+          <div class="gallery-slot">
+            <div class="gallery-caption">
+              <span class="screen-tag">${s.num}</span>
+              <span>${s.name}</span>
+            </div>
+            <div class="mini-phone" data-open-from-gallery="${s.id}">
+              <div class="phone-screen ${rendered.dark ? 'dark-cam' : ''}">${rendered.html}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bindScreenEvents();
+    }
+
+    function bindScreenEvents() {
+      document.querySelectorAll('[data-select-screen]').forEach(btn => {
+        btn.onclick = () => {
+          state.screen = btn.dataset.selectScreen;
+          renderAll();
+        };
+      });
+
+      // Scope interactive phone events to activePhoneScreen (gallery phones open proto mode)
+      const phone = document.getElementById('activePhoneScreen');
+
+      phone.querySelectorAll('[data-go]').forEach(el => {
+        el.onclick = () => {
+          if (el.dataset.toast) showToast(el.dataset.toast);
+          state.screen = el.dataset.go;
+          renderAll();
+        };
+      });
+
+      phone.querySelectorAll('[data-toast]:not([data-go])').forEach(el => {
+        el.onclick = () => showToast(el.dataset.toast);
+      });
+
+      document.querySelectorAll('[data-open-from-gallery]').forEach(el => {
+        el.onclick = () => {
+          state.screen = el.dataset.openFromGallery;
+          setViewMode('proto');
+        };
+      });
+
+      phone.querySelectorAll('[data-topic]').forEach(el => {
+        el.onclick = () => {
+          state.selectedTopic = el.dataset.topic;
+          renderAll();
+        };
+      });
+
+      phone.querySelectorAll('[data-edu-topic]').forEach(el => {
+        el.onclick = () => {
+          state.eduTopic = el.dataset.eduTopic;
+          renderAll();
+        };
+      });
+
+      phone.querySelectorAll('[data-toggle-bookmark]').forEach(el => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const slug = el.dataset.toggleBookmark;
+          if (state.eduSavedSlugs.includes(slug)) {
+            state.eduSavedSlugs = state.eduSavedSlugs.filter(s => s !== slug);
+            showToast('Dihapus dari artikel tersimpan');
+          } else {
+            state.eduSavedSlugs = [...state.eduSavedSlugs, slug];
+            showToast('Artikel disimpan untuk dibaca nanti');
+          }
+          renderAll();
+        };
+      });
+
+      const autoBtn = phone.querySelector('[data-action="cam-auto"]');
+      const manBtn = phone.querySelector('[data-action="cam-manual"]');
+      if (autoBtn) autoBtn.onclick = () => { state.cameraAuto = true; renderAll(); };
+      if (manBtn) manBtn.onclick = () => { state.cameraAuto = false; renderAll(); };
+
+      const saveBtn = phone.querySelector('[data-action="save-scan"]');
+      if (saveBtn) {
+        saveBtn.onclick = () => {
+          const id = 'scan-' + Date.now();
+          state.historyItems.unshift({
+            id,
+            title: 'Jerawat & Noda Gelap (PIH)',
+            date: 'Baru saja',
+            skinType: 'Kombinasi',
+            count: '3 temuan',
+            tone: 'peach',
+            saved: true,
+          });
+          state.screen = 'history';
+          renderAll();
+          showToast('Scan tersimpan tuntas ke Riwayat & Supabase ✓');
+        };
+      }
+
+      phone.querySelectorAll('.delete-scan-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          state.pendingDeleteId = btn.dataset.deleteId;
+          document.getElementById('deleteDialogTarget').textContent = btn.dataset.deleteTitle;
+          document.getElementById('deleteDialog').showModal();
+        };
+      });
+    }
+
+    // ── Studio Mode Switchers ──
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById('btnModeProto').classList.toggle('active', mode === 'proto');
+      document.getElementById('btnModeGallery').classList.toggle('active', mode === 'gallery');
+      document.getElementById('protoWorkspace').classList.toggle('hidden', mode !== 'proto');
+      document.getElementById('galleryView').classList.toggle('hidden', mode !== 'gallery');
+      renderAll();
+    }
+
+    document.getElementById('btnModeProto').onclick = () => setViewMode('proto');
+    document.getElementById('btnModeGallery').onclick = () => setViewMode('gallery');
+
+    document.getElementById('btnAfter').onclick = () => {
+      state.beforeMode = false;
+      document.getElementById('btnAfter').classList.add('active');
+      document.getElementById('btnBefore').classList.remove('active');
+      renderAll();
+    };
+    document.getElementById('btnBefore').onclick = () => {
+      state.beforeMode = true;
+      document.getElementById('btnBefore').classList.add('active');
+      document.getElementById('btnAfter').classList.remove('active');
+      renderAll();
+    };
+
+    document.getElementById('btnLoadingSim').onclick = () => {
+      state.loadingSim = !state.loadingSim;
+      document.getElementById('btnLoadingSim').classList.toggle('active', state.loadingSim);
+      renderAll();
+    };
+
+    // Native Dialog Light-Dismiss & Actions
+    const dlg = document.getElementById('deleteDialog');
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    document.getElementById('cancelDeleteBtn').onclick = () => dlg.close();
+    document.getElementById('confirmDeleteBtn').onclick = () => {
+      state.historyItems = state.historyItems.filter(i => i.id !== state.pendingDeleteId);
+      state.pendingDeleteId = null;
+      dlg.close();
+      renderAll();
+      showToast('Riwayat scan berhasil dihapus dari Supabase');
+    };
+
+    // Spinner keyframes injection
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+    document.head.appendChild(styleSheet);
+
+    renderAll();
+  </script>
+</body>
+</html>

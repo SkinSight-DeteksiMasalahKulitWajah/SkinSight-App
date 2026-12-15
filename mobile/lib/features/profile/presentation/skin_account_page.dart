@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/api/supabase_direct.dart';
@@ -52,7 +53,7 @@ class SkinAccountPage extends StatelessWidget {
                             SkinNotice(
                               dense: true,
                               tone: SkinTone.neutral,
-                              icon: Icons.lock_outline_rounded,
+                              icon: LucideIcons.lock,
                               message:
                                   'Data akunmu hanya dipakai untuk menyimpan '
                                   'riwayat dan perjalanan kulitmu.',
@@ -146,7 +147,7 @@ class _AccountSummary extends StatelessWidget {
                 const SizedBox(height: 8),
                 const SkinPill(
                   label: 'Akun SkinSight',
-                  icon: Icons.verified_rounded,
+                  icon: LucideIcons.badgeCheck,
                   dense: true,
                 ),
               ],
@@ -174,14 +175,14 @@ class _PersonalDataCard extends StatelessWidget {
             children: [
               _ProfileField(
                 editKey: const Key('edit-profile-name'),
-                icon: Icons.person_outline_rounded,
+                icon: LucideIcons.user,
                 label: 'Nama',
                 value: profile.name,
                 onEdit: () => _editValue(
                   context,
                   title: 'Ubah nama',
                   label: 'Nama lengkap',
-                  icon: Icons.person_outline_rounded,
+                  icon: LucideIcons.user,
                   initialValue: profile.name,
                   onSaved: context.read<ProfileData>().updateName,
                 ),
@@ -189,14 +190,14 @@ class _PersonalDataCard extends StatelessWidget {
               const _FieldDivider(),
               _ProfileField(
                 editKey: const Key('edit-profile-phone'),
-                icon: Icons.phone_outlined,
+                icon: LucideIcons.phone,
                 label: 'Nomor telepon',
                 value: profile.phone.isEmpty ? 'Belum diisi' : profile.phone,
                 onEdit: () => _editValue(
                   context,
                   title: 'Ubah nomor telepon',
                   label: 'Nomor telepon',
-                  icon: Icons.phone_outlined,
+                  icon: LucideIcons.phone,
                   initialValue: profile.phone,
                   keyboardType: TextInputType.phone,
                   onSaved: context.read<ProfileData>().updatePhone,
@@ -228,7 +229,7 @@ class _SecurityCard extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: _ProfileField(
             editKey: const Key('edit-profile-password'),
-            icon: Icons.lock_outline_rounded,
+            icon: LucideIcons.lock,
             label: 'Password',
             value: '••••••••••••',
             onEdit: () => _editPassword(context),
@@ -275,7 +276,7 @@ class _ReadOnlyEmailField extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         children: [
-          const SkinIconTile(icon: Icons.mail_outline_rounded, size: 40),
+          const SkinIconTile(icon: LucideIcons.mail, size: 40),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -383,7 +384,7 @@ class _ProfileField extends StatelessWidget {
                 key: editKey,
                 tooltip: 'Edit $label',
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 20),
+                icon: const Icon(LucideIcons.pencil, size: 20),
                 color: SkinTokens.primary,
               ),
             ],
@@ -557,7 +558,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      icon: const SkinIconTile(icon: Icons.lock_outline_rounded, size: 48),
+      icon: const SkinIconTile(icon: LucideIcons.lock, size: 48),
       title: const Text('Ubah password'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

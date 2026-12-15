@@ -155,5 +155,104 @@ void main() {
       friendlyAuthError(const AuthException('email_provider_disabled')),
       contains('belum diaktifkan'),
     );
+    expect(
+      friendlyAuthError(AuthSessionMissingException()),
+      contains('Sesi pemulihan password sudah habis'),
+    );
+    expect(
+      friendlyAuthError(
+        AuthWeakPasswordException(
+          message: 'weak',
+          statusCode: '422',
+          reasons: const ['short'],
+        ),
+      ),
+      contains('Password terlalu lemah'),
+    );
+    expect(
+      friendlyAuthError(
+        const AuthException(
+          'New password should be different from the old password.',
+        ),
+      ),
+      'Password baru harus berbeda dari password sebelumnya.',
+    );
+    expect(
+      friendlyAuthError(
+        const AuthPKCEGrantCodeExchangeError('Code verifier could not be found'),
+      ),
+      contains('kedaluwarsa atau tidak valid'),
+    );
+    expect(
+      friendlyAuthError(const AuthException('otp_expired')),
+      contains('kedaluwarsa atau tidak valid'),
+    );
+  });
+
+  test('validateNewPasswordInput dan validateNewPassword menolak input pendek',
+      () {
+    expect(validateNewPasswordInput(''), 'Password baru perlu diisi.');
+    expect(validateNewPasswordInput(null), 'Password baru perlu diisi.');
+    expect(validateNewPasswordInput('12345'), 'Password minimal 6 karakter.');
+    expect(validateNewPasswordInput('123456'), isNull);
+
+    expect(() => validateNewPassword(''), throwsArgumentError);
+    expect(() => validateNewPassword('12345'), throwsArgumentError);
+    expect(() => validateNewPassword('rahasia123'), returnsNormally);
+  });
+
+  test('FakeAuthService updatePassword memperbarui password dan sesi',
+      () async {
+    final auth = FakeAuthService();
+    await expectLater(
+      () => auth.updatePassword('12345'),
+      throwsArgumentError,
+    );
+
+    await auth.requestPasswordReset('alea@skinsight.id');
+    await auth.updatePassword('passwordBaru123');
+    expect(auth.updatedPasswords, ['passwordBaru123']);
+    expect(auth.isAuthenticated, isTrue);
+
+    await auth.signOut();
+    await auth.signIn(email: 'alea@skinsight.id', password: 'passwordBaru123');
+    expect(auth.isAuthenticated, isTrue);
+  });
+
+  test('FakeAuthService updatePassword meneruskan simulatedUpdatePasswordError',
+      () async {
+    final auth = FakeAuthService(
+      simulatedUpdatePasswordError:
+          Exception('Password baru harus berbeda dari password sebelumnya.'),
+    );
+    await expectLater(
+      () => auth.updatePassword('passwordBaru123'),
+      throwsA(
+        isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('harus berbeda'),
+        ),
+      ),
+    );
+  });
+
+  test('SupabaseAuthService updatePassword aman saat belum terinisialisasi',
+      () async {
+    final auth = SupabaseAuthService();
+    await expectLater(
+      () => auth.updatePassword('123'),
+      throwsArgumentError,
+    );
+    await expectLater(
+      () => auth.updatePassword('passwordBaru123'),
+      throwsA(
+        isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('mode lokal/offline'),
+        ),
+      ),
+    );
   });
 }

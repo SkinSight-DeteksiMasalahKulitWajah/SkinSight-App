@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/api/cloud_sync.dart';
@@ -105,7 +106,7 @@ class _EmbeddedProfileHeader extends StatelessWidget {
             Expanded(
               child: Text('Profil', style: SkinTokens.title),
             ),
-            SkinIconTile(icon: Icons.person_outline_rounded, size: 44),
+            SkinIconTile(icon: LucideIcons.user, size: 44),
           ],
         ),
       );
@@ -117,15 +118,36 @@ class _IdentitySection extends StatelessWidget {
   const _IdentitySection({required this.compact});
 
   Future<void> _pickPhoto(BuildContext context, ImageSource source) async {
-    final image = await ImagePicker().pickImage(
-      source: source,
-      imageQuality: 88,
-      maxWidth: 1200,
-    );
-    if (image == null) return;
-    final bytes = await image.readAsBytes();
-    if (!context.mounted) return;
-    context.read<ProfileData>().updatePhoto(bytes);
+    try {
+      final image = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1024,
+      );
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      if (!context.mounted) return;
+      final synced = await context.read<ProfileData>().updatePhoto(bytes);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            synced
+                ? 'Foto profil berhasil disimpan.'
+                : 'Foto tersimpan di perangkat dan akan disinkronkan saat online.',
+          ),
+        ),
+      );
+    } on Object catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Gagal mengambil foto. Pastikan izin kamera atau galeri aktif.',
+          ),
+        ),
+      );
+    }
   }
 
   void _showPhotoSource(BuildContext context) {
@@ -150,7 +172,7 @@ class _IdentitySection extends StatelessWidget {
                   Expanded(
                     child: _PhotoSourceTile(
                       key: const Key('profile-photo-camera'),
-                      icon: Icons.photo_camera_outlined,
+                      icon: LucideIcons.camera,
                       label: 'Ambil foto',
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -162,7 +184,7 @@ class _IdentitySection extends StatelessWidget {
                   Expanded(
                     child: _PhotoSourceTile(
                       key: const Key('profile-photo-gallery'),
-                      icon: Icons.photo_library_outlined,
+                      icon: LucideIcons.images,
                       label: 'Pilih dari galeri',
                       tone: SkinTone.info,
                       onTap: () {
@@ -256,7 +278,7 @@ class _IdentitySection extends StatelessWidget {
                           width: 38,
                           height: 38,
                           child: Icon(
-                            Icons.photo_camera_rounded,
+                            LucideIcons.camera,
                             color: Colors.white,
                             size: 18,
                           ),
@@ -284,7 +306,7 @@ class _IdentitySection extends StatelessWidget {
           const SizedBox(height: 6),
           const SkinPill(
             label: 'Akun SkinSight',
-            icon: Icons.verified_rounded,
+            icon: LucideIcons.badgeCheck,
           ),
           const SizedBox(height: 18),
           const _JourneyStats(),
@@ -406,7 +428,7 @@ class _AccountEntry extends StatelessWidget {
           child: Row(
             children: [
               const SkinIconTile(
-                icon: Icons.badge_outlined,
+                icon: LucideIcons.idCard,
                 size: 42,
               ),
               const SizedBox(width: 13),
@@ -439,7 +461,7 @@ class _AccountEntry extends StatelessWidget {
               const SkinPill(label: 'Ubah', dense: true),
               const SizedBox(width: 4),
               const Icon(
-                Icons.chevron_right_rounded,
+                LucideIcons.chevronRight,
                 color: SkinTokens.subtle,
               ),
             ],
@@ -557,7 +579,7 @@ class _SupportLinks extends StatelessWidget {
             children: [
               _SupportLink(
                 key: const Key('profile-open-help'),
-                icon: Icons.help_outline_rounded,
+                icon: LucideIcons.circleQuestionMark,
                 tone: SkinTone.info,
                 label: 'Bantuan',
                 subtitle: 'Pusat bantuan dan pertanyaan umum',
@@ -566,7 +588,7 @@ class _SupportLinks extends StatelessWidget {
               const _FieldDivider(),
               _SupportLink(
                 key: const Key('profile-open-tutorial'),
-                icon: Icons.touch_app_outlined,
+                icon: LucideIcons.compass,
                 tone: SkinTone.success,
                 label: 'Tutorial aplikasi',
                 subtitle: 'Lihat lagi panduan fitur SkinSight',
@@ -575,7 +597,7 @@ class _SupportLinks extends StatelessWidget {
               const _FieldDivider(),
               _SupportLink(
                 key: const Key('profile-open-about'),
-                icon: Icons.info_outline_rounded,
+                icon: LucideIcons.info,
                 tone: SkinTone.lavender,
                 label: 'Tentang Kami',
                 subtitle: 'Kenali SkinSight lebih dekat',
@@ -584,7 +606,7 @@ class _SupportLinks extends StatelessWidget {
               const _FieldDivider(),
               _SupportLink(
                 key: const Key('profile-open-settings'),
-                icon: Icons.text_fields_rounded,
+                icon: LucideIcons.type,
                 tone: SkinTone.peach,
                 label: 'Tampilan tulisan',
                 subtitle: 'Pilih gaya font aplikasi',
@@ -593,7 +615,7 @@ class _SupportLinks extends StatelessWidget {
               const _FieldDivider(),
               _SupportLink(
                 key: const Key('logout-account'),
-                icon: Icons.logout_rounded,
+                icon: LucideIcons.logOut,
                 tone: SkinTone.danger,
                 label: 'Keluar',
                 subtitle: 'Akhiri sesi di perangkat ini',
@@ -662,7 +684,7 @@ class _SupportLink extends StatelessWidget {
                 ),
               ),
               const Icon(
-                Icons.chevron_right_rounded,
+                LucideIcons.chevronRight,
                 color: SkinTokens.subtle,
               ),
             ],
@@ -678,7 +700,7 @@ Future<void> _confirmLogout(BuildContext context) async {
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: const SkinIconTile(
-        icon: Icons.logout_rounded,
+        icon: LucideIcons.logOut,
         tone: SkinTone.danger,
         size: 48,
       ),

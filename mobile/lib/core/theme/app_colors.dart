@@ -10,12 +10,17 @@ abstract final class AppColors {
   static const mistTop = Color(0xFFF0F6F3);
   static const mistBottom = Color(0xFFF6F9F7);
 
-  // ── Aksen merek ────────────────────────────────────────────────────────
-  /// Hijau hutan klinis: tombol utama, fokus, dan status aktif (8.51:1).
-  static const darkAccent = Color(0xFF1E5643);
+  // ── Aksen merek (Opsi P2 · Fresh Aloe AA+, senada ikon R2 #3E8464) ────
+  /// Hijau Fresh Aloe AA+: tombol utama, fokus, FAB scan, dan status aktif
+  /// (5.49:1 di putih, 5.02:1 di mist, 4.72:1 di mint).
+  static const darkAccent = Color(0xFF337557);
 
-  /// Kanopi gelap untuk permukaan aksi utama berkontras tinggi (12.35:1).
-  static const forestDeep = Color(0xFF163B2F);
+  /// Hijau aloe dalam untuk teks link, badge aktif, dan status sukses
+  /// (6.58:1 di putih, 5.66:1 di mint).
+  static const aloeDeepText = Color(0xFF2B684D);
+
+  /// Kanopi aloe pekat untuk teks CTA di atas putih & bayangan hero (8.03:1).
+  static const forestDeep = Color(0xFF245A42);
 
   /// Aqua-sage lembut untuk permukaan indikator & status aktif ringan.
   static const aquaSage = Color(0xFFD9EAE3);
