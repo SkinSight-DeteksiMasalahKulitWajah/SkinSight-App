@@ -38,6 +38,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Test di perangkat (tool/jalankan_test.dart) memakai ID terpisah
+            // agar aplikasi dan data SkinSight yang terpasang tidak tersentuh.
+            if (providers.environmentVariable("SKINSIGHT_UJI").isPresent) {
+                applicationIdSuffix = ".uji"
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

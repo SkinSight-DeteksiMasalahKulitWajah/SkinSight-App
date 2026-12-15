@@ -25,14 +25,12 @@ class SkinHistoryRepository extends ChangeNotifier
   final Set<String> _pendingSyncIds = {};
 
   bool _isSyncing = false;
-  bool _hasLoadedFromServer = false;
   Future<void>? _activePull;
 
   ApiClient get _api => ApiClient.instance;
 
   bool get _canSync => _api.isAvailable || SupabaseDirect.isSignedIn;
   bool get isSyncing => _isSyncing;
-  bool get hasLoadedFromServer => _hasLoadedFromServer;
 
   void _track(Future<void> task) {
     _inFlight.add(task);
@@ -131,44 +129,6 @@ class SkinHistoryRepository extends ChangeNotifier
       _pendingSyncIds.remove(record.id);
     }
     return _records.firstWhere((r) => r.id == record.id, orElse: () => record);
-  }
-
-  /// Simpan hasil rekomendasi LLM ke dalam record scan (`meta.llm_recommendation`).
-  Future<void> updateRecommendation(
-    String scanId,
-    Map<String, dynamic> recommendationJson,
-  ) async {
-    final index = _records.indexWhere((r) => r.id == scanId);
-    if (index < 0) return;
-    final updated =
-        _records[index].copyWith(llmRecommendation: recommendationJson);
-    _records[index] = updated;
-    notifyListeners();
-
-    if (!_canSync) return;
-    final task = _pushMeta(updated);
-    _track(task);
-    await task;
-  }
-
-  Future<void> _pushMeta(SkinAnalysis record) async {
-    final meta = record.buildMeta(
-      quality: record.modelConnected ? 'pass' : 'unchecked',
-    );
-    if (_api.shouldAttemptBackend) {
-      try {
-        await _api.patch('/scan/history/${record.id}', body: {'meta': meta});
-        return;
-      } on Object catch (e) {
-        debugPrint(
-            'Simpan meta scan via backend gagal, fallback ke Supabase: $e');
-      }
-    }
-    try {
-      await SupabaseDirect.updateScanRecord(record.id, {'meta': meta});
-    } on Object catch (e) {
-      debugPrint('Simpan meta scan ke Supabase gagal: $e');
-    }
   }
 
   /// Hapus satu scan dari riwayat (lokal dan database).
@@ -310,7 +270,6 @@ class SkinHistoryRepository extends ChangeNotifier
       _records
         ..clear()
         ..addAll(merged);
-      _hasLoadedFromServer = true;
       notifyListeners();
 
       for (final r in unsynced) {
@@ -420,7 +379,6 @@ class SkinHistoryRepository extends ChangeNotifier
     _cachedPhotoIds.clear();
     _records.clear();
     _pendingSyncIds.clear();
-    _hasLoadedFromServer = false;
     _isSyncing = false;
     notifyListeners();
   }

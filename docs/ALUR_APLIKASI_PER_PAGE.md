@@ -99,9 +99,8 @@ Saat user menekan tombol **Pindai (tengah)** di Bottom Nav:
     * `mobile/lib/features/scan/presentation/skin_result_page.dart`
     * `mobile/lib/features/scan/presentation/widgets/skin_analysis_view.dart`
   * Model Data Analisis: `mobile/lib/features/scan/models/skin_analysis.dart`
-  * Layar Edukasi Hasil & Rekomendasi AI/LLM:
+  * Layar Edukasi Hasil:
     * `mobile/lib/features/education/presentation/education_result_screen.dart`
-    * `mobile/lib/features/education/data/recommendation_service.dart`
   * Backend Rekomendasi & LLM:
     * `backend/app/api/routes/recommendation.py`
     * `backend/app/services/recommendation.py`
@@ -114,7 +113,6 @@ Saat user menekan tombol **Pindai (tengah)** di Bottom Nav:
 * **File yang dipakai:**
   * UI Edukasi & Katalog:
     * `mobile/lib/features/education/presentation/skin_education_page.dart`
-    * `mobile/lib/features/education/presentation/skin_catalog_page.dart`
   * Widget Artikel & Halodoc:
     * `mobile/lib/features/education/presentation/widgets/skin_article_widgets.dart`
     * `mobile/lib/features/education/presentation/widgets/halodoc_education_section.dart`

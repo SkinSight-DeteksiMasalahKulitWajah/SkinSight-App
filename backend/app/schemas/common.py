@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 from pydantic import BaseModel, Field
 
 T = TypeVar("T")
@@ -16,12 +16,6 @@ class HealthCheckResponse(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
-
-
-class ApiResponse(BaseModel, Generic[T]):
-    success: bool = True
-    message: Optional[str] = None
-    data: Optional[T] = None
 
 
 class Page(BaseModel, Generic[T]):

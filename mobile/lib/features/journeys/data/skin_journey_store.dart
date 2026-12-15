@@ -9,7 +9,6 @@ import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
 import '../../scan/data/face_lock.dart';
-import'../../scan/data/skin_demo_data.dart';
 import'../../scan/models/skin_analysis.dart';
 import'../../progress/domain/skin_timeline_engine.dart';
 
@@ -42,8 +41,6 @@ class SkinJourneyStore extends ChangeNotifier
     'Redness',
     'Wrinkle',
   ];
-  static const segmentationClasses = <String>[];
-  static const skinTypes = <String>['Oily', 'Dry', 'Normal', 'Combination'];
 
   final List<SkinJourneyRecord> _journeys = [];
   String? _selectedJourneyId;
@@ -123,25 +120,6 @@ class SkinJourneyStore extends ChangeNotifier
   }
 
   SkinTimelineEngine get timeline => SkinTimelineEngine(this);
-  Map<String, List<JourneyMetric>> get _demoHistory =>
-      selectedJourney.demoHistory;
-  bool get hasDemoHistory => _demoHistory.isNotEmpty;
-  // Sumber snapshot DEMO yang sama dengan grafik: hanya data contoh, bukan
-  // sesi foto pasien nyata. Ditampilkan sebagai peristiwa demo di timeline.
-  List<JourneyDemoSnapshot> get demoSnapshots {
-    final byDay = <DateTime, Map<String, double>>{};
-    for (final entry in _demoHistory.entries) {
-      for (final metric in entry.value) {
-        final date = day(metric.date);
-        byDay.putIfAbsent(date, () => <String, double>{})[entry.key] =
-            metric.value;
-      }
-    }
-    return [
-      for (final entry in byDay.entries)
-        JourneyDemoSnapshot(entry.key, Map.unmodifiable(entry.value))
-    ]..sort((a, b) => a.date.compareTo(b.date));
-  }
 
   bool get _checkinQuizDone => selectedJourney.checkinQuizDone;
   set _checkinQuizDone(bool value) => selectedJourney.checkinQuizDone = value;
@@ -166,7 +144,6 @@ class SkinJourneyStore extends ChangeNotifier
   bool get questionnaireDone =>
       List.generate(7, (i) => 'M0${i + 1}').every(answers.containsKey);
   bool get hasBaseline => baselineDate != null;
-  bool get baselineFinalized => hasBaseline; // manual save = baseline final
   bool get checkinQuizDone => _checkinQuizDone;
   Map<String, String> get draftReports => Map.unmodifiable(_draftReports);
   String get draftCare => _draftCare;
@@ -310,29 +287,6 @@ class SkinJourneyStore extends ChangeNotifier
       ..deletedAt = null
       ..updatedAt = DateTime.now();
     notifyListeners();
-  }
-
-  void deleteJourneyPermanently(String id) {
-    final before = _journeys.length;
-    _journeys.removeWhere((journey) => journey.id == id);
-    if (_journeys.length == before) return;
-    _lastSynced.remove(id);
-    _remoteIds.remove(id);
-    _remoteDeleted.remove(id);
-    _syncedCheckinIds.remove(id);
-    if (_selectedJourneyId == id) {
-      final fallback = _journeys.where(
-          (item) => item.deletedAt == null && item.isVisibleInCatalog);
-      if (fallback.isNotEmpty) {
-        _selectedJourneyId = fallback.first.id;
-      } else {
-        _createJourney(explicitlyCreated: false);
-      }
-    }
-    notifyListeners();
-    if (_canSync) {
-      unawaited(_deleteJourneyPermanentlyRemote(id));
-    }
   }
 
   SkinJourneyRecord? _findJourney(String id) {
@@ -553,24 +507,6 @@ class SkinJourneyStore extends ChangeNotifier
     notifyListeners();
   }
 
-  /// Legacy demo-only entry point. Production scan UI calls stageAnalysis.
-  void stagePhoto(Uint8List bytes, {String pose = 'depan'}) {
-    final analysis = SkinDemoData.forPhoto(bytes,
-        sessionIndex: photos.length + pendingPhotos.length);
-    pendingPhotos.add(_makePhoto(bytes,
-        pose: pose,
-        visualFindings: analysis.visualFindings,
-        skinType: analysis.skinType,
-        skinTypeConfidence: analysis.skinTypeConfidence,
-        isDemo: true,
-        detectionCounts: analysis.detectionCounts,
-        segmentationAreas: analysis.segmentationAreas,
-        confidences: analysis.classConfidences,
-        modelVersion: analysis.modelVersion,
-        quality: 'pass'));
-    notifyListeners();
-  }
-
   void clearPendingPhoto(String id) {
     pendingPhotos.removeWhere((photo) => photo.id == id);
     notifyListeners();
@@ -661,6 +597,7 @@ class SkinJourneyStore extends ChangeNotifier
     return true;
   }
 
+  @visibleForTesting
   bool completeSelectedJourneyForDemo() {
     if (!isSelectedJourneyActive) return false;
     for (final trackName in timeline.tracks.keys) {
@@ -671,15 +608,6 @@ class SkinJourneyStore extends ChangeNotifier
     notifyListeners();
     return true;
   }
-
-  void reopenCondition(String name) {
-    closedConditions.remove(name);
-    notifyListeners();
-  }
-
-  bool isFinalized(DateTime date) =>
-      checkins.any((c) => sameDay(c.date, date)) ||
-      (baselineDate != null && sameDay(baselineDate!, date));
 
   /// Metrik grafik hanya dari observasi ML yang tersedia dan pose depan yang sebanding.
   /// Tidak menggabungkan beberapa foto pada hari sama. Pilih satu foto terbaru per hari.
@@ -706,9 +634,7 @@ class SkinJourneyStore extends ChangeNotifier
       visited.add(key);
       collected.add(JourneyMetric(photo.date, number, photo.id));
     }
-    final actual = collected.reversed.toList();
-    final demos = _demoHistory[condition] ?? const <JourneyMetric>[];
-    return [...demos, ...actual]..sort((a, b) => a.date.compareTo(b.date));
+    return collected.reversed.toList();
   }
   // ------------------------------------------------------------------
   // Sinkronisasi dengan backend (tabel skin_journeys & journey_checkins).
@@ -725,7 +651,6 @@ class SkinJourneyStore extends ChangeNotifier
   Future<void>? _activePull;
   bool _syncing = false;
   bool _pulling = false;
-  bool _hasLoadedFromServer = false;
   bool _syncAgain = false;
   bool _applyingRemote = false;
 
@@ -733,7 +658,6 @@ class SkinJourneyStore extends ChangeNotifier
 
   bool get _canSync => _api.isAvailable || SupabaseDirect.isSignedIn;
   bool get isSyncing => _pulling;
-  bool get hasLoadedFromServer => _hasLoadedFromServer;
 
   void _scheduleSync() {
     if (_applyingRemote || !_canSync) return;
@@ -754,23 +678,6 @@ class SkinJourneyStore extends ChangeNotifier
       await _activeSync;
     }
     await _syncDirty();
-  }
-
-  Future<void> _deleteJourneyPermanentlyRemote(String id) async {
-    if (_api.shouldAttemptBackend) {
-      try {
-        await _api.delete('/journeys/$id', query: {'permanent': 'true'});
-        return;
-      } on Object catch (e) {
-        debugPrint(
-            'Hapus permanen journey via backend gagal, fallback ke Supabase: $e');
-      }
-    }
-    try {
-      await SupabaseDirect.deleteJourneyPermanently(id);
-    } on Object catch (e) {
-      debugPrint('Hapus permanen journey di Supabase gagal: $e');
-    }
   }
 
   static String _uuidV4() {
@@ -1263,7 +1170,6 @@ class SkinJourneyStore extends ChangeNotifier
           selectedJourney.answers.addAll(latestQuizAnswers);
           selectedJourney.consent ??= true;
         }
-        _hasLoadedFromServer = true;
         notifyListeners();
       } finally {
         _applyingRemote = false;
@@ -1448,7 +1354,6 @@ class SkinJourneyStore extends ChangeNotifier
       _remoteDeleted.clear();
       _syncedCheckinIds.clear();
       _photoPaths.clear();
-      _hasLoadedFromServer = false;
       _pulling = false;
       _createJourney(explicitlyCreated: false);
       notifyListeners();
@@ -1486,7 +1391,6 @@ class SkinJourneyRecord {
   final List<JourneyPhoto> pendingPhotos = [];
   final List<JourneyCheckin> checkins = [];
   final Map<String, DateTime> closedConditions = {};
-  final Map<String, List<JourneyMetric>> demoHistory = {};
   DateTime? baselineDate;
   bool? consent;
   bool checkinQuizDone = false;
@@ -1592,9 +1496,3 @@ class JourneyCheckin {
       this.careNote = ''});
 }
 
-/// Snapshot angka fixture (tanpa foto), agar grafik demo dan timeline sejalan.
-class JourneyDemoSnapshot {
-  final DateTime date;
-  final Map<String, double> values;
-  const JourneyDemoSnapshot(this.date, this.values);
-}

@@ -86,18 +86,4 @@ void main() {
     expect(counts['PIH'], 1);
     expect(conf['Acne'], 0.4);
   });
-
-  test('jerawat yang terdeteksi dua kali digabung, jerawat berdekatan tidak',
-      () {
-    final kept = SkinOnDeviceAnalyzer.mergeAcneBoxes([
-      // Jerawat A di dua ubin: kotak bergeser, IoU rendah.
-      (rect: const Rect.fromLTRB(100, 100, 120, 120), score: 0.6),
-      (rect: const Rect.fromLTRB(108, 104, 132, 128), score: 0.4),
-      // Jerawat B bersebelahan dengan A, hanya bersinggungan tipis.
-      (rect: const Rect.fromLTRB(118, 100, 138, 120), score: 0.5),
-      // Jerawat C jauh.
-      (rect: const Rect.fromLTRB(300, 300, 316, 316), score: 0.3),
-    ]);
-    expect(kept.map((k) => k.score), [0.6, 0.5, 0.3]);
-  });
 }

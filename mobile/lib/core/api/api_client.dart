@@ -64,10 +64,6 @@ class ApiClient {
   bool _everConnected = false;
   DateTime? _unreachableUntil;
 
-  String get baseUrl => _baseUrl;
-
-  String? get accessToken => _tokenProvider();
-
   static String? _supabaseToken() {
     try {
       return Supabase.instance.client.auth.currentSession?.accessToken;
@@ -99,11 +95,6 @@ class ApiClient {
     _unreachableUntil = null;
   }
 
-  /// Tandai backend tidak terjangkau (dipakai pemanggil di luar [_send]).
-  void markUnreachable() {
-    _unreachableUntil = DateTime.now().add(_cooldown);
-  }
-
   Duration get _timeout => _everConnected ? _connectedTimeout : _probeTimeout;
 
   Uri _uri(String path, [Map<String, dynamic>? query]) {
@@ -129,9 +120,6 @@ class ApiClient {
 
   Future<dynamic> put(String path, {Object? body}) => _send(() =>
       _client.put(_uri(path), headers: _headers(), body: jsonEncode(body ?? {})));
-
-  Future<dynamic> patch(String path, {Object? body}) => _send(() =>
-      _client.patch(_uri(path), headers: _headers(), body: jsonEncode(body ?? {})));
 
   Future<dynamic> delete(String path, {Map<String, dynamic>? query}) =>
       _send(() => _client.delete(_uri(path, query), headers: _headers()));

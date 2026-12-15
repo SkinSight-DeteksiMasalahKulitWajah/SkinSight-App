@@ -51,9 +51,6 @@ abstract final class AppColors {
   static const glassBorder = Color(0xFFD2DFD9); // garis tepi klinis 1 px
   static const glassShadow = Color(0x0D14201B); // bayangan tipis 5 %
 
-  /// Scrim halus di bawah overlay/panel di atas foto.
-  static const panelScrim = Color(0xE6F4F8F6);
-
   // ── Ilustrasi botani & latar editorial ────────────────────────────────
   /// Sisi gelap daun (kanal tengah) dan bayangan dasar rumpun.
   static const aloeShade = Color(0xFF3E6F4F);
@@ -61,9 +58,6 @@ abstract final class AppColors {
   /// Tepi, gerigi, dan kilau daun.
   static const aloeHighlight = Color(0xFFE6F1EB);
 
-  /// Kabut sage di sisi kiri. Putih di atasnya (opasitas ≥ 80 %) ≥ 3:1,
-  /// cukup untuk teks besar "Natural" menurut WCAG AA.
-  static const sageVeil = Color(0xFF5F877B);
   static const sageMist = Color(0xFFA9C9B3);
   static const cream = Color(0xFFF2EBE0);
 

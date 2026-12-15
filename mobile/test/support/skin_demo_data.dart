@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
-import '../models/skin_analysis.dart';
+import 'package:skinsight/features/scan/models/skin_analysis.dart';
 
 /// Data ilustratif khusus DEMO UI. Tidak membaca konten foto / memanggil ML.
 /// Nilai yang sama ditampilkan pada Hasil dan disimpan ke Skin Journey.

@@ -290,6 +290,8 @@ class SkinTimelineEngine {
       if (store.answers['M01'] == 'Tidak' && name == 'Acne') {
         details.add('Kamu belum memakai perawatan khusus jerawat.');
       }
+      final adherence = _adherenceMessage(name);
+      if (adherence != null) details.add(adherence);
       if (store.answers['M04'] == 'Ya') {
         details.add(
             'Kamu pernah bereaksi terhadap produk. Coba produk baru di area kecil dulu.');
@@ -364,15 +366,13 @@ class SkinTimelineEngine {
         details.add('Bagus, kamu sudah rutin memakai sunscreen. Pertahankan.');
       }
     }
-    final start = DateTime.tryParse(store.answers['regimen_start'] ?? '');
+    final regimen = regimenAt(date);
     final regimenClass = store.answers['regimen_class'];
-    final applicable = store.answers['M01'] == 'Ya' &&
-        start != null &&
+    final applicable = regimen != null &&
         (regimenClass == name ||
-            regimenClass == null && store.trackedConditions.length == 1) &&
-        (past == null ||
-            (past.treatment != 'Berubah' && past.treatment != 'Tidak'));
-    if (applicable && !date.isBefore(start)) {
+            regimenClass == null && store.trackedConditions.length == 1);
+    if (applicable && !date.isBefore(regimen.start)) {
+      final start = regimen.start;
       final treatmentWeek = date.difference(start).inDays ~/ 7;
       if (name == 'Acne' && [6, 7, 8].contains(treatmentWeek)) {
         details.add(
@@ -394,6 +394,13 @@ class SkinTimelineEngine {
     final current = _reportAtWeek(name, week);
     if (current != null) {
       details.add('Laporanmu minggu ini: ${current.perClass[name]}.');
+      if (current.treatment == 'Berubah' &&
+          (regimenClass == null || regimenClass == name)) {
+        final note = current.careNote.trim();
+        final since = SkinJourneyStore.day(current.careDate ?? current.date);
+        details.add(
+            'Perawatan baru${note.isEmpty ? '' : ': $note'}, mulai ${_formatDay(since)}. Hitungan minggu perawatan dimulai lagi dari tanggal ini.');
+      }
       final conflict = _conflict(name, current);
       if (conflict) {
         details.add(
@@ -448,6 +455,57 @@ class SkinTimelineEngine {
         cleaner(stage[phase] as String? ?? ''),
         details.map(cleaner).toList(),
         source);
+  }
+
+  /// Perawatan yang berlaku pada [date]. Awalnya dari kuis awal (M01 "Ya"
+  /// beserta tanggal mulai), lalu diperbarui oleh setiap check-in: "Berubah"
+  /// memulai hitungan baru dari tanggal perubahan (atau tanggal check-in bila
+  /// kosong), "Tidak"/"Belum ada perawatan" menghentikannya, "Ya" melanjutkan.
+  ({DateTime start, String note})? regimenAt(DateTime date) {
+    DateTime? start = store.answers['M01'] == 'Ya'
+        ? DateTime.tryParse(store.answers['regimen_start'] ?? '')
+        : null;
+    var note = store.answers['regimen_name'] ?? '';
+    final reports = store.checkins
+        .where((c) => !SkinJourneyStore.day(c.date)
+            .isAfter(SkinJourneyStore.day(date)))
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    for (final c in reports) {
+      switch (c.treatment) {
+        case 'Berubah':
+          start = SkinJourneyStore.day(c.careDate ?? c.date);
+          note = c.careNote.trim();
+        case 'Tidak':
+        case 'Belum ada perawatan':
+          start = null;
+          note = '';
+      }
+    }
+    return start == null ? null : (start: start, note: note);
+  }
+
+  /// Pesan M02 (kerutinan perawatan 7 hari terakhir), hanya bila pengguna
+  /// sedang memakai perawatan dan untuk kondisi yang dirawat.
+  String? _adherenceMessage(String name) {
+    if (store.answers['M01'] != 'Ya') return null;
+    final regimenClass = store.answers['regimen_class'];
+    if (regimenClass != null && regimenClass != name) return null;
+    return switch (store.answers['M02']) {
+      'Kadang' || 'Tidak' =>
+        'Perawatanmu belum dipakai rutin dalam 7 hari terakhir. Hasilnya baru bisa dinilai bila dipakai rutin setiap hari.',
+      'Tidak memakai' =>
+        'Perawatanmu tidak dipakai dalam 7 hari terakhir. Bila mulai memakainya lagi, catat tanggalnya saat check-in.',
+      _ => null,
+    };
+  }
+
+  static String _formatDay(DateTime d) {
+    const months = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+      'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ];
+    return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   JourneyCheckin? _latestReport(String name, DateTime before) {

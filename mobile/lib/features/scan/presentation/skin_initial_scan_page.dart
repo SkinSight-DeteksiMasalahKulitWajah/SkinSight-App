@@ -155,15 +155,6 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
       countAverages[name] = (sum / _sessions.length).round();
     }
 
-    final areaAverages = <String, double>{};
-    for (final name in SkinJourneyStore.segmentationClasses) {
-      final sum = _sessions.fold<double>(
-        0,
-        (total, session) => total + (session.segmentationAreas[name] ?? 0),
-      );
-      areaAverages[name] = sum / _sessions.length;
-    }
-
     final confidenceAverages = <String, double>{};
     for (final name in SkinJourneyStore.visualClasses) {
       final values = _sessions
@@ -188,12 +179,9 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
         .whereType<double>()
         .toList();
 
-    final findings = SkinJourneyStore.visualClasses.where((name) {
-      if (SkinJourneyStore.detectionClasses.contains(name)) {
-        return (countAverages[name] ?? 0) > 0;
-      }
-      return (areaAverages[name] ?? 0) > 0;
-    }).toList();
+    final findings = SkinJourneyStore.visualClasses
+        .where((name) => (countAverages[name] ?? 0) > 0)
+        .toList();
     final versions = _sessions
         .map((session) => session.modelVersion)
         .whereType<String>()
@@ -217,7 +205,6 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
       modelConnected: _sessions.every((session) => session.modelConnected),
       isDemo: _sessions.any((session) => session.isDemo),
       detectionCounts: countAverages,
-      segmentationAreas: areaAverages,
       classConfidences: confidenceAverages,
       modelVersion: versions.length == 1 ? versions.single : 'mixed-baseline',
       faceRect: _sessions.first.faceRect,

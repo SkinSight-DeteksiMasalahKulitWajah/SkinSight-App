@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skinsight/core/theme/skin_theme.dart';
 import 'package:skinsight/features/journeys/data/skin_journey_store.dart';
-import 'package:skinsight/features/scan/data/skin_demo_data.dart';
+import 'support/skin_demo_data.dart';
 import 'package:skinsight/features/scan/models/skin_analysis.dart';
 import 'package:skinsight/features/scan/presentation/skin_initial_scan_page.dart';
 import 'package:skinsight/features/tutorial/data/skin_tutorial_store.dart';

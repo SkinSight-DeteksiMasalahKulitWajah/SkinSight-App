@@ -130,12 +130,6 @@ class ProfileData extends ChangeNotifier {
     _trackWrite(_pushFields({'phone': trimmed}));
   }
 
-  /// Email dikelola Supabase Auth; perubahan hanya berlaku di tampilan lokal.
-  void updateEmail(String value) {
-    email = value.trim();
-    notifyListeners();
-  }
-
   /// Simpan foto profil secara lokal terlebih dahulu lalu sinkronkan ke
   /// Supabase Storage + kolom `profiles.avatar_url`.
   /// Mengembalikan `true` jika tersinkron ke server (atau berjalan di mode

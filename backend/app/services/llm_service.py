@@ -12,7 +12,6 @@ from google.genai import types as genai_types
 
 from app.core.config import settings
 from app.schemas.recommendation import (
-    CheckinHistory,
     FindingEducation,
     RecommendationRequest,
     RecommendationResult,

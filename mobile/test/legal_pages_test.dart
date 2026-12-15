@@ -53,17 +53,28 @@ void main() {
     await tester.pumpWidget(const SkinSightApp());
     await tester.pumpAndSettle();
     await enterHome(tester);
-    await tester.tap(find.byKey(const Key('open-about')));
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    final about = find.byKey(const Key('profile-open-about'));
+    await tester.ensureVisible(about);
+    await tester.pumpAndSettle();
+    await tester.tap(about);
     await tester.pumpAndSettle();
 
     expect(find.text('Profil Kami'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('about-open-privacy')));
+    final privacy = find.byKey(const Key('about-open-privacy'));
+    await tester.ensureVisible(privacy);
+    await tester.pumpAndSettle();
+    await tester.tap(privacy);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('privacy-page')), findsOneWidget);
     await tester.tap(find.byKey(const Key('legal-back')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('about-open-terms')));
+    final terms = find.byKey(const Key('about-open-terms'));
+    await tester.ensureVisible(terms);
+    await tester.pumpAndSettle();
+    await tester.tap(terms);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('terms-page')), findsOneWidget);
     expect(tester.takeException(), isNull);

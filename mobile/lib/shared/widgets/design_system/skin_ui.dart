@@ -862,45 +862,6 @@ class SkinBottomBar extends StatelessWidget {
 
 // ───────────────────────── Chip filter ─────────────────────────
 
-/// Deret chip kapsul yang dapat digeser horizontal. Aktif = putih,
-/// tidak aktif = kaca transparan.
-class SkinFilterChipBar extends StatelessWidget {
-  const SkinFilterChipBar({
-    super.key,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-    this.padding = EdgeInsets.zero,
-    this.keyPrefix,
-  });
-
-  final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onSelected;
-  final EdgeInsetsGeometry padding;
-  final String? keyPrefix;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 42,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        clipBehavior: Clip.none,
-        itemCount: labels.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) => SkinFilterChip(
-          key: keyPrefix == null ? null : Key('$keyPrefix-$index'),
-          label: labels[index],
-          selected: index == selected,
-          onTap: () => onSelected(index),
-        ),
-      ),
-    );
-  }
-}
-
 class SkinFilterChip extends StatelessWidget {
   const SkinFilterChip({
     super.key,

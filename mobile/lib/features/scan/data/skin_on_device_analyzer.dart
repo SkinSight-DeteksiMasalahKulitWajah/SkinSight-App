@@ -14,10 +14,10 @@ import 'face_lock.dart';
 import 'lesion_color_analyzer.dart';
 import 'redness_color_analyzer.dart';
 
-/// On-device inference pipeline for the three exported YOLOv8 LiteRT models.
+/// On-device inference pipeline for the unified 5-condition YOLO11 LiteRT model.
 ///
 /// Pipeline: ML Kit face detection -> largest-face crop with 12% context ->
-/// 640x640 letterbox -> YOLOv8 raw-output decode/NMS -> real findings.
+/// 640x640 letterbox -> YOLO11 raw-output decode/NMS -> real findings.
 /// Redness additionally gets a colour-based second opinion
 /// ([RednessColorAnalyzer]) for diffuse flushing the model tends to miss.
 /// Skin type deliberately remains the existing UI demo value for now.
@@ -32,11 +32,12 @@ class SkinOnDeviceAnalyzer {
   static const double _detectionConfidenceThreshold = 0.15;
   static const double _nmsIouThreshold = 0.70;
   // Skor minimum agar temuan dihitung dan ditandai. Kandidat tetap disaring
-  // dari 0,15 (agar NMS adil), tetapi skor 0,15-0,35 untuk Acne/PIH/Dark Circle
-  // terlalu sering berupa pori, bayangan, atau rambut. Wrinkle memang berskor
+  // dari 0,15 (agar NMS adil), tetapi skor 0,15-0,35 untuk PIH/Dark Circle
+  // terlalu sering berupa pori, bayangan, atau rambut. Acne memakai 0,20 karena
+  // model ini jarang memberi skor tinggi untuk jerawat kecil. Wrinkle berskor
   // rendah pada model ini, jadi tetap memakai ambang dasar.
   static const _minScoreByClass = <String, double>{
-    'Acne': 0.35,
+    'Acne': 0.20,
     'PIH': 0.35,
     'Dark Circle': 0.35,
     'Redness': 0.35,
@@ -53,28 +54,6 @@ class SkinOnDeviceAnalyzer {
   static const _detectionAsset =
       'assets/ml_models/all_conditions_detect_float32.tflite';
 
-  /// Detektor khusus jerawat (YOLOv5, input NHWC, output [1, 25200, 6]).
-  /// Model 5-kondisi hampir tidak menemukan jerawat kecil pada foto wajah
-  /// penuh; model ini dipakai untuk kelas Acne.
-  static const _acneAsset = 'assets/ml_models/acne_detect_float32.tflite';
-  static const int _acneAnchors = 25200;
-
-  /// Skor minimum jerawat (objectness x kelas). Uji 4 foto jerawat: 0,20
-  /// dipilih setelah dibandingkan dengan 0,25 di BlueStacks.
-  static const double _acneScoreThreshold = 0.20;
-  static const double _acneNmsIou = 0.45;
-
-  /// Jerawat yang sama sering terdeteksi di dua ubin dengan kotak yang
-  /// sedikit bergeser; IoU-nya rendah, tetapi kotak yang lebih kecil
-  /// tertutup sebagian besar. Bila irisan > 30% luas kotak terkecil,
-  /// keduanya dianggap satu jerawat.
-  static const double _acneOverlapOfSmaller = 0.30;
-
-  /// Jerawat kecil hanya beberapa piksel bila wajah utuh dikecilkan ke 640;
-  /// wajah juga dipotong 2x2 ubin (tumpang tindih 25%) agar ikut terdeteksi.
-  static const int _acneTiles = 2;
-  static const double _acneTileOverlap = 0.25;
-
   static const _detectionNames = <String>[
     'Acne',
     'PIH',
@@ -85,14 +64,10 @@ class SkinOnDeviceAnalyzer {
 
   FaceDetector? _faceDetector;
   _YoloRuntime? _detectionRuntime;
-  _YoloRuntime? _acneRuntime;
   Future<void>? _initializing;
-  bool _disposed = false;
 
   SkinAnalysis? _lastAnalysis;
   Uint8List? _lastBytes;
-
-  SkinAnalysis? get lastAnalysis => _lastAnalysis;
 
   void clearCache() {
     _lastAnalysis = null;
@@ -100,12 +75,7 @@ class SkinOnDeviceAnalyzer {
   }
 
   Future<void> _ensureInitialized() {
-    if (_disposed) {
-      throw StateError('SkinSight analyzer sudah ditutup.');
-    }
-    if (_faceDetector != null &&
-        _detectionRuntime != null &&
-        _acneRuntime != null) {
+    if (_faceDetector != null && _detectionRuntime != null) {
       return Future<void>.value();
     }
     return _initializing ??= _initialize();
@@ -130,14 +100,6 @@ class SkinOnDeviceAnalyzer {
           [1, 9, _anchors],
         ],
       );
-      _acneRuntime = await _YoloRuntime.load(
-        _acneAsset,
-        inputShape: const [1, _inputSize, _inputSize, 3],
-        expectedOutputs: const [
-          [1, _acneAnchors, 6],
-        ],
-        flatOutput: true,
-      );
     } catch (_) {
       await _closeRuntimes();
       await _faceDetector?.close();
@@ -148,8 +110,8 @@ class SkinOnDeviceAnalyzer {
   }
 
   /// Analyzes one photo and returns the same SkinAnalysis model used by the UI.
-  /// Kandidat disaring dari skor 0.15; Acne/PIH/Dark Circle/Redness baru
-  /// dihitung mulai 0.35 (lihat [_minScoreByClass]).
+  /// Kandidat disaring dari skor 0.15, lalu dihitung sesuai ambang per kelas
+  /// (lihat [_minScoreByClass]).
   /// Throws a readable error when no face is found or model assets are missing.
   Future<SkinAnalysis> analyze(Uint8List bytes) async {
     if (bytes.isEmpty) {
@@ -234,7 +196,6 @@ class SkinOnDeviceAnalyzer {
       final detectionCandidates = _decodeCandidates(
         detectionOutput[0],
         classCount: 5,
-        coefficientCount: 0,
         confidenceThreshold: _detectionConfidenceThreshold,
       );
       final detectionKept = _nonMaximumSuppression(detectionCandidates);
@@ -248,8 +209,6 @@ class SkinOnDeviceAnalyzer {
         final clipped = _toCropBox(candidate, prepared);
         if (clipped == null) continue;
         final name = _detectionNames[candidate.classId];
-        // Jerawat berasal dari detektor khusus (lihat [_detectAcne]).
-        if (name == 'Acne') continue;
         if (candidate.score <
             (_minScoreByClass[name] ?? _detectionConfidenceThreshold)) {
           continue;
@@ -279,26 +238,6 @@ class SkinOnDeviceAnalyzer {
             ),
           );
         }
-      }
-
-      for (final box in await _detectAcne(faceCrop)) {
-        final fullX1 =
-            ((paddedCrop.paddedX1 + box.x1) / oriented.width).clamp(0.0, 1.0);
-        final fullY1 =
-            ((paddedCrop.paddedY1 + box.y1) / oriented.height).clamp(0.0, 1.0);
-        final fullX2 =
-            ((paddedCrop.paddedX1 + box.x2) / oriented.width).clamp(0.0, 1.0);
-        final fullY2 =
-            ((paddedCrop.paddedY1 + box.y2) / oriented.height).clamp(0.0, 1.0);
-        if (fullX2 <= fullX1 || fullY2 <= fullY1) continue;
-        detectionCounts['Acne'] = (detectionCounts['Acne'] ?? 0) + 1;
-        confidences['Acne'] =
-            math.max(confidences['Acne'] ?? 0.0, box.score).toDouble();
-        visualBoxes.add(SkinVisualBox(
-          label: 'Acne',
-          score: box.score,
-          normalizedRect: Rect.fromLTRB(fullX1, fullY1, fullX2, fullY2),
-        ));
       }
 
       _reviewLesions(
@@ -484,149 +423,6 @@ class SkinOnDeviceAnalyzer {
     }
   }
 
-  /// Jerawat dari detektor khusus pada wajah utuh dan ubin-ubinnya,
-  /// dalam koordinat piksel [faceCrop].
-  Future<List<({double x1, double y1, double x2, double y2, double score})>>
-      _detectAcne(img.Image faceCrop) async {
-    final w = faceCrop.width, h = faceCrop.height;
-    final regions = <(int, int, int, int)>[(0, 0, w, h)];
-    final side =
-        (math.max(w, h) / (_acneTiles - (_acneTiles - 1) * _acneTileOverlap))
-            .round();
-    final step = (side * (1 - _acneTileOverlap)).round();
-    if (side < math.max(w, h)) {
-      for (var y = 0;; y += step) {
-        final y0 = math.min(y, math.max(0, h - side));
-        for (var x = 0;; x += step) {
-          final x0 = math.min(x, math.max(0, w - side));
-          regions.add((
-            x0,
-            y0,
-            math.min(side, w - x0),
-            math.min(side, h - y0),
-          ));
-          if (x0 + side >= w) break;
-        }
-        if (y0 + side >= h) break;
-      }
-    }
-
-    final found = <_YoloCandidate>[];
-    for (final (x0, y0, rw, rh) in regions) {
-      final region = (x0 == 0 && y0 == 0 && rw == w && rh == h)
-          ? faceCrop
-          : img.copyCrop(faceCrop, x: x0, y: y0, width: rw, height: rh);
-      final prepared = _letterbox(region, nhwc: true);
-      final output = await _acneRuntime!.run(prepared.input);
-      for (final c in _decodeYolov5(
-        output.first as Float32List,
-        anchors: _acneAnchors,
-        inputSize: _inputSize,
-        confidenceThreshold: _acneScoreThreshold,
-      )) {
-        final box = _toCropBox(c, prepared);
-        if (box == null) continue;
-        found.add(_YoloCandidate(
-          x1: box.x1 + x0,
-          y1: box.y1 + y0,
-          x2: box.x2 + x0,
-          y2: box.y2 + y0,
-          score: c.score,
-          classId: 0,
-          coefficients: const [],
-        ));
-      }
-    }
-    final kept = mergeAcneBoxes([
-      for (final c in found)
-        (rect: Rect.fromLTRB(c.x1, c.y1, c.x2, c.y2), score: c.score),
-    ]);
-    return [
-      for (final c in kept)
-        (
-          x1: c.rect.left,
-          y1: c.rect.top,
-          x2: c.rect.right,
-          y2: c.rect.bottom,
-          score: c.score,
-        ),
-    ];
-  }
-
-  /// Gabungkan kotak jerawat yang menandai jerawat yang sama: skor
-  /// tertinggi dipertahankan; kotak lain dibuang bila IoU > 0,45 atau
-  /// irisannya > 30% luas kotak yang lebih kecil.
-  @visibleForTesting
-  static List<({Rect rect, double score})> mergeAcneBoxes(
-    List<({Rect rect, double score})> boxes,
-  ) {
-    final sorted = [...boxes]..sort((a, b) => b.score.compareTo(a.score));
-    final kept = <({Rect rect, double score})>[];
-    for (final c in sorted) {
-      final duplicate = kept.any((k) {
-        final inter = c.rect.intersect(k.rect);
-        if (inter.width <= 0 || inter.height <= 0) return false;
-        final i = inter.width * inter.height;
-        final a = c.rect.width * c.rect.height;
-        final b = k.rect.width * k.rect.height;
-        final union = a + b - i;
-        final smaller = math.min(a, b);
-        return (union > 0 && i / union > _acneNmsIou) ||
-            (smaller > 0 && i / smaller > _acneOverlapOfSmaller);
-      });
-      if (!duplicate) kept.add(c);
-    }
-    return kept;
-  }
-
-  /// Decode keluaran YOLOv5 datar [anchors x 6]: cx, cy, w, h (0..1 atau
-  /// piksel), objectness, skor kelas. Skor akhir = objectness x kelas.
-  static List<_YoloCandidate> _decodeYolov5(
-    Float32List data, {
-    required int anchors,
-    required int inputSize,
-    required double confidenceThreshold,
-  }) {
-    final out = <_YoloCandidate>[];
-    for (var i = 0; i < anchors; i++) {
-      final o = i * 6;
-      final obj = data[o + 4];
-      if (!(obj >= confidenceThreshold)) continue;
-      final score = obj * data[o + 5];
-      if (!(score >= confidenceThreshold)) continue;
-      var cx = data[o], cy = data[o + 1], bw = data[o + 2], bh = data[o + 3];
-      if (math.max(math.max(cx, cy), math.max(bw, bh)) <= 2.0) {
-        cx *= inputSize;
-        cy *= inputSize;
-        bw *= inputSize;
-        bh *= inputSize;
-      }
-      if (bw <= 0 || bh <= 0) continue;
-      out.add(_YoloCandidate(
-        x1: cx - bw / 2,
-        y1: cy - bh / 2,
-        x2: cx + bw / 2,
-        y2: cy + bh / 2,
-        score: score,
-        classId: 0,
-        coefficients: const [],
-      ));
-    }
-    return out;
-  }
-
-  /// Untuk tes: jumlah jerawat hasil decode YOLOv5 pada [data].
-  @visibleForTesting
-  static List<double> decodeYolov5ScoresForTesting(Float32List data,
-          {required int anchors, double threshold = _acneScoreThreshold}) =>
-      [
-        for (final c in _decodeYolov5(data,
-            anchors: anchors,
-            inputSize: _inputSize,
-            confidenceThreshold: threshold))
-          c.score,
-      ];
-
   /// Bintik "PIH" di dalam area kemerahan adalah jerawat yang masih meradang,
   /// bukan bekas jerawat (PIH berwarna cokelat dan tidak disertai kemerahan).
   @visibleForTesting
@@ -705,7 +501,7 @@ class SkinOnDeviceAnalyzer {
     );
   }
 
-  _PreparedInput _letterbox(img.Image source, {bool nhwc = false}) {
+  _PreparedInput _letterbox(img.Image source) {
     final scale = math
         .min(
           _inputSize / source.width,
@@ -740,15 +536,9 @@ class SkinOnDeviceAnalyzer {
         final pixel = resized.getPixel(x, y);
         final targetX = x + left;
         final offset = targetY * _inputSize + targetX;
-        if (nhwc) {
-          input[offset * 3] = pixel.r.toDouble() / 255.0;
-          input[offset * 3 + 1] = pixel.g.toDouble() / 255.0;
-          input[offset * 3 + 2] = pixel.b.toDouble() / 255.0;
-        } else {
-          input[offset] = pixel.r.toDouble() / 255.0;
-          input[planeSize + offset] = pixel.g.toDouble() / 255.0;
-          input[2 * planeSize + offset] = pixel.b.toDouble() / 255.0;
-        }
+        input[offset] = pixel.r.toDouble() / 255.0;
+        input[planeSize + offset] = pixel.g.toDouble() / 255.0;
+        input[2 * planeSize + offset] = pixel.b.toDouble() / 255.0;
       }
     }
 
@@ -765,7 +555,6 @@ class SkinOnDeviceAnalyzer {
   List<_YoloCandidate> _decodeCandidates(
     Object prediction, {
     required int classCount,
-    required int coefficientCount,
     required double confidenceThreshold,
   }) {
     final channels = prediction as List;
@@ -773,7 +562,7 @@ class SkinOnDeviceAnalyzer {
       throw StateError('Batch output YOLO tidak sesuai.');
     }
     final channelData = channels[0] as List;
-    final expectedChannels = 4 + classCount + coefficientCount;
+    final expectedChannels = 4 + classCount;
     if (channelData.length != expectedChannels) {
       throw StateError(
         'Output YOLO memiliki ${channelData.length} channel, diharapkan $expectedChannels.',
@@ -806,7 +595,7 @@ class SkinOnDeviceAnalyzer {
         continue;
       }
 
-      // YOLOv8 LiteRT outputs box coordinates normalized to [0..1].
+      // YOLO11 LiteRT outputs box coordinates normalized to [0..1].
       // When normalized, scale up to the 640x640 letterbox coordinate space.
       final isNormalized =
           rawCx <= 2.0 && rawCy <= 2.0 && rawW <= 2.0 && rawH <= 2.0;
@@ -817,13 +606,6 @@ class SkinOnDeviceAnalyzer {
       final boxWidth = rawW * scaleFactor;
       final boxHeight = rawH * scaleFactor;
 
-      final coefficients = <double>[];
-      for (var index = 0; index < coefficientCount; index++) {
-        coefficients.add(
-          ((channelData[4 + classCount + index] as List)[anchor] as num)
-              .toDouble(),
-        );
-      }
       for (final (classId, score) in hits) {
         candidates.add(
           _YoloCandidate(
@@ -833,7 +615,6 @@ class SkinOnDeviceAnalyzer {
             y2: centerY + boxHeight / 2,
             score: score,
             classId: classId,
-            coefficients: coefficients,
           ),
         );
       }
@@ -871,7 +652,6 @@ class SkinOnDeviceAnalyzer {
         for (final c in _nonMaximumSuppression(_decodeCandidates(
           prediction,
           classCount: classCount,
-          coefficientCount: 0,
           confidenceThreshold: confidenceThreshold,
         )))
           (c.classId, c.score),
@@ -916,18 +696,8 @@ class SkinOnDeviceAnalyzer {
 
   Future<void> _closeRuntimes() async {
     final runtime = _detectionRuntime;
-    final acne = _acneRuntime;
     _detectionRuntime = null;
-    _acneRuntime = null;
     await runtime?.close();
-    await acne?.close();
-  }
-
-  Future<void> dispose() async {
-    _disposed = true;
-    await _faceDetector?.close();
-    _faceDetector = null;
-    await _closeRuntimes();
   }
 }
 
@@ -973,7 +743,6 @@ class _YoloCandidate {
     required this.y2,
     required this.score,
     required this.classId,
-    required this.coefficients,
   });
 
   final double x1;
@@ -982,7 +751,6 @@ class _YoloCandidate {
   final double y2;
   final double score;
   final int classId;
-  final List<double> coefficients;
 }
 
 class _PaddedFaceCrop {
@@ -1002,28 +770,22 @@ class _PaddedFaceCrop {
 }
 
 class _YoloRuntime {
-  _YoloRuntime(this._interpreter, this._isolate, this._outputShapes,
-      {this.flatOutput = false});
+  _YoloRuntime(this._interpreter, this._isolate, this._outputShapes);
 
   final Interpreter _interpreter;
   final IsolateInterpreter _isolate;
   final List<List<int>> _outputShapes;
-
-  /// Output disalin ke satu Float32List datar (jalur salin byte langsung),
-  /// lebih cepat untuk output besar seperti [1, 25200, 6].
-  final bool flatOutput;
+  static const _inputShape = [1, 3, 640, 640];
 
   static Future<_YoloRuntime> load(
     String asset, {
     required List<List<int>> expectedOutputs,
-    List<int> inputShape = const [1, 3, 640, 640],
-    bool flatOutput = false,
   }) async {
     final options = InterpreterOptions()..threads = 4;
     final interpreter = await Interpreter.fromAsset(asset, options: options);
     try {
       final actualInput = interpreter.getInputTensor(0).shape;
-      if (actualInput.toString() != inputShape.toString()) {
+      if (actualInput.toString() != _inputShape.toString()) {
         throw StateError('Input tensor $asset tidak sesuai: $actualInput');
       }
       final actualOutputs = interpreter
@@ -1044,8 +806,7 @@ class _YoloRuntime {
       final isolate = await IsolateInterpreter.create(
         address: interpreter.address,
       );
-      return _YoloRuntime(interpreter, isolate, actualOutputs,
-          flatOutput: flatOutput);
+      return _YoloRuntime(interpreter, isolate, actualOutputs);
     } catch (_) {
       interpreter.close();
       rethrow;
@@ -1053,12 +814,8 @@ class _YoloRuntime {
   }
 
   Future<List<Object>> run(Float32List input) async {
-    final outputBuffers = flatOutput
-        ? [
-            for (final shape in _outputShapes)
-              Float32List(shape.fold(1, (a, b) => a * b)),
-          ]
-        : _outputShapes.map(_allocate).toList(growable: false);
+    final outputBuffers =
+        _outputShapes.map(_allocate).toList(growable: false);
     if (outputBuffers.length == 1) {
       await _isolate.run(input, outputBuffers.first);
     } else {

@@ -22,7 +22,6 @@ abstract final class SkinTokens {
 
   /// Hijau aloe untuk ilustrasi & aksen alami.
   static const primaryBright = AppColors.aloe;
-  static const primaryDeep = Color(0xFF111413);
   static const aloe = primaryBright;
 
   /// Aqua-sage lembut untuk lencana ikon dan status aktif.
@@ -50,7 +49,6 @@ abstract final class SkinTokens {
   // ── Tint lembut ────────────────────────────────────────────────────────
   static const mint = AppColors.mintTint;
   static const mintStrong = aqua;
-  static const cyan = Color(0xFFE2EEEC);
   static const hero = AppColors.forestDeep;
   static const peach = Color(0xFFC46D4E);
   static const peachSoft = Color(0xFFF9ECE6);
@@ -68,10 +66,8 @@ abstract final class SkinTokens {
   static const successSoft = Color(0xFFE3F1EB);
 
   // ── Ruang & bentuk (basis 8) ───────────────────────────────────────────
-  static const space = 16.0;
   static const pageInset = 24.0;
   static const radius = 24.0;
-  static const controlRadius = 999.0;
   static const radiusSm = 16.0;
   static const radiusLg = 26.0;
   static const radiusXl = 32.0;
@@ -130,14 +126,6 @@ abstract final class SkinTokens {
 
   // ── Tipografi ──────────────────────────────────────────────────────────
   // Seluruh hierarki memakai satu keluarga sans geometris (Plus Jakarta Sans).
-  static const display = TextStyle(
-    fontFamily: sans,
-    fontSize: 32,
-    height: 1.12,
-    fontWeight: FontWeight.w800,
-    color: ink,
-    letterSpacing: -.6,
-  );
   static const title = TextStyle(
     fontFamily: sans,
     fontSize: 24,
@@ -161,12 +149,6 @@ abstract final class SkinTokens {
   );
   static const body = TextStyle(fontSize: 16, height: 1.5, color: ink);
   static const caption = TextStyle(fontSize: 13, height: 1.5, color: muted);
-  static const label = TextStyle(
-    fontSize: 14,
-    height: 1.3,
-    fontWeight: FontWeight.w600,
-    color: ink,
-  );
   static const eyebrow = TextStyle(
     fontSize: 11,
     height: 1.2,

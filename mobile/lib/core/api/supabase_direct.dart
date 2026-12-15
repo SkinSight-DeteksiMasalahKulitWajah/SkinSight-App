@@ -186,20 +186,6 @@ class SupabaseDirect {
     );
   }
 
-  static Future<void> updateScanRecord(
-    String id,
-    Map<String, dynamic> fields,
-  ) async {
-    final c = client;
-    final uid = userId;
-    if (c == null || uid == null) return;
-    await c
-        .from('scan_records')
-        .update(fields)
-        .eq('id', id)
-        .eq('user_id', uid);
-  }
-
   static Future<void> deleteScanRecord(String id) async {
     final c = client;
     final uid = userId;
@@ -283,13 +269,6 @@ class SupabaseDirect {
         .update({'deleted_at': deletedAt?.toUtc().toIso8601String()})
         .eq('id', id)
         .eq('user_id', uid);
-  }
-
-  static Future<void> deleteJourneyPermanently(String id) async {
-    final c = client;
-    final uid = userId;
-    if (c == null || uid == null) return;
-    await c.from('skin_journeys').delete().eq('id', id).eq('user_id', uid);
   }
 
   static Future<void> upsertCheckin(Map<String, dynamic> body) async {

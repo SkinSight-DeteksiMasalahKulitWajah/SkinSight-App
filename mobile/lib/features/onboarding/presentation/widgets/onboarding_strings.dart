@@ -12,6 +12,5 @@ abstract final class OnboardingStrings {
   static const startHint = 'Geser ke kanan atau ketuk untuk memulai';
   static const haveAccount = 'Sudah punya akun?';
   static const login = 'Masuk';
-  static const brand = 'SkinSight';
   static const portraitLabel = 'Maskot SkinSight dengan kaca pembesar';
 }

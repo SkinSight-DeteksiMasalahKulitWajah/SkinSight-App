@@ -45,7 +45,8 @@ void main() {
       irritation: 'Tidak',
       photoIds: [store.photos.single.id],
     ));
-    expect(store.journeys, isEmpty);
+    // Scan pertama membuat perjalanan tampil di daftar.
+    expect(store.journeys.map((j) => j.id), [first.id]);
     store.finalizeCurrentJourney('Journey Pertama');
 
     final second = store.beginNewJourney(name: 'Journey Kedua');
@@ -97,7 +98,7 @@ void main() {
     );
     store.finalizeCurrentJourney('Journey Demo Selesai');
 
-    // expect(store.completeSelectedJourneyForDemo(), isTrue);
+    expect(store.completeSelectedJourneyForDemo(), isTrue);
     expect(store.selectedJourneyStatus, JourneyStatus.completed);
     expect(store.closedConditions, contains('Acne'));
     expect(store.allTimelinesCompleted, isTrue);

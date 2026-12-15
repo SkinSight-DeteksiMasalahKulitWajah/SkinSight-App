@@ -21,7 +21,6 @@ class LocalCache {
   @visibleForTesting
   Directory? overrideRoot;
 
-  String? get userId => _userId;
   bool get isActive => _userId != null;
 
   /// Pilih pengguna aktif; wajib dipanggil sebelum baca/tulis.
@@ -83,16 +82,6 @@ class LocalCache {
       return await file.readAsBytes();
     } on Object {
       return null;
-    }
-  }
-
-  Future<bool> hasBytes(String name) async {
-    final dir = await _dir();
-    if (dir == null) return false;
-    try {
-      return await _file(dir, name).exists();
-    } on Object {
-      return false;
     }
   }
 

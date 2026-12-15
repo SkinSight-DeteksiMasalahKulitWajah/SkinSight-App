@@ -14,7 +14,6 @@ void main() {
         'Redness',
         'Wrinkle',
       ]));
-      expect(SkinJourneyStore.segmentationClasses, isEmpty);
     });
 
     test('SkinTimelinePolicy uses count metric for all 5 conditions', () {

@@ -47,9 +47,6 @@ abstract final class AppAssets {
   static const help3d = '$_3d/help.png';
 
   // ── Alias nama lama (agar pemanggil lama tetap valid) ──────────────────
-  static const startAvatar = avatar3d;
-  static const catHappy = celebrate3d;
-  static const skinGirl = serum3d;
   static const onboarding1 = scan3d;
   static const onboarding2 = journey3d;
   static const onboarding3 = checkin3d;

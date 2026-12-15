@@ -10,10 +10,6 @@ Future<void> _openLogin(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(startButton);
   await tester.pumpAndSettle();
-  final loginChoice = find.byKey(const Key('auth-login'));
-  await tester.ensureVisible(loginChoice);
-  await tester.tap(loginChoice);
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -26,6 +22,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await _openLogin(tester);
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'alea@skinsight.id',
+    );
     await tester.enterText(
       find.byKey(const Key('login-password')),
       'password-salah',

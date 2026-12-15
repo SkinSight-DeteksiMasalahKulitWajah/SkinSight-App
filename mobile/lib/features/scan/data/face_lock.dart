@@ -177,14 +177,6 @@ class FaceLock {
     return id == null || id.toString() == uid;
   }
 
-  /// Dipanggil saat keluar akun.
-  void clear() {
-    _userId = null;
-    _reference = null;
-    _pending = null;
-    _confirmed = false;
-  }
-
   static List<double>? parseEmbedding(Object? raw) {
     if (raw is! List || raw.isEmpty) return null;
     try {
@@ -216,8 +208,9 @@ class FaceLock {
         ProfileData.rememberFields(fields);
         return true;
       } on ApiException catch (e) {
-        if (e.statusCode == 409)
+        if (e.statusCode == 409) {
           return false; // sudah terdaftar di perangkat lain
+        }
         debugPrint('Simpan wajah via backend gagal, fallback ke Supabase: $e');
       } on Object catch (e) {
         debugPrint('Simpan wajah via backend gagal, fallback ke Supabase: $e');

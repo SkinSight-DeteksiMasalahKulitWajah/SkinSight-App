@@ -9,7 +9,7 @@ import 'package:skinsight/features/checkin/presentation/skin_checkin_quiz_page.d
 import 'package:skinsight/features/journeys/data/skin_journey_store.dart';
 import 'package:skinsight/features/journeys/presentation/skin_journeys_page.dart';
 import 'package:skinsight/features/progress/presentation/skin_progress_page.dart';
-import 'package:skinsight/features/scan/data/skin_demo_data.dart';
+import 'support/skin_demo_data.dart';
 import 'package:skinsight/features/scan/presentation/skin_result_page.dart';
 import 'package:skinsight/features/tutorial/data/skin_tutorial_store.dart';
 import 'package:skinsight/main.dart';

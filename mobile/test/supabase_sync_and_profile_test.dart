@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:skinsight/core/api/api_client.dart';
 import 'package:skinsight/core/api/supabase_direct.dart';
 import 'package:skinsight/core/theme/skin_theme.dart';
-import 'package:skinsight/features/education/data/recommendation_service.dart';
 import 'package:skinsight/features/history/data/skin_history_repository.dart';
 import 'package:skinsight/features/history/presentation/skin_history_page.dart';
 import 'package:skinsight/features/journeys/data/skin_journey_store.dart';
@@ -88,33 +87,15 @@ void main() {
 
   group('SkinAnalysis + LLM Recommendation persistence serialization', () {
     test('round-trips llm_recommendation through meta JSON', () {
-      const rec = RecommendationResult(
-        summary: 'Kulit kombinasi dengan jerawat ringan.',
-        skinTypeNote: 'Gunakan pelembap gel.',
-        findingsEducation: [
-          FindingEducation(
-            finding: 'Acne',
-            findingLabel: 'Jerawat',
-            explanation: 'Jaga kebersihan pori.',
-            careTips: ['Cuci wajah lembut 2x sehari'],
-            timeline: '6-8 minggu',
-          ),
+      const recommendation = <String, dynamic>{
+        'summary': 'Kulit kombinasi dengan jerawat ringan.',
+        'routine': [
+          {'order': 1, 'step_name': 'Cleanser'},
         ],
-        routine: [
-          RoutineStep(
-            order: 1,
-            stepName: 'Cleanser',
-            description: 'Pembersih lembut',
-            ingredientHighlights: ['Niacinamide'],
-            when: 'pagi & malam',
-          ),
+        'findings_education': [
+          {'finding': 'Acne'},
         ],
-        recommendedIngredients: ['Niacinamide'],
-        avoidIngredients: ['Scrub kasar'],
-        lifestyleTips: ['Tidur cukup'],
-        medicalWarning: null,
-        disclaimer: 'Bukan diagnosis medis.',
-      );
+      };
 
       final analysis = SkinAnalysis(
         id: 'scan-001',
@@ -131,18 +112,13 @@ void main() {
         detectionCounts: const {'Acne': 2},
         classConfidences: const {'Acne': 0.84},
         imagePath: 'user-1/scan-001.jpg',
-        llmRecommendation: rec.toJson(),
+        llmRecommendation: recommendation,
       );
 
       final restored = SkinAnalysis.fromApiJson(analysis.toApiJson(quality: 'pass'));
       expect(restored.id, 'scan-001');
       expect(restored.imagePath, 'user-1/scan-001.jpg');
-      expect(restored.llmRecommendation, isNotNull);
-
-      final restoredRec = RecommendationResult.fromJson(restored.llmRecommendation!);
-      expect(restoredRec.summary, rec.summary);
-      expect(restoredRec.routine.single.stepName, 'Cleanser');
-      expect(restoredRec.findingsEducation.single.finding, 'Acne');
+      expect(restored.llmRecommendation, recommendation);
     });
   });
 
