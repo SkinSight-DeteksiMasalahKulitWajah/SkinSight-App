@@ -9,7 +9,7 @@
   ],
   "precision": "FP32",
   "format": "LiteRT (.tflite)",
-  "active_model": "all_conditions_detect",
+  "active_model": "all_conditions_detect + skin_type_classifier",
   "models": [
     {
       "key": "all_conditions_detect",
@@ -60,6 +60,58 @@
               1,
               9,
               8400
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ]
+      }
+    },
+    {
+      "key": "skin_type_classifier",
+      "source_checkpoint": "skin_type_model_p3.h5 (EfficientNetB0)",
+      "task": "classify",
+      "class_names": [
+        "Combination",
+        "Dry",
+        "Normal",
+        "Oily"
+      ],
+      "mapped_class_names": [
+        "Combination",
+        "Dry",
+        "Normal",
+        "Oily"
+      ],
+      "input_size": [
+        224,
+        224
+      ],
+      "batch": 1,
+      "precision": "FP32",
+      "format": "LiteRT (.tflite)",
+      "output_file": "skin_type_float32.tflite",
+      "output_size_bytes": 19216304,
+      "output_sha256": "0954cfabafe0d3f4cc4f62cbc6f88a8600b3ee6786a1237678caf9c21a0ec975",
+      "verification": {
+        "interpreter_check": "passed",
+        "inputs": [
+          {
+            "name": "serving_default_input_layer_3",
+            "shape": [
+              1,
+              224,
+              224,
+              3
+            ],
+            "dtype": "<class 'numpy.float32'>"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "StatefulPartitionedCall_1",
+            "shape": [
+              1,
+              4
             ],
             "dtype": "<class 'numpy.float32'>"
           }

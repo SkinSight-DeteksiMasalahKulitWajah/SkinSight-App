@@ -86,6 +86,17 @@ void main() {
       }
     });
 
+    testWidgets('jenis kulit berasal dari model', (tester) async {
+      analyzer.clearCache();
+      final result = await tester.runAsync(() => analyzer.analyze(face));
+      debugPrint('Jenis kulit: ${result!.skinType} '
+          '${result.skinTypeConfidence} wajah ${result.faceRect}');
+
+      expect(result.skinType, isIn(['Combination', 'Dry', 'Normal', 'Oily']));
+      // Peluang tertinggi dari 4 kelas selalu minimal 0,25.
+      expect(result.skinTypeConfidence, inInclusiveRange(.25, 1));
+    });
+
     testWidgets('foto yang sama memberi hasil yang sama', (tester) async {
       analyzer.clearCache();
       final first = await tester.runAsync(() => analyzer.analyze(redFace));

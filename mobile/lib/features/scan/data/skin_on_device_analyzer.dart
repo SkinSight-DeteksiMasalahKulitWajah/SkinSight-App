@@ -20,7 +20,7 @@ import 'redness_color_analyzer.dart';
 /// 640x640 letterbox -> YOLO11 raw-output decode/NMS -> real findings.
 /// Redness additionally gets a colour-based second opinion
 /// ([RednessColorAnalyzer]) for diffuse flushing the model tends to miss.
-/// Skin type deliberately remains the existing UI demo value for now.
+/// Skin type comes from a separate EfficientNetB0 classifier on the same crop.
 class SkinOnDeviceAnalyzer {
   SkinOnDeviceAnalyzer._();
 
@@ -54,6 +54,17 @@ class SkinOnDeviceAnalyzer {
   static const _detectionAsset =
       'assets/ml_models/all_conditions_detect_float32.tflite';
 
+  static const _skinTypeAsset = 'assets/ml_models/skin_type_float32.tflite';
+  static const int _skinTypeInputSize = 224;
+
+  /// Urutan keluaran model jenis kulit (abjad, sesuai folder data latih).
+  static const _skinTypeNames = <String>[
+    'Combination',
+    'Dry',
+    'Normal',
+    'Oily',
+  ];
+
   static const _detectionNames = <String>[
     'Acne',
     'PIH',
@@ -63,7 +74,8 @@ class SkinOnDeviceAnalyzer {
   ];
 
   FaceDetector? _faceDetector;
-  _YoloRuntime? _detectionRuntime;
+  _LiteRtRuntime? _detectionRuntime;
+  _LiteRtRuntime? _skinTypeRuntime;
   Future<void>? _initializing;
 
   SkinAnalysis? _lastAnalysis;
@@ -75,7 +87,9 @@ class SkinOnDeviceAnalyzer {
   }
 
   Future<void> _ensureInitialized() {
-    if (_faceDetector != null && _detectionRuntime != null) {
+    if (_faceDetector != null &&
+        _detectionRuntime != null &&
+        _skinTypeRuntime != null) {
       return Future<void>.value();
     }
     return _initializing ??= _initialize();
@@ -94,10 +108,18 @@ class SkinOnDeviceAnalyzer {
         ),
       );
 
-      _detectionRuntime = await _YoloRuntime.load(
+      _detectionRuntime = await _LiteRtRuntime.load(
         _detectionAsset,
+        expectedInput: const [1, 3, _inputSize, _inputSize],
         expectedOutputs: const [
           [1, 9, _anchors],
+        ],
+      );
+      _skinTypeRuntime = await _LiteRtRuntime.load(
+        _skinTypeAsset,
+        expectedInput: const [1, _skinTypeInputSize, _skinTypeInputSize, 3],
+        expectedOutputs: const [
+          [1, 4],
         ],
       );
     } catch (_) {
@@ -267,6 +289,12 @@ class SkinOnDeviceAnalyzer {
           if ((detectionCounts[name] ?? 0) > 0) name,
       ];
 
+      final skinTypeOutput =
+          await _skinTypeRuntime!.run(skinTypeInput(faceCrop));
+      final skinType = decodeSkinType(
+        (skinTypeOutput[0] as List).first as List<double>,
+      );
+
       final result = SkinAnalysis(
         id: 'ml-${DateTime.now().microsecondsSinceEpoch}',
         analyzedAt: DateTime.now(),
@@ -279,8 +307,8 @@ class SkinOnDeviceAnalyzer {
         title: visualFindings.isEmpty
             ? 'Tidak ada temuan visual yang lolos ambang model'
             : 'Temuan: ${visualFindings.join(', ')}',
-        skinType: 'Dry', // Temporary dummy; skin-type model is not enabled.
-        skinTypeConfidence: 0.86,
+        skinType: skinType.name,
+        skinTypeConfidence: skinType.confidence,
         visualFindings: visualFindings,
         modelConnected: true,
         isDemo: false,
@@ -314,6 +342,40 @@ class SkinOnDeviceAnalyzer {
         // Temporary photo cleanup must not hide the inference result/error.
       }
     }
+  }
+
+  /// Piksel RGB mentah 0-255 (NHWC): penskalaan sudah ada di dalam model.
+  @visibleForTesting
+  static Float32List skinTypeInput(img.Image faceCrop) {
+    final resized = img.copyResize(
+      faceCrop,
+      width: _skinTypeInputSize,
+      height: _skinTypeInputSize,
+      interpolation: img.Interpolation.linear,
+    );
+    final input = Float32List(_skinTypeInputSize * _skinTypeInputSize * 3);
+    var offset = 0;
+    for (final pixel in resized) {
+      input[offset++] = pixel.r.toDouble();
+      input[offset++] = pixel.g.toDouble();
+      input[offset++] = pixel.b.toDouble();
+    }
+    return input;
+  }
+
+  /// Jenis kulit dengan peluang tertinggi.
+  @visibleForTesting
+  static ({String name, double confidence}) decodeSkinType(
+    List<double> probabilities,
+  ) {
+    var best = 0;
+    for (var i = 1; i < _skinTypeNames.length; i++) {
+      if (probabilities[i] > probabilities[best]) best = i;
+    }
+    return (
+      name: _skinTypeNames[best],
+      confidence: probabilities[best].clamp(0.0, 1.0),
+    );
   }
 
   /// Pendukung ML untuk Acne/PIH (lihat [LesionColorAnalyzer]): membuang
@@ -695,9 +757,12 @@ class SkinOnDeviceAnalyzer {
   }
 
   Future<void> _closeRuntimes() async {
-    final runtime = _detectionRuntime;
+    final runtimes = [_detectionRuntime, _skinTypeRuntime];
     _detectionRuntime = null;
-    await runtime?.close();
+    _skinTypeRuntime = null;
+    for (final runtime in runtimes) {
+      await runtime?.close();
+    }
   }
 }
 
@@ -769,23 +834,23 @@ class _PaddedFaceCrop {
   final int paddedY2;
 }
 
-class _YoloRuntime {
-  _YoloRuntime(this._interpreter, this._isolate, this._outputShapes);
+class _LiteRtRuntime {
+  _LiteRtRuntime(this._interpreter, this._isolate, this._outputShapes);
 
   final Interpreter _interpreter;
   final IsolateInterpreter _isolate;
   final List<List<int>> _outputShapes;
-  static const _inputShape = [1, 3, 640, 640];
 
-  static Future<_YoloRuntime> load(
+  static Future<_LiteRtRuntime> load(
     String asset, {
+    required List<int> expectedInput,
     required List<List<int>> expectedOutputs,
   }) async {
     final options = InterpreterOptions()..threads = 4;
     final interpreter = await Interpreter.fromAsset(asset, options: options);
     try {
       final actualInput = interpreter.getInputTensor(0).shape;
-      if (actualInput.toString() != _inputShape.toString()) {
+      if (actualInput.toString() != expectedInput.toString()) {
         throw StateError('Input tensor $asset tidak sesuai: $actualInput');
       }
       final actualOutputs = interpreter
@@ -806,7 +871,7 @@ class _YoloRuntime {
       final isolate = await IsolateInterpreter.create(
         address: interpreter.address,
       );
-      return _YoloRuntime(interpreter, isolate, actualOutputs);
+      return _LiteRtRuntime(interpreter, isolate, actualOutputs);
     } catch (_) {
       interpreter.close();
       rethrow;
