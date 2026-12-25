@@ -10,6 +10,7 @@ import '../../../core/api/cloud_storage.dart';
 import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
+import '../../scan/data/skin_type_choice.dart';
 
 /// Data profil pengguna. Disimpan di tabel `profiles` lewat backend
 /// (`GET/PUT /users/me`) dengan fallback otomatis langsung ke Supabase SDK.
@@ -38,6 +39,8 @@ class ProfileData extends ChangeNotifier {
   /// Instance yang sedang dipakai UI; target penarikan data dari server.
   static ProfileData? current;
   static Map<String, dynamic>? _lastRemote;
+  static Future<void>? _skinTypePush;
+  static int _skinTypeRevision = 0;
   static Uint8List? _cachedAvatarBytes;
   static String? _cachedAvatarUserId;
   static String? _cachedAvatarPath;
@@ -130,6 +133,39 @@ class ProfileData extends ChangeNotifier {
     _trackWrite(_pushFields({'phone': trimmed}));
   }
 
+  /// Simpan jenis kulit pilihan pengguna; null berarti kembali memakai hasil
+  /// scan. Langsung berlaku di HP, lalu disimpan ke akun. Bila gagal (mis.
+  /// offline), dikirim ulang saat sinkron berikutnya.
+  static Future<void> chooseSkinType(String? type) {
+    _skinTypeRevision++;
+    SkinTypeChoice.instance.apply(type);
+    _cacheFields({
+      'dominant_skin_type': SkinTypeChoice.instance.value,
+      'pending_skin_type': true,
+    });
+    return _flushPendingSkinType();
+  }
+
+  static Future<void> _flushPendingSkinType() {
+    if (remoteProfile?['pending_skin_type'] != true) return Future.value();
+    return _skinTypePush ??=
+        _pushSkinType().whenComplete(() => _skinTypePush = null);
+  }
+
+  static Future<void> _pushSkinType() async {
+    final uid = SupabaseDirect.currentUser?.id;
+    while (true) {
+      final value = SkinTypeChoice.instance.value;
+      final saved = await _pushFields({'dominant_skin_type': value});
+      // Akun berganti saat menyimpan: jangan sentuh data akun baru.
+      if (!saved || SupabaseDirect.currentUser?.id != uid) return;
+      // Pilihan diganti lagi saat permintaan berjalan: kirim yang terbaru.
+      if (SkinTypeChoice.instance.value != value) continue;
+      _cacheFields({'pending_skin_type': false});
+      return;
+    }
+  }
+
   /// Simpan foto profil secara lokal terlebih dahulu lalu sinkronkan ke
   /// Supabase Storage + kolom `profiles.avatar_url`.
   /// Mengembalikan `true` jika tersinkron ke server (atau berjalan di mode
@@ -196,16 +232,18 @@ class ProfileData extends ChangeNotifier {
     await SupabaseDirect.updateAuthDisplayName(fullName);
   }
 
-  Future<bool> _pushFields(Map<String, dynamic> fields) async {
-    if (!SupabaseDirect.isSignedIn && !_api.isAvailable) return true;
-    if (_api.shouldAttemptBackend) {
+  static Future<bool> _pushFields(Map<String, dynamic> fields) async {
+    final api = ApiClient.instance;
+    if (!SupabaseDirect.isSignedIn && !api.isAvailable) return true;
+    if (api.shouldAttemptBackend) {
       try {
-        await _api.put('/users/me', body: fields);
+        await api.put('/users/me', body: fields);
         return true;
       } on Object catch (e) {
         debugPrint('Simpan profil via backend gagal, fallback ke Supabase: $e');
       }
     }
+    if (!SupabaseDirect.isSignedIn) return false;
     try {
       await SupabaseDirect.updateProfile(fields);
       return true;
@@ -296,6 +334,8 @@ class ProfileData extends ChangeNotifier {
     // Jika ada foto baru yang belum selesai/gagal terunggah, unggah dulu
     // sebelum menarik data server agar foto baru tidak tertimpa foto lama.
     await current?._flushPendingAvatar();
+    await _flushPendingSkinType();
+    final skinTypeRevision = _skinTypeRevision;
 
     final displayName = SupabaseDirect.extractDisplayName(user);
     final avatarUrl = SupabaseDirect.extractAvatarUrl(user);
@@ -323,7 +363,7 @@ class ProfileData extends ChangeNotifier {
 
     final stillPending = current?._hasPendingAvatar == true ||
         remoteProfile?['pending_avatar'] == true;
-    final merged = stillPending
+    var merged = stillPending
         ? {
             ...json,
             if (current?._avatarPath != null)
@@ -332,7 +372,19 @@ class ProfileData extends ChangeNotifier {
           }
         : json;
 
+    // Pilihan yang belum terkirim, atau diganti saat profil ditarik, tidak
+    // boleh tertimpa data server yang lebih lama.
+    if (remoteProfile?['pending_skin_type'] == true ||
+        _skinTypeRevision != skinTypeRevision) {
+      merged = {
+        ...merged,
+        'dominant_skin_type': SkinTypeChoice.instance.value,
+        'pending_skin_type': remoteProfile?['pending_skin_type'] == true,
+      };
+    }
+
     _lastRemote = merged;
+    SkinTypeChoice.instance.apply(merged['dominant_skin_type'] as String?);
     unawaited(LocalCache.instance.writeJson(_profileCacheName, merged));
     await current?._applyRemote(merged);
   }
@@ -411,6 +463,7 @@ class ProfileData extends ChangeNotifier {
 
     if (json != null && _isCurrentUser(json) && remoteProfile == null) {
       _lastRemote = json;
+      SkinTypeChoice.instance.apply(json['dominant_skin_type'] as String?);
       current?._apply(json);
     }
     if (avatar != null && avatar.isNotEmpty) {
@@ -432,6 +485,7 @@ class ProfileData extends ChangeNotifier {
 
   Future<void> _flush() async {
     await _flushPendingAvatar();
+    await _flushPendingSkinType();
     if (_pendingWrites.isEmpty) return;
     await Future.wait(List<Future<void>>.of(_pendingWrites));
   }
@@ -463,6 +517,8 @@ class _ProfileSyncTarget implements CloudSyncable, LocalCacheable {
   @override
   void clearLocal() {
     ProfileData._lastRemote = null;
+    ProfileData._skinTypePush = null;
+    SkinTypeChoice.instance.apply(null);
     ProfileData._cachedAvatarBytes = null;
     ProfileData._cachedAvatarUserId = null;
     ProfileData._cachedAvatarPath = null;

@@ -7,6 +7,7 @@ import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
 import '../../scan/data/face_lock.dart';
+import '../../scan/data/finding_counts.dart';
 import '../../scan/models/skin_analysis.dart';
 import '../../journeys/data/skin_journey_store.dart';
 
@@ -24,6 +25,9 @@ class SkinHistoryRepository extends ChangeNotifier
   final List<Future<void>> _inFlight = [];
   final Set<String> _pendingSyncIds = {};
 
+  /// Scan yang diubah selagi pull berjalan; data pull bisa lebih lama.
+  final Set<String> _editedDuringPull = {};
+
   bool _isSyncing = false;
   Future<void>? _activePull;
 
@@ -35,6 +39,17 @@ class SkinHistoryRepository extends ChangeNotifier
   void _track(Future<void> task) {
     _inFlight.add(task);
     task.whenComplete(() => _inFlight.remove(task));
+  }
+
+  /// Jalankan setelah semua kiriman sebelumnya selesai, agar versi lama tidak
+  /// mendarat belakangan dan menimpa yang baru.
+  Future<void> _enqueue(Future<void> Function() task) {
+    final previous = [
+      for (final f in _inFlight) f.catchError((Object _) {}),
+    ];
+    final next = Future.wait(previous).then((_) => task());
+    _track(next);
+    return next;
   }
 
   Future<List<SkinAnalysis>> fetchHistory(
@@ -62,6 +77,7 @@ class SkinHistoryRepository extends ChangeNotifier
       bool modelConnected = false,
       bool isDemo = false,
       Map<String, int> detectionCounts = const {},
+      Map<String, int>? scannedCounts,
       Map<String, double> segmentationAreas = const {},
       Map<String, double> classConfidences = const {},
       double? skinTypeConfidence,
@@ -82,15 +98,15 @@ class SkinHistoryRepository extends ChangeNotifier
       pores: 0,
       acne: 0,
       redness: 0,
-      title: (modelConnected || isDemo) && findings.isNotEmpty
-          ? 'Temuan: ${findings.join(', ')}'
-          : 'Foto pemantauan tersimpan',
+      title: SkinAnalysis.titleFor(
+          modelConnected || isDemo ? findings : const []),
       skinType: skinType ?? 'Belum diklasifikasikan',
       selfieBytes: bytes,
       visualFindings: findings,
       modelConnected: modelConnected,
       isDemo: isDemo,
       detectionCounts: detectionCounts,
+      scannedCounts: scannedCounts,
       segmentationAreas: segmentationAreas,
       classConfidences: classConfidences,
       skinTypeConfidence: skinTypeConfidence,
@@ -109,6 +125,7 @@ class SkinHistoryRepository extends ChangeNotifier
           modelConnected: modelConnected,
           isDemo: isDemo,
           detectionCounts: detectionCounts,
+          scannedCounts: scannedCounts,
           segmentationAreas: segmentationAreas,
           confidences: classConfidences,
           skinTypeConfidence: skinTypeConfidence,
@@ -131,6 +148,43 @@ class SkinHistoryRepository extends ChangeNotifier
     return _records.firstWhere((r) => r.id == record.id, orElse: () => record);
   }
 
+  /// Ganti jumlah satu temuan dengan angka dari pengguna. [id] boleh id scan
+  /// di riwayat atau id foto journey; pasangannya ikut diubah agar riwayat,
+  /// grafik, dan timeline selalu sama.
+  Future<void> setFindingCount(String id, String name, int count) async {
+    final journeys = SkinJourneyStore.instance;
+    var index = _records.indexWhere((r) => r.id == id);
+    if (index >= 0) {
+      final photoId = savedTogether(id, journeys.allPhotoIds);
+      if (photoId != null) journeys.setFindingCount(photoId, name, count);
+    } else {
+      journeys.setFindingCount(id, name, count);
+      final recordId = savedTogether(id, _records.map((r) => r.id));
+      index = _records.indexWhere((r) => r.id == recordId);
+    }
+    if (index < 0) return;
+    final edited = _records[index].withCount(name, count);
+    _records[index] = edited;
+    if (_isSyncing) _editedDuringPull.add(edited.id);
+    if (_canSync || LocalCache.instance.isActive) {
+      _pendingSyncIds.add(edited.id);
+    }
+    notifyListeners();
+    if (!_canSync) return;
+    await _enqueue(() async {
+      final current = _find(edited.id);
+      if (current != null) await _push(current, quality: _quality(current));
+    });
+  }
+
+  SkinAnalysis? _find(String id) {
+    final i = _records.indexWhere((r) => r.id == id);
+    return i < 0 ? null : _records[i];
+  }
+
+  static String _quality(SkinAnalysis r) =>
+      r.modelConnected ? 'pass' : 'unchecked';
+
   /// Hapus satu scan dari riwayat (lokal dan database).
   Future<void> delete(String id) async {
     final index = _records.indexWhere((r) => r.id == id);
@@ -139,9 +193,7 @@ class SkinHistoryRepository extends ChangeNotifier
     _pendingSyncIds.remove(id);
     notifyListeners();
     if (!_canSync) return;
-    final task = _deleteRemote(removed);
-    _track(task);
-    await task;
+    await _enqueue(() => _deleteRemote(removed));
   }
 
   Future<void> _deleteRemote(SkinAnalysis removed) async {
@@ -174,23 +226,36 @@ class SkinHistoryRepository extends ChangeNotifier
       final bytes = record.selfieBytes;
       if (path == null && bytes != null) {
         path = await CloudStorage.upload('${record.id}.jpg', bytes);
-        if (path != null) _replace(record.copyWith(imagePath: path));
+        // Pakai versi terbaru: jumlah temuan bisa diubah selama mengunggah.
+        if (path != null) {
+          _replace((_find(record.id) ?? record).copyWith(imagePath: path));
+        }
       }
       final current = _records.firstWhere((r) => r.id == record.id,
           orElse: () => record);
       final body = current.toApiJson(quality: quality);
+      void sent() {
+        // Diubah lagi selama dikirim: tetap tertunda sampai versi itu terkirim.
+        final latest = _find(record.id);
+        if (latest == null ||
+            mapEquals(latest.detectionCounts, current.detectionCounts)) {
+          _pendingSyncIds.remove(record.id);
+        }
+      }
+
 
       if (_api.shouldAttemptBackend) {
         try {
           await _api.post('/scan/records', body: body);
-          _pendingSyncIds.remove(record.id);
+          sent();
           return;
         } on Object catch (e) {
           debugPrint('Simpan scan via backend gagal, fallback ke Supabase: $e');
         }
       }
+      if (!SupabaseDirect.isSignedIn) return; // tetap tertunda
       await SupabaseDirect.upsertScanRecord(body);
-      _pendingSyncIds.remove(record.id);
+      sent();
     } on Object catch (e) {
       debugPrint('Simpan scan ke server gagal: $e');
     }
@@ -223,6 +288,7 @@ class SkinHistoryRepository extends ChangeNotifier
     final completer = Completer<void>();
     _activePull = completer.future;
     _isSyncing = true;
+    _editedDuringPull.clear();
     notifyListeners();
     try {
       List<SkinAnalysis>? remote;
@@ -256,7 +322,13 @@ class SkinHistoryRepository extends ChangeNotifier
       final remoteIds = {for (final r in remote) r.id};
       final merged = [
         for (final r in remote)
-          r.copyWith(selfieBytes: localById[r.id]?.selfieBytes),
+          // Perubahan yang belum terkirim tidak boleh tertimpa versi server.
+          if (localById[r.id] case final local?
+              when _pendingSyncIds.contains(r.id) ||
+                  _editedDuringPull.contains(r.id))
+            local.copyWith(imagePath: r.imagePath)
+          else
+            r.copyWith(selfieBytes: localById[r.id]?.selfieBytes),
       ];
       // Scan lokal yang belum ada di server (mis. dibuat saat offline): pertahankan & kirim ulang.
       // Scan yang tidak ada di server dan tidak tertunda berarti sudah dihapus
@@ -272,9 +344,13 @@ class SkinHistoryRepository extends ChangeNotifier
         ..addAll(merged);
       notifyListeners();
 
-      for (final r in unsynced) {
-        _pendingSyncIds.add(r.id);
-        _track(_push(r, quality: r.modelConnected ? 'pass' : 'unchecked'));
+      for (final id in List.of(_pendingSyncIds)) {
+        unawaited(_enqueue(() async {
+          final r = _find(id);
+          if (r != null && _pendingSyncIds.contains(id)) {
+            await _push(r, quality: _quality(r));
+          }
+        }));
       }
       unawaited(_downloadMissingPhotos());
     } finally {
@@ -294,7 +370,10 @@ class SkinHistoryRepository extends ChangeNotifier
       await Future.wait([
         for (final r in batch)
           CloudStorage.download(r.imagePath!).then((bytes) {
-            if (bytes != null) _replace(r.copyWith(selfieBytes: bytes));
+            final current = _find(r.id);
+            if (bytes != null && current != null) {
+              _replace(current.copyWith(selfieBytes: bytes));
+            }
           }),
       ]);
       notifyListeners();

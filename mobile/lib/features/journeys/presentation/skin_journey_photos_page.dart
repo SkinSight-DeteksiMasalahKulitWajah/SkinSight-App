@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import'../data/skin_journey_store.dart';
 import'../../scan/models/skin_analysis.dart';
 import'../../scan/data/skin_on_device_analyzer.dart';
+import '../../scan/data/skin_type_choice.dart';
+import '../../education/data/skin_scan_education.dart';
 import'../../../core/theme/skin_theme.dart';
 import'../../../shared/widgets/asset_images.dart';
 import'../../../shared/widgets/skin_page_header.dart';
@@ -40,6 +42,7 @@ class _SkinJourneyPhotosPageState extends State<SkinJourneyPhotosPage> {
         modelConnected: p.modelConnected,
         isDemo: p.isDemo,
         detectionCounts: p.detectionCounts,
+        scannedCounts: p.scannedCounts,
         segmentationAreas: p.segmentationAreas,
         classConfidences: p.confidences,
         modelVersion: p.modelVersion,
@@ -48,6 +51,11 @@ class _SkinJourneyPhotosPageState extends State<SkinJourneyPhotosPage> {
         imageWidth: p.imageWidth,
         imageHeight: p.imageHeight,
       );
+
+  String _skinTypeLabel(JourneyPhoto p) {
+    final type = SkinTypeChoice.instance.resolve(p.skinType);
+    return skinTypeLabels[type] ?? type ?? 'Belum diketahui';
+  }
 
   Future<void> _openResult(JourneyPhoto p) async {
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
@@ -117,7 +125,8 @@ class _SkinJourneyPhotosPageState extends State<SkinJourneyPhotosPage> {
                   constraints:
                       const BoxConstraints(maxWidth: SkinTokens.maxWidth),
                   child: AnimatedBuilder(
-                      animation: store,
+                      animation:
+                          Listenable.merge([store, SkinTypeChoice.instance]),
                       builder: (context, _) => Column(children: [
                             SkinPageHeader(
                               title: 'Sesi Foto',
@@ -324,7 +333,7 @@ class _SkinJourneyPhotosPageState extends State<SkinJourneyPhotosPage> {
                             Row(children: [
                               Flexible(
                                 child: Text(
-                                    '${p.skinType ?? 'Belum diketahui'} · Lihat hasil',
+                                    '${_skinTypeLabel(p)} · Lihat hasil',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(

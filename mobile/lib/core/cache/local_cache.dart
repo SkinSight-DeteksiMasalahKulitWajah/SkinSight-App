@@ -60,7 +60,20 @@ class LocalCache {
     }
   }
 
-  Future<void> writeJson(String name, Map<String, dynamic> data) async {
+  /// Antrean tulis: dua penulisan berkas yang sama secara bersamaan saling
+  /// berebut file sementara, sehingga data terbaru bisa hilang.
+  Future<void> _writeQueue = Future<void>.value();
+
+  Future<void> writeJson(String name, Map<String, dynamic> data) {
+    final uid = _userId;
+    if (uid == null) return Future<void>.value();
+    return _writeQueue = _writeQueue.then((_) => _writeJson(uid, name, data));
+  }
+
+  Future<void> _writeJson(
+      String uid, String name, Map<String, dynamic> data) async {
+    // Akun berganti saat mengantre: jangan tulis ke cache akun lain.
+    if (_userId != uid) return;
     final dir = await _dir();
     if (dir == null) return;
     try {

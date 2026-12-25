@@ -10,6 +10,7 @@ import '../../../core/api/supabase_direct.dart';
 import '../../../core/cache/local_cache.dart';
 import '../../scan/data/face_lock.dart';
 import'../../scan/models/skin_analysis.dart';
+import '../../scan/data/finding_counts.dart';
 import'../../progress/domain/skin_timeline_engine.dart';
 
 enum JourneyStatus { active, completed, cancelled }
@@ -398,6 +399,7 @@ class SkinJourneyStore extends ChangeNotifier
     double? skinTypeConfidence,
     bool modelConnected = false,
     Map<String, int> detectionCounts = const {},
+    Map<String, int>? scannedCounts,
     Map<String, double> segmentationAreas = const {},
     Map<String, double> confidences = const {},
     String pose = 'depan',
@@ -422,6 +424,7 @@ class SkinJourneyStore extends ChangeNotifier
       modelConnected: modelConnected,
       isDemo: isDemo,
       detectionCounts: Map.unmodifiable(detectionCounts),
+      scannedCounts: scannedCounts,
       segmentationAreas: Map.unmodifiable(segmentationAreas),
       confidences: Map.unmodifiable(confidences),
       pose: pose,
@@ -443,6 +446,7 @@ class SkinJourneyStore extends ChangeNotifier
     double? skinTypeConfidence,
     bool modelConnected = false,
     Map<String, int> detectionCounts = const {},
+    Map<String, int>? scannedCounts,
     Map<String, double> segmentationAreas = const {},
     Map<String, double> confidences = const {},
     String pose = 'depan',
@@ -460,6 +464,7 @@ class SkinJourneyStore extends ChangeNotifier
         modelConnected: modelConnected,
         isDemo: isDemo,
         detectionCounts: detectionCounts,
+        scannedCounts: scannedCounts,
         segmentationAreas: segmentationAreas,
         confidences: confidences,
         pose: pose,
@@ -495,6 +500,7 @@ class SkinJourneyStore extends ChangeNotifier
       modelConnected: analysis.modelConnected,
       isDemo: analysis.isDemo,
       detectionCounts: analysis.detectionCounts,
+      scannedCounts: analysis.scannedCounts,
       segmentationAreas: analysis.segmentationAreas,
       confidences: analysis.classConfidences,
       modelVersion: analysis.modelVersion,
@@ -505,6 +511,24 @@ class SkinJourneyStore extends ChangeNotifier
       imageHeight: analysis.imageHeight,
     ));
     notifyListeners();
+  }
+
+  Iterable<String> get allPhotoIds =>
+      _journeys.expand((j) => j.photos).map((p) => p.id);
+
+  /// Ganti jumlah satu temuan pada foto tersimpan (perjalanan mana pun) atau
+  /// foto draft check-in.
+  void setFindingCount(String photoId, String name, int count) {
+    for (final journey in _journeys) {
+      for (final list in [journey.photos, journey.pendingPhotos]) {
+        final i = list.indexWhere((p) => p.id == photoId);
+        if (i < 0) continue;
+        list[i] = list[i].withCount(name, count);
+        if (identical(list, journey.photos)) journey.updatedAt = DateTime.now();
+        notifyListeners();
+        return;
+      }
+    }
   }
 
   void clearPendingPhoto(String id) {
@@ -644,6 +668,9 @@ class SkinJourneyStore extends ChangeNotifier
   final Map<String, String> _lastSynced = {};
   final Set<String> _remoteIds = {};
   final Set<String> _remoteDeleted = {};
+
+  /// Journey yang terkirim selagi pull berjalan; data pull bisa lebih lama.
+  final Set<String> _sentDuringPull = {};
   final Map<String, Set<String>> _syncedCheckinIds = {};
   final Map<String, String> _photoPaths = {};
   Timer? _syncTimer;
@@ -699,6 +726,7 @@ class SkinJourneyStore extends ChangeNotifier
         'model_connected': p.modelConnected,
         'is_demo': p.isDemo,
         'detection_counts': p.detectionCounts,
+        if (p.scannedCounts != null) 'scanned_counts': p.scannedCounts,
         'segmentation_areas': p.segmentationAreas,
         'confidences': p.confidences,
         'pose': p.pose,
@@ -819,6 +847,7 @@ class SkinJourneyStore extends ChangeNotifier
       }
       _remoteIds.add(j.id);
       _lastSynced[j.id] = fingerprint;
+      if (_pulling) _sentDuringPull.add(j.id);
     }
 
     final deleted = j.deletedAt != null;
@@ -973,6 +1002,7 @@ class SkinJourneyStore extends ChangeNotifier
         for (final e in ((p['detection_counts'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as num).toInt(),
       },
+      scannedCounts: countsFromJson(p['scanned_counts']),
       segmentationAreas: {
         for (final e in ((p['segmentation_areas'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as num).toDouble(),
@@ -1045,6 +1075,7 @@ class SkinJourneyStore extends ChangeNotifier
     final completer = Completer<void>();
     _activePull = completer.future;
     _pulling = true;
+    _sentDuringPull.clear();
     notifyListeners();
     try {
       List<Map<String, dynamic>>? detailedList;
@@ -1115,7 +1146,9 @@ class SkinJourneyStore extends ChangeNotifier
         // dipulihkan dari cache) tidak boleh tertimpa versi server.
         final dirty = <String, SkinJourneyRecord>{
           for (final j in _journeys)
-            if (remoteIds.contains(j.id) && _hasUnsyncedChanges(j)) j.id: j,
+            if (remoteIds.contains(j.id) &&
+                (_sentDuringPull.contains(j.id) || _hasUnsyncedChanges(j)))
+              j.id: j,
         };
         hadDirty = dirty.isNotEmpty;
         final oldLastSynced = Map<String, String>.of(_lastSynced);
@@ -1437,6 +1470,9 @@ class JourneyPhoto {
   final bool isDemo;
   final Map<String, int> detectionCounts;
 
+  /// Jumlah asli dari model; null bila belum pernah diubah pengguna.
+  final Map<String, int>? scannedCounts;
+
   /// Rasio area segmentasi dari area wajah valid (0..1), bukan skor severity.
   final Map<String, double> segmentationAreas;
   final Map<String, double> confidences;
@@ -1458,6 +1494,7 @@ class JourneyPhoto {
     required this.modelConnected,
     required this.isDemo,
     required this.detectionCounts,
+    this.scannedCounts,
     required this.segmentationAreas,
     required this.confidences,
     required this.pose,
@@ -1468,6 +1505,37 @@ class JourneyPhoto {
     this.imageWidth,
     this.imageHeight,
   });
+
+  JourneyPhoto withCount(String name, int count) {
+    final edited = editFindingCount(
+      counts: detectionCounts,
+      scanned: scannedCounts,
+      findings: visualFindings,
+      name: name,
+      count: count,
+    );
+    return JourneyPhoto(
+      id: id,
+      date: date,
+      bytes: bytes,
+      visualFindings: edited.findings,
+      skinType: skinType,
+      skinTypeConfidence: skinTypeConfidence,
+      modelConnected: modelConnected,
+      isDemo: isDemo,
+      detectionCounts: edited.counts,
+      scannedCounts: edited.scanned,
+      segmentationAreas: segmentationAreas,
+      confidences: confidences,
+      pose: pose,
+      modelVersion: modelVersion,
+      quality: quality,
+      faceRect: faceRect,
+      visualBoxes: visualBoxes,
+      imageWidth: imageWidth,
+      imageHeight: imageHeight,
+    );
+  }
 }
 
 class JourneyCheckin {

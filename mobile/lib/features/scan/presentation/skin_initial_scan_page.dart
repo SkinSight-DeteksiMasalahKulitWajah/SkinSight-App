@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import'../data/skin_on_device_analyzer.dart';
+import '../data/skin_type_choice.dart';
+import '../../education/data/skin_scan_education.dart';
 import'../../history/data/skin_history_repository.dart';
 import'../../journeys/data/skin_journey_store.dart';
 import'../models/skin_analysis.dart';
@@ -13,6 +15,7 @@ import'../../../shared/widgets/skin_page_background.dart';
 import'../../../shared/widgets/design_system/skin_ui.dart';
 import'./skin_result_page.dart';
 import'./skin_scan_page.dart';
+import './widgets/skin_type_picker.dart';
 import'../../../shared/widgets/skin_analyzing_overlay.dart';
 import '../../tutorial/data/skin_tutorial_store.dart';
 import '../../tutorial/presentation/collection_tutorial.dart';
@@ -99,6 +102,10 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
         builder: (_) => SkinResultPage(
           analysis: candidate,
           collectionReview: true,
+          onEdited: (edited) {
+            _replaceSession(candidate, edited);
+            candidate = edited;
+          },
         ),
       ),
     );
@@ -134,26 +141,36 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
     });
   }
 
+  void _replaceSession(SkinAnalysis old, SkinAnalysis edited) {
+    final i = _sessions.indexOf(old);
+    if (i >= 0) setState(() => _sessions[i] = edited);
+  }
+
   Future<void> _openScanDetail(SkinAnalysis analysis) {
+    var current = analysis;
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => SkinResultPage(
           analysis: analysis,
           archived: true,
+          onEdited: (edited) {
+            _replaceSession(current, edited);
+            current = edited;
+          },
         ),
       ),
     );
   }
 
   SkinAnalysis _averageAnalysis() {
-    final countAverages = <String, int>{};
-    for (final name in SkinJourneyStore.detectionClasses) {
-      final sum = _sessions.fold<int>(
-        0,
-        (total, session) => total + (session.detectionCounts[name] ?? 0),
-      );
-      countAverages[name] = (sum / _sessions.length).round();
-    }
+    Map<String, int> average(int Function(SkinAnalysis, String) count) => {
+          for (final name in SkinJourneyStore.detectionClasses)
+            name: (_sessions.fold<int>(0, (sum, s) => sum + count(s, name)) /
+                    _sessions.length)
+                .round(),
+        };
+    final countAverages =
+        average((session, name) => session.detectionCounts[name] ?? 0);
 
     final confidenceAverages = <String, double>{};
     for (final name in SkinJourneyStore.visualClasses) {
@@ -205,6 +222,9 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
       modelConnected: _sessions.every((session) => session.modelConnected),
       isDemo: _sessions.any((session) => session.isDemo),
       detectionCounts: countAverages,
+      scannedCounts: _sessions.any((session) => session.scannedCounts != null)
+          ? average((session, name) => session.scannedCount(name))
+          : null,
       classConfidences: confidenceAverages,
       modelVersion: versions.length == 1 ? versions.single : 'mixed-baseline',
       faceRect: _sessions.first.faceRect,
@@ -273,6 +293,7 @@ class _SkinInitialScanPageState extends State<SkinInitialScanPage> {
         modelConnected: average.modelConnected,
         isDemo: average.isDemo,
         detectionCounts: average.detectionCounts,
+        scannedCounts: average.scannedCounts,
         segmentationAreas: average.segmentationAreas,
         classConfidences: average.classConfidences,
         skinTypeConfidence: average.skinTypeConfidence,
@@ -669,13 +690,25 @@ class _BaselineAverageSummary extends StatelessWidget {
                     style: TextStyle(color: SkinTokens.muted, fontSize: 12.5),
                   ),
                 ),
-                Text(
-                  analysis.skinType,
-                  style: const TextStyle(
-                    color: SkinTokens.ink,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
+                ListenableBuilder(
+                  listenable: SkinTypeChoice.instance,
+                  builder: (context, _) {
+                    final type =
+                        SkinTypeChoice.instance.resolve(analysis.skinType)!;
+                    return Text(
+                      skinTypeLabels[type] ?? type,
+                      key: const Key('initial-average-skin-type'),
+                      style: const TextStyle(
+                        color: SkinTokens.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    );
+                  },
+                ),
+                SkinTypeChangeButton(
+                  key: const Key('initial-change-skin-type'),
+                  scanned: analysis.skinType,
                 ),
               ],
             ),
@@ -823,7 +856,7 @@ class _InitialScanCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${analysis.visualFindings.length} temuan visual · ${analysis.skinType}',
+                    '${analysis.visualFindings.length} temuan visual · ${skinTypeLabels[analysis.skinType] ?? analysis.skinType}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: SkinTokens.caption,

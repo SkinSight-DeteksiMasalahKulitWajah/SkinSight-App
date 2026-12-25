@@ -16,6 +16,7 @@ import '../../../shared/widgets/skin_3d.dart';
 import '../../../shared/widgets/skin_page_background.dart';
 import '../../checkin/presentation/skin_checkin_page.dart';
 import '../../checkin/presentation/widgets/skin_checkin_shortcut.dart';
+import '../../education/data/skin_scan_education.dart';
 import '../../education/presentation/skin_education_page.dart';
 import '../../history/data/skin_history_repository.dart';
 import '../../history/presentation/skin_history_page.dart';
@@ -26,6 +27,7 @@ import '../../notifications/presentation/skin_notifications_page.dart';
 import '../../profile/models/profile_data.dart';
 import '../../profile/presentation/skin_profile_page.dart';
 import '../../progress/presentation/skin_progress_page.dart';
+import '../../scan/data/skin_type_choice.dart';
 import '../../scan/presentation/skin_quiz_page.dart';
 import '../../scan/presentation/skin_result_page.dart';
 import '../../scan/presentation/skin_scan_page.dart';
@@ -1046,7 +1048,8 @@ class _RecentActivitySection extends StatelessWidget {
     final history = SkinHistoryRepository.instance;
     final cloud = CloudSync.instance;
     return AnimatedBuilder(
-      animation: Listenable.merge([store, history, cloud]),
+      animation: Listenable.merge(
+          [store, history, cloud, SkinTypeChoice.instance]),
       builder: (context, _) {
         final activities = _latestActivities(store, history);
         final isLoading = activities.isEmpty &&
@@ -1157,7 +1160,7 @@ class _RecentActivitySection extends StatelessWidget {
       final description = findings.isNotEmpty
           ? '${findings.take(2).join(' & ')}${findings.length > 2 ? ' +${findings.length - 2}' : ''} tercatat dari hasil analisismu.'
           : record.skinType.isNotEmpty
-              ? 'Tipe kulit ${record.skinType} tercatat di riwayatmu.'
+              ? 'Tipe kulit ${_skinTypeLabel(record.skinType)} tercatat di riwayatmu.'
               : 'Hasil analisis kulit tersimpan di riwayatmu.';
       activities.add(_RecentActivity(
         id: record.id,
@@ -1192,7 +1195,7 @@ class _RecentActivitySection extends StatelessWidget {
       final description = findings.isNotEmpty
           ? '${findings.take(2).join(' & ')}${findings.length > 2 ? ' +${findings.length - 2}' : ''} tercatat dari hasil analisismu.'
           : photo.skinType != null
-              ? 'Tipe kulit ${photo.skinType} tercatat di perjalananmu.'
+              ? 'Tipe kulit ${_skinTypeLabel(photo.skinType!)} tercatat di perjalananmu.'
               : 'Hasil analisis kulit tersimpan di perjalananmu.';
       activities.add(_RecentActivity(
         id: photo.id,
@@ -1207,6 +1210,11 @@ class _RecentActivitySection extends StatelessWidget {
     activities.sort((a, b) => b.date.compareTo(a.date));
     return activities.take(3).toList(growable: false);
   }
+}
+
+String _skinTypeLabel(String scanned) {
+  final type = SkinTypeChoice.instance.resolve(scanned)!;
+  return skinTypeLabels[type] ?? type;
 }
 
 class _LoadingActivity extends StatelessWidget {

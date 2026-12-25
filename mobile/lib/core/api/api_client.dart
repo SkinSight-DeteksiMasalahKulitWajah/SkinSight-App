@@ -51,7 +51,7 @@ class ApiClient {
         _baseUrl = normalizeApiBaseUrl(baseUrl ?? apiBaseUrl),
         _tokenProvider = tokenProvider ?? _supabaseToken;
 
-  static final instance = ApiClient();
+  static ApiClient instance = ApiClient();
 
   final http.Client _client;
   final String _baseUrl;

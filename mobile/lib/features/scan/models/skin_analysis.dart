@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
+import '../data/finding_counts.dart';
+
 /// Representasi satu kotak atau lingkaran deteksi visual pada wajah.
 /// [normalizedRect] bernilai 0..1 terhadap lebar dan tinggi foto asli.
 class SkinVisualBox {
@@ -55,8 +57,12 @@ class SkinAnalysis {
   final bool modelConnected;
   final bool isDemo;
 
-  /// Output asli inferensi: 3 kelas detection berupa jumlah bounding box.
+  /// Jumlah temuan per kelas yang dipakai aplikasi: hasil model, atau angka
+  /// dari pengguna bila sudah diubah lewat [withCount].
   final Map<String, int> detectionCounts;
+
+  /// Jumlah asli dari model; null bila belum pernah diubah pengguna.
+  final Map<String, int>? scannedCounts;
 
   /// 2 kelas segmentation: rasio mask terhadap area wajah valid (0..1).
   final Map<String, double> segmentationAreas;
@@ -95,6 +101,7 @@ class SkinAnalysis {
     this.modelConnected = false,
     this.isDemo = false,
     this.detectionCounts = const {},
+    this.scannedCounts,
     this.segmentationAreas = const {},
     this.classConfidences = const {},
     this.skinTypeConfidence,
@@ -107,7 +114,39 @@ class SkinAnalysis {
     this.llmRecommendation,
   });
 
+  int scannedCount(String name) =>
+      (scannedCounts ?? detectionCounts)[name] ?? 0;
+
+  bool isCountEdited(String name) =>
+      scannedCount(name) != (detectionCounts[name] ?? 0);
+
+  /// Salinan dengan jumlah [name] diganti angka dari pengguna.
+  SkinAnalysis withCount(String name, int count) {
+    final edited = editFindingCount(
+      counts: detectionCounts,
+      scanned: scannedCounts,
+      findings: visualFindings,
+      name: name,
+      count: count,
+    );
+    return copyWith(
+      detectionCounts: edited.counts,
+      scannedCounts: edited.scanned,
+      visualFindings: edited.findings,
+      title:
+          title == titleFor(visualFindings) ? titleFor(edited.findings) : title,
+    );
+  }
+
+  static String titleFor(List<String> findings) => findings.isEmpty
+      ? 'Foto pemantauan tersimpan'
+      : 'Temuan: ${findings.join(', ')}';
+
   SkinAnalysis copyWith({
+    String? title,
+    List<String>? visualFindings,
+    Map<String, int>? detectionCounts,
+    Map<String, int>? scannedCounts,
     Uint8List? selfieBytes,
     Rect? faceRect,
     List<SkinVisualBox>? visualBoxes,
@@ -120,17 +159,18 @@ class SkinAnalysis {
       id: id,
       analyzedAt: analyzedAt,
       score: score,
-      title: title,
+      title: title ?? this.title,
       skinType: skinType,
       oil: oil,
       pores: pores,
       acne: acne,
       redness: redness,
       selfieBytes: selfieBytes ?? this.selfieBytes,
-      visualFindings: visualFindings,
+      visualFindings: visualFindings ?? this.visualFindings,
       modelConnected: modelConnected,
       isDemo: isDemo,
-      detectionCounts: detectionCounts,
+      detectionCounts: detectionCounts ?? this.detectionCounts,
+      scannedCounts: scannedCounts ?? this.scannedCounts,
       segmentationAreas: segmentationAreas,
       classConfidences: classConfidences,
       skinTypeConfidence: skinTypeConfidence,
@@ -157,6 +197,7 @@ class SkinAnalysis {
             faceRect!.bottom,
           ],
         'visual_boxes': [for (final b in visualBoxes) b.toJson()],
+        if (scannedCounts != null) 'scanned_counts': scannedCounts,
         if (llmRecommendation != null) 'llm_recommendation': llmRecommendation,
       };
 
@@ -205,6 +246,7 @@ class SkinAnalysis {
         for (final e in ((json['detection_counts'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as num).toInt(),
       },
+      scannedCounts: countsFromJson(meta['scanned_counts']),
       segmentationAreas: {
         for (final e
             in ((json['segmentation_areas'] as Map?) ?? const {}).entries)

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/app_assets.dart';
 import '../../journeys/data/skin_journey_store.dart';
 import '../domain/skin_timeline_engine.dart';
+import '../../scan/data/skin_type_choice.dart';
 import '../../scan/models/skin_analysis.dart';
 import '../../../core/theme/skin_theme.dart';
 import '../../../shared/widgets/asset_images.dart';
@@ -96,7 +97,8 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
                   constraints:
                       const BoxConstraints(maxWidth: SkinTokens.maxWidth),
                   child: AnimatedBuilder(
-                      animation: store,
+                      animation:
+                          Listenable.merge([store, SkinTypeChoice.instance]),
                       builder: (context, _) {
                         final engine = store.timeline;
                         final classes = engine.tracks.isEmpty
@@ -451,7 +453,7 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
       ],
       const SizedBox(height: 12),
       const Text(
-          'Angka menunjukkan jumlah temuan terdeteksi pada foto dengan pose dan versi model yang sebanding; bukan tingkat keparahan.',
+          'Angka menunjukkan jumlah temuan terdeteksi pada foto dengan pose dan versi model yang sebanding; bukan tingkat keparahan. Jumlah yang kamu ubah ikut dipakai.',
           style:
               TextStyle(color: SkinTokens.muted, fontSize: 11.5, height: 1.45)),
     ]));
@@ -501,6 +503,7 @@ class _SkinProgressPageState extends State<SkinProgressPage> {
       modelConnected: photo.modelConnected,
       isDemo: photo.isDemo,
       detectionCounts: photo.detectionCounts,
+      scannedCounts: photo.scannedCounts,
       segmentationAreas: photo.segmentationAreas,
       classConfidences: photo.confidences,
       modelVersion: photo.modelVersion,

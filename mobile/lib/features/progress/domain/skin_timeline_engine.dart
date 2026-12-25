@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../../journeys/data/skin_journey_store.dart';
+import '../../scan/data/skin_type_choice.dart';
 import './skin_timeline_policy.dart';
 
 /// Hasil kebijakan UI terstruktur yang mengacu pada Rule Lab v1.3.
@@ -297,7 +298,8 @@ class SkinTimelineEngine {
             'Kamu pernah bereaksi terhadap produk. Coba produk baru di area kecil dulu.');
       }
       if (store.photos.isNotEmpty) {
-        final type = store.photos.last.skinType;
+        final type =
+            SkinTypeChoice.instance.resolve(store.photos.last.skinType);
         final message = switch (type) {
           'Dry' =>
             'Kulitmu cenderung kering: pakai pelembap setelah cuci muka.',

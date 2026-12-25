@@ -3,6 +3,7 @@ import '../../../core/api/cloud_sync.dart';
 import '../../../core/api/supabase_direct.dart';
 import '../data/skin_history_repository.dart';
 import '../../journeys/data/skin_journey_store.dart';
+import '../../scan/data/skin_type_choice.dart';
 import '../../scan/models/skin_analysis.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/skin_theme.dart';
@@ -169,7 +170,8 @@ class _SkinHistoryPageState extends State<SkinHistoryPage> {
                   ),
                   Expanded(
                       child: AnimatedBuilder(
-                    animation: Listenable.merge([history, journey, cloud]),
+                    animation: Listenable.merge(
+                        [history, journey, cloud, SkinTypeChoice.instance]),
                     builder: (context, _) {
                       final scans = history.records
                           .where((r) => _matches(r.analyzedAt))
@@ -389,7 +391,8 @@ class _ScanRow extends StatelessWidget {
     final photo = analysis.selfieBytes;
     final title = _localizedTitle(analysis);
     final findingCount = analysis.visualFindings.length;
-    final skinType = _localizeSkinType(analysis.skinType);
+    final skinType = _localizeSkinType(
+        SkinTypeChoice.instance.resolve(analysis.skinType)!);
     final showSkinType = skinType.isNotEmpty &&
         !skinType.toLowerCase().contains('belum');
 

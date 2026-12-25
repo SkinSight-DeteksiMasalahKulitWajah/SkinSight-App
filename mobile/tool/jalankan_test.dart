@@ -41,6 +41,8 @@ const _area = <String, String>{
   'scan_': 'Scan & hasil',
   'analyzing_': 'Scan & hasil',
   'skin_live_face': 'Scan & hasil',
+  'skin_type_': 'Scan & hasil',
+  'finding_count': 'Scan & hasil',
   'on_device_decode': 'Deteksi AI',
   'lesion_': 'Deteksi AI',
   'redness_': 'Deteksi AI',

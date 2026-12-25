@@ -4,9 +4,12 @@ import'../../education/data/skin_scan_education.dart';
 import'../../education/presentation/education_result_screen.dart';
 import'../../history/data/skin_history_repository.dart';
 import'../../journeys/data/skin_journey_store.dart';
+import'../data/skin_type_choice.dart';
 import'../models/skin_analysis.dart';
 import'../../../core/theme/skin_theme.dart';
+import './widgets/finding_count_editor.dart';
 import'./widgets/skin_analysis_view.dart';
+import'./widgets/skin_type_picker.dart';
 import'../../../shared/widgets/skin_page_background.dart';
 import'../../../shared/widgets/design_system/skin_ui.dart';
 import'../../progress/presentation/skin_progress_page.dart';
@@ -15,8 +18,8 @@ import '../../tutorial/presentation/flow_tutorials.dart';
 import '../../tutorial/presentation/skin_tutorial_host.dart';
 import'./skin_scan_page.dart';
 
-/// Hasil satu foto. Temuan visual berasal dari inference on-device;
-/// jenis kulit masih memakai nilai dummy sampai classifier tersedia.
+/// Hasil satu foto. Temuan visual dan jenis kulit berasal dari inference
+/// on-device; jenis kulit bisa diganti pengguna lewat [SkinTypeChoice].
 class SkinResultPage extends StatefulWidget {
   final Uint8List? selfieBytes;
   final SkinAnalysis? analysis;
@@ -27,19 +30,24 @@ class SkinResultPage extends StatefulWidget {
 
   /// Dipakai untuk sesi foto di dalam check-in; tidak menyimpan baseline baru.
   final bool sessionPreview;
+
+  /// Dipanggil saat jumlah temuan diubah, untuk hasil yang belum tersimpan.
+  /// Bila null, perubahan langsung disimpan ke riwayat dan Skin Journey.
+  final ValueChanged<SkinAnalysis>? onEdited;
   const SkinResultPage(
       {super.key,
       this.selfieBytes,
       this.analysis,
       this.archived = false,
       this.collectionReview = false,
-      this.sessionPreview = false});
+      this.sessionPreview = false,
+      this.onEdited});
   @override
   State<SkinResultPage> createState() => _SkinResultPageState();
 }
 
 class _SkinResultPageState extends State<SkinResultPage> {
-  late final SkinAnalysis? _data;
+  SkinAnalysis? _data;
   bool _saving = false;
   bool _saved = false;
   final _findingsKey = GlobalKey();
@@ -105,6 +113,7 @@ class _SkinResultPageState extends State<SkinResultPage> {
         modelConnected: a.modelConnected,
         isDemo: a.isDemo,
         detectionCounts: a.detectionCounts,
+        scannedCounts: a.scannedCounts,
         segmentationAreas: a.segmentationAreas,
         classConfidences: a.classConfidences,
         skinTypeConfidence: a.skinTypeConfidence,
@@ -134,6 +143,30 @@ class _SkinResultPageState extends State<SkinResultPage> {
         MaterialPageRoute<void>(builder: (_) => const SkinProgressPage()));
   }
 
+  Future<void> _editCount(String name) async {
+    final before = _data;
+    if (before == null || _saving || _saved) return;
+    final count = await showFindingCountEditor(
+      context,
+      label: findingLabels[name] ?? name,
+      count: before.detectionCounts[name] ?? 0,
+      scanned: before.scannedCount(name),
+    );
+    final a = _data;
+    if (!mounted || count == null || a == null) return;
+    if (count == (a.detectionCounts[name] ?? 0)) return;
+    final edited = a.withCount(name, count);
+    setState(() => _data = edited);
+    final onEdited = widget.onEdited;
+    if (onEdited != null) {
+      onEdited(edited);
+    } else {
+      // Hasil baru yang belum disimpan tidak ada di riwayat, jadi dilewati di
+      // sana; jumlahnya ikut tersimpan lewat tombol Simpan.
+      await SkinHistoryRepository.instance.setFindingCount(a.id, name, count);
+    }
+  }
+
   List<SkinMetric> _metrics(List<String> found, SkinAnalysis a) => [
         for (final c in found)
           (
@@ -161,7 +194,12 @@ class _SkinResultPageState extends State<SkinResultPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: SkinTypeChoice.instance,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final a = _data;
     final photo = a?.selfieBytes ?? widget.selfieBytes;
     final analysis = a != null && (a.modelConnected || a.isDemo) ? a : null;
@@ -170,7 +208,10 @@ class _SkinResultPageState extends State<SkinResultPage> {
     final other = SkinJourneyStore.visualClasses
         .where((c) => !found.contains(c))
         .toList();
-    final type = analysis?.skinType ?? 'Belum diketahui';
+    final choice = SkinTypeChoice.instance.value;
+    final type = analysis == null
+        ? 'Belum diketahui'
+        : SkinTypeChoice.instance.resolve(analysis.skinType)!;
     final typeDesc = switch (type) {
       'Dry' =>
         'Cenderung membutuhkan perhatian pada kelembapan dan toleransi bahan aktif.',
@@ -269,6 +310,8 @@ class _SkinResultPageState extends State<SkinResultPage> {
                               child: _SkinTypeCard(
                                 type: _formatSkinType(type),
                                 description: typeDesc,
+                                chosen: hasData && choice != null,
+                                scanned: analysis?.skinType,
                               ),
                             ),
                                 ],
@@ -292,7 +335,7 @@ class _SkinResultPageState extends State<SkinResultPage> {
                               key: _findingsKey,
                               title: 'Temuan visual',
                               subtitle:
-                                  'Ketuk temuan untuk melihat cara merawatnya.',
+                                  'Ketuk temuan untuk melihat cara merawatnya. Jumlah kurang tepat? Ketuk ikon pensil.',
                             ),
                             const SizedBox(height: 12),
                             if (hasData)
@@ -303,6 +346,14 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 4),
                                 child: Column(children: [
+                                  if (found.isEmpty)
+                                    const Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 12),
+                                      child: Text(
+                                          'Tidak ada temuan pada sesi ini.',
+                                          style: SkinTokens.caption),
+                                    ),
                                   for (final c in found) ...[
                                     if (c != found.first)
                                       const Divider(
@@ -346,15 +397,40 @@ class _SkinResultPageState extends State<SkinResultPage> {
                                       )),
                                 ),
                               ]),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 2),
+                              const Text(
+                                'Menurutmu ada? Ketuk untuk mengisi jumlahnya.',
+                                style: SkinTokens.caption,
+                              ),
                               Wrap(
                                 spacing: 6,
-                                runSpacing: 6,
                                 children: [
                                   for (final c in other)
-                                    SkinPill(
-                                      label: findingLabels[c] ?? c,
-                                      tone: SkinTone.neutral,
+                                    Semantics(
+                                      button: true,
+                                      child: InkWell(
+                                        key: ValueKey('result-add-finding-$c'),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                        onTap: () => _editCount(c),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                              minHeight: 44),
+                                          child: Align(
+                                            widthFactor: 1,
+                                            heightFactor: 1,
+                                            child: SkinPill(
+                                              icon: Icons.add_rounded,
+                                              label: [
+                                                findingLabels[c] ?? c,
+                                                if (analysis.isCountEdited(c))
+                                                  'hasil scan ${analysis.scannedCount(c)}',
+                                              ].join(' · '),
+                                              tone: SkinTone.neutral,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                 ],
                               ),
@@ -487,6 +563,10 @@ class _SkinResultPageState extends State<SkinResultPage> {
                     color: SkinTokens.primary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600)),
+            if (a.isCountEdited(name))
+              Text('Diubah · hasil scan ${a.scannedCount(name)}',
+                  key: ValueKey('result-scanned-count-$name'),
+                  style: SkinTokens.caption),
           ],
         )),
         const SizedBox(width: 12),
@@ -502,8 +582,13 @@ class _SkinResultPageState extends State<SkinResultPage> {
                 color: SkinTokens.muted,
                 fontSize: 13,
                 fontWeight: FontWeight.w600)),
-        const SizedBox(width: 4),
-        const Icon(Icons.chevron_right_rounded, color: SkinTokens.muted),
+        IconButton(
+          key: ValueKey('result-edit-count-$name'),
+          tooltip: 'Ubah jumlah ${findingLabels[name] ?? name}',
+          onPressed: () => _editCount(name),
+          icon: const Icon(Icons.edit_outlined,
+              color: SkinTokens.muted, size: 20),
+        ),
       ]),
         ),
       ),
@@ -515,10 +600,18 @@ class _SkinTypeCard extends StatelessWidget {
   const _SkinTypeCard({
     required this.type,
     required this.description,
+    required this.chosen,
+    required this.scanned,
   });
 
   final String type;
   final String description;
+
+  /// True bila [type] dipilih pengguna, bukan hasil scan.
+  final bool chosen;
+
+  /// Hasil scan asli; null bila hasil analisis belum ada.
+  final String? scanned;
 
   @override
   Widget build(BuildContext context) {
@@ -535,15 +628,31 @@ class _SkinTypeCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('ESTIMASI JENIS KULIT', style: SkinTokens.eyebrow),
+                  Text(
+                    chosen ? 'JENIS KULIT PILIHANMU' : 'ESTIMASI JENIS KULIT',
+                    style: SkinTokens.eyebrow,
+                  ),
                   const SizedBox(height: 4),
                   Text(type, style: SkinTokens.number.copyWith(fontSize: 24)),
                 ],
               ),
             ),
+            if (scanned != null)
+              SkinTypeChangeButton(
+                key: const Key('result-change-skin-type'),
+                scanned: scanned,
+              ),
           ]),
           const SizedBox(height: 12),
           Text(description, style: SkinTokens.caption),
+          if (chosen && skinTypeLabels.containsKey(scanned)) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Hasil scan: ${skinTypeLabels[scanned]}',
+              key: const Key('result-scanned-skin-type'),
+              style: SkinTokens.caption,
+            ),
+          ],
         ],
       ),
     );

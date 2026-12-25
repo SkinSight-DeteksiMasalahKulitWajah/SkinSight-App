@@ -7,6 +7,7 @@ import '../../../shared/widgets/design_system/skin_ui.dart';
 import '../../../shared/widgets/skin_page_background.dart';
 import '../../../shared/widgets/skin_page_header.dart';
 import '../../journeys/data/skin_journey_store.dart';
+import '../../scan/data/skin_type_choice.dart';
 import '../../scan/models/skin_analysis.dart';
 import '../data/skin_scan_education.dart';
 import 'widgets/halodoc_education_section.dart';
@@ -134,7 +135,8 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final findings = analysis.visualFindings;
-    final type = skinTypeLabels[analysis.skinType] ?? analysis.skinType;
+    final resolved = SkinTypeChoice.instance.resolve(analysis.skinType)!;
+    final type = skinTypeLabels[resolved] ?? resolved;
     return SkinCard(
       padding: const EdgeInsets.all(16),
       child: Column(
