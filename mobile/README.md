@@ -11,7 +11,7 @@ Proyek ini dikembangkan oleh mahasiswa Program Studi Teknik Informatika, Politek
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| **Moch. Adam Arsyad F.** | 244107020104 | Project Manager |
+| **Moch. Adam Arsyad F.** | 244107020164 | Project Manager |
 | **Bintang Pancahaya P.** | 244107020115 | Mobile Developer |
 | **Rafazl Radana D.** | 244107020082 | ML Engineer |
 | **Muchammad Ibrahim A. A** | 244107020062 | Backend Dev |

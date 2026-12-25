@@ -27,7 +27,8 @@ Proyek ini dikembangkan oleh mahasiswa Program Studi Teknik Informatika, Politek
 ## Fitur Utama
 - **Kuesioner awal**: pertanyaan singkat tentang kondisi dan perawatan kulit sebelum scan pertama.
 - **Scan wajah**: foto dari kamera atau galeri, dengan panduan posisi wajah.
-- **Deteksi 5 kondisi**: jerawat (Acne), noda bekas jerawat (PIH), lingkar mata (Dark Circle), kemerahan (Redness), dan garis halus (Wrinkle).
+- **Deteksi 5 kondisi**: jerawat (Acne), noda bekas jerawat (PIH), lingkar mata (Dark Circle), kemerahan (Redness), dan garis halus (Wrinkle). Jumlah temuan bisa dikoreksi pengguna.
+- **Jenis kulit**: diperkirakan dari foto (kering, normal, berminyak, kombinasi) dan bisa dipilih sendiri bila kurang cocok.
 - **Skin Journey**: riwayat, grafik, dan timeline perubahan kulit.
 - **Check-in mingguan**: kuis singkat dan foto lanjutan untuk mencatat perubahan.
 - **Edukasi**: panduan perawatan sesuai temuan dan artikel dengan sumber rujukan.
@@ -36,7 +37,7 @@ Proyek ini dikembangkan oleh mahasiswa Program Studi Teknik Informatika, Politek
 
 ## Teknologi yang Digunakan
 * **Aplikasi mobile:** [Flutter](https://flutter.dev/) (Dart)
-* **Machine Learning:** YOLO11 dalam format LiteRT / TensorFlow Lite, dijalankan di perangkat
+* **Machine Learning:** YOLO11n untuk deteksi 5 kondisi dan EfficientNet-B0 untuk jenis kulit, dalam format LiteRT / TensorFlow Lite, dijalankan di perangkat
 * **Deteksi wajah:** Google ML Kit Face Detection
 * **Backend:** FastAPI (Python), SQLAlchemy, Alembic
 * **Database, autentikasi, dan penyimpanan foto:** Supabase
