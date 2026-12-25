@@ -1,8 +1,8 @@
-# SkinSight 
+# SkinSight
 
-> **Aplikasi Deteksi Kondisi Kulit Tubuh Berbasis Machine Learning**
+> **Aplikasi pemantau kondisi kulit wajah berbasis Machine Learning**
 
-SkinSight adalah aplikasi mobile cerdas yang membantu pengguna mengidentifikasi kondisi kulit wajah secara presisi. Dengan menggabungkan teknologi pemindaian citra kulit berbasis Machine Learning dan analisis gaya hidup pengguna, SkinSight memberikan rekomendasi bahan aktif (ingredients), produk skincare terkurasi, serta edukasi pola makan yang dipersonalisasi.
+SkinSight adalah aplikasi mobile yang membantu pengguna mengenali dan memantau kondisi kulit wajah. Foto wajah dianalisis langsung di HP, lalu hasilnya disimpan ke Skin Journey supaya perubahannya bisa dilihat dari minggu ke minggu lewat check-in, grafik, dan timeline.
 
 ---
 
@@ -11,7 +11,7 @@ Proyek ini dikembangkan oleh mahasiswa Program Studi Teknik Informatika, Politek
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| **Moch. Adam Arsyad F.** | 244107020104 | Project Manager |
+| **Moch. Adam Arsyad F.** | 244107020164 | Project Manager |
 | **Bintang Pancahaya P.** | 244107020115 | Mobile Developer |
 | **Rafazl Radana D.** | 244107020082 | ML Engineer |
 | **Muchammad Ibrahim A. A** | 244107020062 | Backend Dev |
@@ -24,94 +24,103 @@ Proyek ini dikembangkan oleh mahasiswa Program Studi Teknik Informatika, Politek
 
 ---
 
-##  Fitur Utama
-- **Kuis Kondisi Kulit & Gaya Hidup**: Pengumpulan data awal (alergi, pola makan, kebiasaan) sebelum pemindaian.
-- **Smart Skin Scan**: Pemindaian area kulit (wajah, tangan, punggung, kaki) langsung menggunakan kamera smartphone.
-- **Analisis Machine Learning**: Deteksi kondisi/masalah kulit dengan akurasi tinggi menggunakan model.
-- **Rekomendasi Ingredients**: Saran bahan aktif perawatan kulit yang aman dan sesuai dengan hasil analisis.
-- **Katalog Skincare (Filter Harga)**: Rekomendasi produk riil di pasaran yang bisa disaring berdasarkan *budget* pengguna.
-- **Edukasi & Pola Hidup**: Tips harian dan saran nutrisi untuk perawatan kulit secara holistik.
+## Fitur Utama
+- **Kuesioner awal**: pertanyaan singkat tentang kondisi dan perawatan kulit sebelum scan pertama.
+- **Scan wajah**: foto dari kamera atau galeri, dengan panduan posisi wajah.
+- **Deteksi 5 kondisi**: jerawat (Acne), noda bekas jerawat (PIH), lingkar mata (Dark Circle), kemerahan (Redness), dan garis halus (Wrinkle).
+- **Skin Journey**: riwayat, grafik, dan timeline perubahan kulit.
+- **Check-in mingguan**: kuis singkat dan foto lanjutan untuk mencatat perubahan.
+- **Edukasi**: panduan perawatan sesuai temuan dan artikel dengan sumber rujukan.
 
 ---
 
-##  Teknologi yang Digunakan
-* **Frontend / Mobile App:** [Flutter](https://flutter.dev/) (Dart)
-* **Machine Learning:** Python, TensorFlow / Keras (Model arsitektur CNN)
-* **Dataset:**
-  * https://drive.google.com/drive/folders/1ApXxdt1RROElUlyw7yfVWyMNm6LQxAMP?usp=sharing
+## Teknologi yang Digunakan
+* **Aplikasi mobile:** [Flutter](https://flutter.dev/) (Dart)
+* **Machine Learning:** YOLO11 dalam format LiteRT / TensorFlow Lite, dijalankan di perangkat
+* **Deteksi wajah:** Google ML Kit Face Detection
+* **Backend:** FastAPI (Python), SQLAlchemy, Alembic
+* **Database, autentikasi, dan penyimpanan foto:** Supabase
+* **Dataset:** [Google Drive](https://drive.google.com/drive/folders/1ApXxdt1RROElUlyw7yfVWyMNm6LQxAMP?usp=sharing)
 
 ---
 
 ## Cara Menjalankan Proyek Secara Lokal
 
 ### Prasyarat
-Sebelum memulai, pastikan perangkat Anda telah terinstal perangkat lunak berikut:
-1. [Flutter SDK](https://docs.flutter.dev/get-started/install) (Versi terbaru)
-2. [Android Studio](https://developer.android.com/studio) atau [VS Code](https://code.visualstudio.com/) dengan ekstensi Flutter & Dart.
-3. Emulator Android / iOS, atau perangkat fisik.
-4. Python 3.x (Untuk melatih atau menjalankan *server* model ML, opsional jika API sudah di-*deploy*).
+1. [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.44 atau lebih baru
+2. [Android Studio](https://developer.android.com/studio) atau [VS Code](https://code.visualstudio.com/) dengan ekstensi Flutter dan Dart
+3. JDK 17
+4. Emulator atau perangkat Android
+5. Python 3.12 (hanya untuk backend)
 
-### Instalasi Aplikasi Mobile (Flutter)
-1. **Clone repositori ini**
-   ```bash
-   git clone https://github.com/username-organisasi/skinsight.git
-   cd skinsight/mobile
-   ```
-2. **Unduh dependensi (packages)**
-   ```bash
-   flutter pub get
-   ```
-3. **Jalankan aplikasi**
-   ```bash
-   flutter run
-   ```
+### Aplikasi Mobile
+```bash
+git clone https://github.com/SkinSight-DeteksiMasalahKulitWajah/SkinSight-App.git
+cd SkinSight-App/mobile
+flutter pub get
+flutter run
+```
 
-### Menjalankan / Melatih Model Machine Learning
-*(Catatan: Instruksi ini berjalan di direktori `/machine_learning`)*
-1. Navigasi ke folder ML: `cd machine_learning`
-2. Buat Virtual Environment (disarankan): `python -m venv venv` dan aktifkan.
-3. Instal dependensi: `pip install -r requirements.txt`
-4. Jalankan skrip *training*: `python train_model.py` atau jalankan API lokal: `python app.py`
+Analisis foto berjalan di perangkat, jadi aplikasi bisa dipakai tanpa menyalakan backend. Untuk menghubungkannya ke backend lokal, lihat [backend/DEPLOY.md](backend/DEPLOY.md).
+
+Membuat APK:
+```bash
+flutter build apk --release --split-per-abi
+```
+
+### Backend (opsional)
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env        # macOS/Linux: cp .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Isi `backend/.env` dengan nilai milikmu sendiri sebelum menjalankan server. Dokumentasi API tersedia di `http://127.0.0.1:8000/docs`.
+
+### Pengujian
+```bash
+cd mobile
+flutter test
+```
+
+Pengujian backend yang dijalankan otomatis tercantum di [.github/workflows/backend-ci.yml](.github/workflows/backend-ci.yml).
+
+---
+
+## Keamanan Konfigurasi
+- Berkas `.env` diabaikan oleh Git. Repositori hanya memuat `backend/.env.example` yang berisi nilai contoh.
+- Kunci Supabase di aplikasi mobile adalah *publishable key*, yaitu kunci yang memang dirancang untuk dipakai di sisi klien. Kunci *service role*, JWT secret, kata sandi database, dan kunci Gemini tidak disimpan di repositori.
 
 ---
 
 ## Struktur Folder Utama
 ```text
-skinsight/
-│
-├── mobile/                   # Source code aplikasi Flutter (Frontend)
-│   ├── lib/                  # Kode utama Dart (UI, Logic, API integration)
-│   ├── assets/               # Gambar, ikon, dan font
-│   └── pubspec.yaml          # Konfigurasi dependensi Flutter
-│
-├── machine_learning/         # Script pengolahan data & model ML
-│   ├── datasets/             # Folder penyimpan dataset gambar mentah
-│   ├── notebooks/            # Jupyter Notebooks untuk riset & eksperimen
-│   ├── models/               # File model CNN yang telah dilatih (.h5 / .tflite)
-│   └── api/                  # Script Flask/FastAPI untuk melayani prediksi model
-│
-├── docs/                     # Dokumentasi PBL, Proposal, Laporan Pengujian
-└── README.md                 # Dokumentasi repositori ini
+SkinSight-App/
+├── mobile/               # Aplikasi Flutter
+│   ├── lib/              # Kode Dart (app, core, features, shared)
+│   ├── assets/           # Gambar, font, dan model ML
+│   └── test/             # Pengujian aplikasi
+├── backend/              # REST API FastAPI
+│   ├── app/              # Route, model, schema, dan service
+│   ├── alembic/          # Migrasi database
+│   ├── models/           # Model ML untuk server
+│   └── tests/            # Pengujian backend
+├── machine-learning/     # Prototipe Gradio untuk mencoba model
+├── docs/                 # Dokumentasi proyek
+├── infrastructure/       # Catatan infrastruktur
+├── tests/                # Tempat pengujian lintas komponen
+└── .github/workflows/    # CI
 ```
 
 ---
 
 ## Batasan dan Penafian (Disclaimer)
-Aplikasi **SkinSight** dirancang murni sebagai alat bantu edukasi dan rekomendasi awal. Analisis yang dihasilkan **bukan** merupakan diagnosis medis, resep klinis, atau pengganti dari anjuran dokter spesialis kulit (Dermatolog). Segala bentuk risiko iritasi atau masalah kulit lanjutan akibat penggunaan produk tetap menjadi tanggung jawab pengguna.
+Aplikasi **SkinSight** dirancang murni sebagai alat bantu edukasi dan pemantauan awal. Analisis yang dihasilkan **bukan** merupakan diagnosis medis, resep klinis, atau pengganti dari anjuran dokter spesialis kulit (Dermatolog). Segala bentuk risiko iritasi atau masalah kulit lanjutan akibat penggunaan produk tetap menjadi tanggung jawab pengguna.
 
 ---
 
 ## Lisensi
 Proyek ini dikembangkan dalam rangka *Project Based Learning (PBL)* Politeknik Negeri Malang Tahun 2026. Semua hak cipta atas laporan dan kode sumber mengikuti kebijakan institusi terkait.
-
----
-
-## Aset UI
-
-Aset antarmuka yang tersedia meliputi `skin_girl.png`, `skin_magnifier.png`,
-`skin_analyze_title.png`, `cat_happy.png`, `city_background.png`, `clouds.png`,
-`bubbles.png`, `leaves_flowers.png`, `sparkles.png`, `hero_decor.png`,
-`try_now_sticker.png`, dan `description_sticker.png`.
-
-Halaman Flutter menggunakan kanvas desain 941×1672 dan menskalakan komposisi
-secara proporsional.
